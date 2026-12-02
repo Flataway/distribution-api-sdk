@@ -17,6 +17,14 @@ Runs on your server: Node 22+, Bun, Deno, or edge runtimes with `fetch`.
 npm install @onseason/distribution-api-sdk zod
 ```
 
+```sh
+pnpm add @onseason/distribution-api-sdk zod
+```
+
+```sh
+yarn add @onseason/distribution-api-sdk zod
+```
+
 Node 22 or later. [Zod](https://zod.dev) 4 is a peer dependency: the SDK uses your copy, so its schemas work with yours.
 
 ## Quick start
@@ -50,6 +58,8 @@ Before going live: your webhook and the events it receives, its secret, your com
 npx @onseason/distribution-api-sdk setup              # asks about each step; Enter keeps what you have
 npx @onseason/distribution-api-sdk check              # the go-live check: key, webhook, listings
 ```
+
+With pnpm or yarn: `pnpm dlx @onseason/distribution-api-sdk setup`, `yarn dlx @onseason/distribution-api-sdk setup`.
 
 - **Your key** comes from `ONSEASON_API_KEY`, then your env file, or the setup asks for it (hidden). It calls STAGING unless you pass `--environment PRODUCTION`.
 - **Your env file** (`.env.local` if you have one, else `.env`): the setup offers to save your key, the environment and a new webhook secret there, and warns if git doesn't ignore the file. A secret you don't save is shown once.
