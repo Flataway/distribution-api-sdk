@@ -17,8 +17,8 @@ export type Environment = 'STAGING' | 'PRODUCTION';
 
 /** The API's address in each environment. */
 export const ENVIRONMENTS: Readonly<Record<Environment, string>> = Object.freeze({
-    STAGING: 'https://zepl-staging.onseason.ai',
-    PRODUCTION: 'https://zepl.onseason.ai',
+    STAGING: 'https://zepl-staging.calry.app',
+    PRODUCTION: 'https://flataway.calry.app',
 });
 
 export interface OnSeasonOptions {

@@ -61,9 +61,9 @@ describe('every request', () => {
 
 describe('environment', () => {
     it.each([
-        [undefined, 'https://zepl-staging.onseason.ai'],
-        ['STAGING', 'https://zepl-staging.onseason.ai'],
-        ['PRODUCTION', 'https://zepl.onseason.ai'],
+        [undefined, 'https://zepl-staging.calry.app'],
+        ['STAGING', 'https://zepl-staging.calry.app'],
+        ['PRODUCTION', 'https://flataway.calry.app'],
     ] as const)('%s calls %s', async (environment, host) => {
         const { fetch, calls } = fakeFetch(json(200, page([], 1, 1)));
 
