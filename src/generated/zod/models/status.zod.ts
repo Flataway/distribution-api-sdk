@@ -5,9 +5,9 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const Status = /*#__PURE__*/ zod.enum(['ACTIVE', 'INACTIVE'])
+export const Status = zod.enum(['ACTIVE', 'INACTIVE'])
 
 export type Status = zod.input<typeof Status>;
 export type StatusOutput = zod.output<typeof Status>;

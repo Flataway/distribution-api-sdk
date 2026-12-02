@@ -24,8 +24,8 @@ export const app = new Hono().basePath('/api');
 
 /** SDK errors as plain answers for your own client: never OnSeason's internals. */
 app.onError((error, c) => {
-    // Any zod error: ours (zod) and the SDK's schemas (Zod Mini) share this class.
-    if (error instanceof z.core.$ZodError) {
+    // A request that failed our own checks, or the SDK's schemas: both zod.
+    if (error instanceof z.ZodError) {
         return c.json({ error: error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join('; ') }, 400);
     }
     if (error instanceof RequestValidationError || error instanceof BadRequestError) {

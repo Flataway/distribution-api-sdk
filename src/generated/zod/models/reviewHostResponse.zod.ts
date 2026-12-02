@@ -5,13 +5,13 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const ReviewHostResponse = /*#__PURE__*/ zod.object({
-  "content": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "createdAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('When the host replied, as the provider gives it')),
-  "updatedAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('When the reply was last edited, as the provider gives it')),
-  "language": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Language of the reply'))
+export const ReviewHostResponse = zod.object({
+  "content": zod.string().optional(),
+  "createdAt": zod.string().optional().describe('When the host replied, as the provider gives it'),
+  "updatedAt": zod.string().optional().describe('When the reply was last edited, as the provider gives it'),
+  "language": zod.string().optional().describe('Language of the reply')
 })
 
 export type ReviewHostResponse = zod.input<typeof ReviewHostResponse>;

@@ -5,16 +5,16 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const ListingAmenityResponse = /*#__PURE__*/ zod.object({
-  "categories": /*#__PURE__*/ zod.record(/*#__PURE__*/ zod.string(), /*#__PURE__*/ zod.object({
-  "categoryID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "values": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})))
-})).check(/*#__PURE__*/ zod.describe('Mapped amenities available in the listing'))
+export const ListingAmenityResponse = zod.object({
+  "categories": zod.record(zod.string(), zod.object({
+  "categoryID": zod.string().optional(),
+  "values": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "id": zod.string().optional()
+})).optional()
+})).describe('Mapped amenities available in the listing')
 })
 
 export type ListingAmenityResponse = zod.input<typeof ListingAmenityResponse>;

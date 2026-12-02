@@ -5,10 +5,10 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CheckoutPaymentInput = /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['LINK'])).check(/*#__PURE__*/ zod.describe('The payment method. Left out: the one you were set up with, which is the only one you can use for now.'))
+export const CheckoutPaymentInput = zod.object({
+  "method": zod.enum(['LINK']).optional().describe('The payment method. Left out: the one you were set up with, which is the only one you can use for now.')
 })
 
 export type CheckoutPaymentInput = zod.input<typeof CheckoutPaymentInput>;

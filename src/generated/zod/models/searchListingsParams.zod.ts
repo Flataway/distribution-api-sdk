@@ -5,7 +5,7 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const searchListingsParamsRadiusMin = 0;
 
@@ -29,25 +29,25 @@ export const searchListingsParamsBedroomCountMin = 0;
 export const searchListingsParamsBathroomCountMin = 0;
 
 
-export const SearchListingsParams = /*#__PURE__*/ zod.object({
-  "location": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "radius": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsParamsRadiusMin))),
-  "guests": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsParamsGuestsMin))),
-  "adults": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsParamsAdultsMin))),
-  "page": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsParamsPageMin)), searchListingsParamsPageDefault),
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsParamsLimitMin)).check(/*#__PURE__*/ zod.lte(searchListingsParamsLimitMax)), searchListingsParamsLimitDefault),
-  "displayCurrency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "minPrice": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsParamsMinPriceMin))),
-  "maxPrice": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsParamsMaxPriceMin))),
-  "bedroomCount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsParamsBedroomCountMin))),
-  "bathroomCount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsParamsBathroomCountMin))),
-  "amenities": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())),
-  "petFriendly": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()),
-  "listingIDs": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())),
-  "propertyType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.enum(['Apartment', 'Aparthotel', 'Bastide', 'Barn', 'Bed & breakfast', 'Boat', 'Building', 'Boutique Hotel', 'Bungalow', 'Cabin', 'Campsite', 'Caravan', 'Campground', 'Casa Particular', 'Castle', 'Chacara', 'Cave', 'Chalet', 'Chateau', 'Condominium', 'Corporate Apartment', 'Cycladic House', 'Cottage', 'Country House', 'Estate', 'Dammuso', 'Dorm', 'Duplex', 'Dome House', 'Earth House', 'Farmhouse', 'Fourplex', 'Gite', 'Guest House', 'Guest Suite', 'Heritage Hotel', 'Holiday Home', 'Holiday Park', 'Holiday Village', 'House', 'Houseboat', 'Homestay', 'Hotel', 'Hostel', 'Hut', 'Igloo', 'Island', 'Kezhan', 'Lighthouse', 'Lodge', 'Loft', 'Longere', 'Manor', 'Mas', 'Minsu', 'Mill', 'Motelroom', 'Mobile Home', 'Nature Lodge', 'Pension', 'Penthouse', 'Plane', 'Ranch', 'Religious Building', 'Camper/RV', 'Resort', 'Residence', 'Riad', 'Ryokan', 'Room', 'Sample', 'Serviced Apartment', 'Shepherd\'s Hut', 'Shipping Container', 'Studio', 'Suites', 'Tent', 'Tiny House', 'Tipi', 'Tower', 'Townhouse', 'Train', 'Treehouse', 'Triplex', 'Trullo', 'Vacation Home', 'Villa', 'Windmill', 'Yurt', 'Yacht', 'Dormitory', 'Private room', 'Private room in an apartment', 'Private room in a house', 'Other']))),
-  "checkInDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.date()),
-  "checkOutDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.date())
+export const SearchListingsParams = zod.object({
+  "location": zod.string().optional(),
+  "radius": zod.number().min(searchListingsParamsRadiusMin).optional(),
+  "guests": zod.number().min(searchListingsParamsGuestsMin).optional(),
+  "adults": zod.number().min(searchListingsParamsAdultsMin).optional(),
+  "page": zod.number().min(searchListingsParamsPageMin).default(searchListingsParamsPageDefault),
+  "limit": zod.number().min(searchListingsParamsLimitMin).max(searchListingsParamsLimitMax).default(searchListingsParamsLimitDefault),
+  "displayCurrency": zod.string().optional(),
+  "minPrice": zod.number().min(searchListingsParamsMinPriceMin).optional(),
+  "maxPrice": zod.number().min(searchListingsParamsMaxPriceMin).optional(),
+  "bedroomCount": zod.number().min(searchListingsParamsBedroomCountMin).optional(),
+  "bathroomCount": zod.number().min(searchListingsParamsBathroomCountMin).optional(),
+  "amenities": zod.array(zod.string()).optional(),
+  "petFriendly": zod.boolean().optional(),
+  "listingIDs": zod.array(zod.string()).optional(),
+  "tags": zod.array(zod.string()).optional(),
+  "propertyType": zod.array(zod.enum(['Apartment', 'Aparthotel', 'Bastide', 'Barn', 'Bed & breakfast', 'Boat', 'Building', 'Boutique Hotel', 'Bungalow', 'Cabin', 'Campsite', 'Caravan', 'Campground', 'Casa Particular', 'Castle', 'Chacara', 'Cave', 'Chalet', 'Chateau', 'Condominium', 'Corporate Apartment', 'Cycladic House', 'Cottage', 'Country House', 'Estate', 'Dammuso', 'Dorm', 'Duplex', 'Dome House', 'Earth House', 'Farmhouse', 'Fourplex', 'Gite', 'Guest House', 'Guest Suite', 'Heritage Hotel', 'Holiday Home', 'Holiday Park', 'Holiday Village', 'House', 'Houseboat', 'Homestay', 'Hotel', 'Hostel', 'Hut', 'Igloo', 'Island', 'Kezhan', 'Lighthouse', 'Lodge', 'Loft', 'Longere', 'Manor', 'Mas', 'Minsu', 'Mill', 'Motelroom', 'Mobile Home', 'Nature Lodge', 'Pension', 'Penthouse', 'Plane', 'Ranch', 'Religious Building', 'Camper/RV', 'Resort', 'Residence', 'Riad', 'Ryokan', 'Room', 'Sample', 'Serviced Apartment', 'Shepherd\'s Hut', 'Shipping Container', 'Studio', 'Suites', 'Tent', 'Tiny House', 'Tipi', 'Tower', 'Townhouse', 'Train', 'Treehouse', 'Triplex', 'Trullo', 'Vacation Home', 'Villa', 'Windmill', 'Yurt', 'Yacht', 'Dormitory', 'Private room', 'Private room in an apartment', 'Private room in a house', 'Other'])).optional(),
+  "checkInDate": zod.iso.date().optional(),
+  "checkOutDate": zod.iso.date().optional()
 })
 
 export type SearchListingsParams = zod.input<typeof SearchListingsParams>;

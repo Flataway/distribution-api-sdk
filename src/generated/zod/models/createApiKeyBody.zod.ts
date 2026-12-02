@@ -5,13 +5,13 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CreateApiKeyBody = /*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('A name for the key, unique among your keys')),
-  "permission": /*#__PURE__*/ zod.enum(['ADMIN', 'WRITE', 'READ']).check(/*#__PURE__*/ zod.describe('What the key may do. A key never creates a key with more than its own.')),
-  "expiresAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})).check(/*#__PURE__*/ zod.describe('When the key stops working. Left out: a year from now.')),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
+export const CreateApiKeyBody = zod.object({
+  "name": zod.string().describe('A name for the key, unique among your keys'),
+  "permission": zod.enum(['ADMIN', 'WRITE', 'READ']).describe('What the key may do. A key never creates a key with more than its own.'),
+  "expiresAt": zod.iso.datetime({"offset":true}).optional().describe('When the key stops working. Left out: a year from now.'),
+  "description": zod.string().optional()
 })
 
 export type CreateApiKeyBody = zod.input<typeof CreateApiKeyBody>;

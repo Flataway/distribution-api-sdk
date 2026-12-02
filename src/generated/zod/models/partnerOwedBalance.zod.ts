@@ -5,12 +5,12 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PartnerOwedBalance = /*#__PURE__*/ zod.object({
-  "currency": /*#__PURE__*/ zod.string(),
-  "balanceCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('What OnSeason owes the partner in commission, minor units')),
-  "balance": /*#__PURE__*/ zod.number()
+export const PartnerOwedBalance = zod.object({
+  "currency": zod.string(),
+  "balanceCents": zod.number().describe('What OnSeason owes the partner in commission, minor units'),
+  "balance": zod.number()
 })
 
 export type PartnerOwedBalance = zod.input<typeof PartnerOwedBalance>;

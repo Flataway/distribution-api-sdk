@@ -5,30 +5,30 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CheckoutEventData = /*#__PURE__*/ zod.object({
-  "checkoutID": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "reference": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The reference the checkout was started with')),
-  "status": /*#__PURE__*/ zod.enum(['completed', 'failed', 'expired', 'cancelled']),
-  "payment": /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.string()
+export const CheckoutEventData = zod.object({
+  "checkoutID": zod.string(),
+  "code": zod.string(),
+  "reference": zod.string().nullable().describe('The reference the checkout was started with'),
+  "status": zod.enum(['completed', 'failed', 'expired', 'cancelled']),
+  "payment": zod.object({
+  "method": zod.string()
 }),
-  "paymentMethod": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Deprecated: use payment.method.')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "totalCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The whole stay, minor units')),
-  "commissionCents": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.')),
-  "listingID": /*#__PURE__*/ zod.string(),
-  "checkInDate": /*#__PURE__*/ zod.string(),
-  "checkOutDate": /*#__PURE__*/ zod.string(),
-  "reservations": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "unitID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.string()
-})).check(/*#__PURE__*/ zod.describe('The bookings made: one for a completed checkout, none otherwise')),
-  "failureReason": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Why it failed, expired or was cancelled. The guest was not charged.'))
+  "paymentMethod": zod.string().describe('Deprecated: use payment.method.'),
+  "currency": zod.string(),
+  "totalCents": zod.number().describe('The whole stay, minor units'),
+  "commissionCents": zod.number().nullable().describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.'),
+  "listingID": zod.string(),
+  "checkInDate": zod.string(),
+  "checkOutDate": zod.string(),
+  "reservations": zod.array(zod.object({
+  "id": zod.string(),
+  "code": zod.string().nullable(),
+  "unitID": zod.string().nullable(),
+  "status": zod.string()
+})).describe('The bookings made: one for a completed checkout, none otherwise'),
+  "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')
 })
 
 export type CheckoutEventData = zod.input<typeof CheckoutEventData>;

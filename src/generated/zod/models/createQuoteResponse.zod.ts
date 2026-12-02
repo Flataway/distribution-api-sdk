@@ -5,128 +5,128 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CreateQuoteResponse = /*#__PURE__*/ zod.object({
-  "quoteId": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Opaque ID of the persisted quote.')),
-  "quoteExpiresAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('ISO-8601 expiry of the stored quote.')),
-  "listingID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ID of the listing the quote is for')),
-  "checkInDate": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Check-in date')),
-  "checkOutDate": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Check-out date')),
-  "guests": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of guests')),
-  "currency": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Currency code (ISO 4217)')),
-  "totalPrice": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total price after all modifications')),
-  "priceBeforeTaxes": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total price before taxes, after discounts')),
-  "components": /*#__PURE__*/ zod.object({
-  "basePrice": /*#__PURE__*/ zod.object({
-  "amount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total amount for this price component')),
-  "breakdown": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "price": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})).check(/*#__PURE__*/ zod.describe('Breakdown of individual prices that make up this component'))
+export const CreateQuoteResponse = zod.object({
+  "quoteId": zod.string().optional().describe('Opaque ID of the persisted quote.'),
+  "quoteExpiresAt": zod.string().optional().describe('ISO-8601 expiry of the stored quote.'),
+  "listingID": zod.string().describe('ID of the listing the quote is for'),
+  "checkInDate": zod.string().describe('Check-in date'),
+  "checkOutDate": zod.string().describe('Check-out date'),
+  "guests": zod.number().describe('Number of guests'),
+  "currency": zod.string().describe('Currency code (ISO 4217)'),
+  "totalPrice": zod.number().describe('Total price after all modifications'),
+  "priceBeforeTaxes": zod.number().describe('Total price before taxes, after discounts'),
+  "components": zod.object({
+  "basePrice": zod.object({
+  "amount": zod.number().describe('Total amount for this price component'),
+  "breakdown": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "description": zod.string().optional(),
+  "price": zod.number().optional(),
+  "id": zod.string().optional(),
+  "type": zod.string().optional()
+})).describe('Breakdown of individual prices that make up this component')
 }),
-  "fees": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "amount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total amount for this price component')),
-  "breakdown": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "price": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})).check(/*#__PURE__*/ zod.describe('Breakdown of individual prices that make up this component'))
-})),
-  "taxes": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "amount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total amount for this price component')),
-  "breakdown": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "price": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})).check(/*#__PURE__*/ zod.describe('Breakdown of individual prices that make up this component'))
-})),
-  "discounts": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "amount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total amount for this price component')),
-  "breakdown": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "price": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})).check(/*#__PURE__*/ zod.describe('Breakdown of individual prices that make up this component'))
-}))
-}).check(/*#__PURE__*/ zod.describe('Price component breakdown')),
-  "priceModifications": /*#__PURE__*/ zod.object({
-  "defaultDiscount": /*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the discount')),
-  "value": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Value of the discount in the currency'))
-}).check(/*#__PURE__*/ zod.describe('Default discount applied to the price')),
-  "markup": /*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the discount')),
-  "value": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Value of the discount in the currency'))
-}).check(/*#__PURE__*/ zod.describe('Always 0. The markup is part of the price and is not reported. Deprecated: the field will be removed.')),
-  "promotionDiscount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the discount')),
-  "value": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Value of the discount in the currency')),
-  "promotionID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ID of the applied promotion')),
-  "promotionName": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name of the applied promotion'))
-})).check(/*#__PURE__*/ zod.describe('Promotion discount, if a promotion was applied'))
-}).check(/*#__PURE__*/ zod.describe('Price modifications applied to the quote')),
-  "deposit": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Required deposit amount, if applicable')),
-  "payAtProperty": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The PMS\'s code for the charge')),
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name to show the guest')),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The PMS\'s own wording of when and how the charge is paid')),
-  "price": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Price per unit, in `currency`')),
-  "currency": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Currency the property charges in. It can differ from the quote currency, because the guest pays on site.')),
-  "unit": /*#__PURE__*/ zod.enum(['stay', 'day', 'week', 'person', 'person_day', 'usage', 'other']).check(/*#__PURE__*/ zod.describe('What `price` is per: the whole stay, each day, each week, each guest, each guest per day, measured use (for example electricity), or a rule the PMS does not state (read `description`).'))
-}))).check(/*#__PURE__*/ zod.describe('Mandatory costs the guest pays the property on site, such as local tax or a deposit taken at key handover. They are not part of `totalPrice` and are not charged at booking. Show them to the guest before booking.')),
-  "originalTotalPrice": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Original total price before modifications')),
-  "originalBasePrice": /*#__PURE__*/ zod.object({
-  "amount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total amount for this price component')),
-  "breakdown": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "price": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})).check(/*#__PURE__*/ zod.describe('Breakdown of individual prices that make up this component'))
-}).check(/*#__PURE__*/ zod.describe('Original base price component before modifications')),
-  "promotionID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('ID of the applied promotion, if any')),
-  "promotionName": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Name of the applied promotion, if any')),
-  "quoteToken": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The token that books this quote: with POST /checkout, or POST /reservation when you collect the money yourself. It fixes the price and terms, books once, and expires at quoteTokenExpiresAt (30 minutes).')),
-  "quoteTokenExpiresAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('ISO-8601 expiry of the quoteToken.')),
-  "cancellationPolicy": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "policyID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Null: the built-in non-refundable default')),
-  "name": /*#__PURE__*/ zod.string(),
-  "version": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
-  "salesChannel": /*#__PURE__*/ zod.string(),
-  "timeZone": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Zone the deadlines were set in')),
-  "fixedAt": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('When the terms were fixed (the quote)')),
-  "refundable": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('False when cancelling already refunds nothing')),
-  "refundableTag": /*#__PURE__*/ zod.enum(['RFN', 'NRFN']).check(/*#__PURE__*/ zod.describe('RFN = refundable, NRFN = non-refundable')),
-  "freeCancellationUntil": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Cancelling before this moment is free; null when it never is')),
-  "penalties": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "from": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ISO 8601 (UTC) moment from which this penalty applies')),
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the total charged')),
-  "amount": /*#__PURE__*/ zod.number(),
-  "currency": /*#__PURE__*/ zod.string()
-})).check(/*#__PURE__*/ zod.describe('What cancelling costs from each moment; the last step is always 100%')),
-  "description": /*#__PURE__*/ zod.string()
-})).check(/*#__PURE__*/ zod.describe('The cancellation terms this price is sold under, dated for this stay. Booking with the quoteToken fixes them on the reservation.')),
-  "discountCode": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "code": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "value": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Taken off totalPrice, in currency'))
-})).check(/*#__PURE__*/ zod.describe('The discount code applied and what it took off totalPrice, in currency. Also a line in components.discounts.')),
-  "paymentSchedule": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "depositPolicyID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The deposit policy that applied')),
-  "dueNow": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Due at booking')),
-  "balance": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Due by balanceDueDate; 0 when everything is due now')),
-  "balanceDueDate": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.iso.date()).check(/*#__PURE__*/ zod.describe('YYYY-MM-DD the balance is due; null when everything is due now'))
-})).check(/*#__PURE__*/ zod.describe('What the guest pays at booking and what later, under the owner\'s deposit policy. Absent: everything is due at booking.'))
+  "fees": zod.object({
+  "amount": zod.number().describe('Total amount for this price component'),
+  "breakdown": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "description": zod.string().optional(),
+  "price": zod.number().optional(),
+  "id": zod.string().optional(),
+  "type": zod.string().optional()
+})).describe('Breakdown of individual prices that make up this component')
+}).optional(),
+  "taxes": zod.object({
+  "amount": zod.number().describe('Total amount for this price component'),
+  "breakdown": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "description": zod.string().optional(),
+  "price": zod.number().optional(),
+  "id": zod.string().optional(),
+  "type": zod.string().optional()
+})).describe('Breakdown of individual prices that make up this component')
+}).optional(),
+  "discounts": zod.object({
+  "amount": zod.number().describe('Total amount for this price component'),
+  "breakdown": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "description": zod.string().optional(),
+  "price": zod.number().optional(),
+  "id": zod.string().optional(),
+  "type": zod.string().optional()
+})).describe('Breakdown of individual prices that make up this component')
+}).optional()
+}).describe('Price component breakdown'),
+  "priceModifications": zod.object({
+  "defaultDiscount": zod.object({
+  "percentage": zod.number().describe('Percentage of the discount'),
+  "value": zod.number().describe('Value of the discount in the currency')
+}).describe('Default discount applied to the price'),
+  "markup": zod.object({
+  "percentage": zod.number().describe('Percentage of the discount'),
+  "value": zod.number().describe('Value of the discount in the currency')
+}).describe('Always 0. The markup is part of the price and is not reported. Deprecated: the field will be removed.'),
+  "promotionDiscount": zod.object({
+  "percentage": zod.number().describe('Percentage of the discount'),
+  "value": zod.number().describe('Value of the discount in the currency'),
+  "promotionID": zod.string().describe('ID of the applied promotion'),
+  "promotionName": zod.string().describe('Name of the applied promotion')
+}).optional().describe('Promotion discount, if a promotion was applied')
+}).describe('Price modifications applied to the quote'),
+  "deposit": zod.number().optional().describe('Required deposit amount, if applicable'),
+  "payAtProperty": zod.array(zod.object({
+  "id": zod.string().optional().describe('The PMS\'s code for the charge'),
+  "name": zod.string().describe('Name to show the guest'),
+  "description": zod.string().optional().describe('The PMS\'s own wording of when and how the charge is paid'),
+  "price": zod.number().describe('Price per unit, in `currency`'),
+  "currency": zod.string().describe('Currency the property charges in. It can differ from the quote currency, because the guest pays on site.'),
+  "unit": zod.enum(['stay', 'day', 'week', 'person', 'person_day', 'usage', 'other']).describe('What `price` is per: the whole stay, each day, each week, each guest, each guest per day, measured use (for example electricity), or a rule the PMS does not state (read `description`).')
+})).optional().describe('Mandatory costs the guest pays the property on site, such as local tax or a deposit taken at key handover. They are not part of `totalPrice` and are not charged at booking. Show them to the guest before booking.'),
+  "originalTotalPrice": zod.number().describe('Original total price before modifications'),
+  "originalBasePrice": zod.object({
+  "amount": zod.number().describe('Total amount for this price component'),
+  "breakdown": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "description": zod.string().optional(),
+  "price": zod.number().optional(),
+  "id": zod.string().optional(),
+  "type": zod.string().optional()
+})).describe('Breakdown of individual prices that make up this component')
+}).describe('Original base price component before modifications'),
+  "promotionID": zod.string().optional().describe('ID of the applied promotion, if any'),
+  "promotionName": zod.string().optional().describe('Name of the applied promotion, if any'),
+  "quoteToken": zod.string().optional().describe('The token that books this quote: with POST /checkout, or POST /reservation when you collect the money yourself. It fixes the price and terms, books once, and expires at quoteTokenExpiresAt (30 minutes).'),
+  "quoteTokenExpiresAt": zod.string().optional().describe('ISO-8601 expiry of the quoteToken.'),
+  "cancellationPolicy": zod.object({
+  "policyID": zod.string().nullable().describe('Null: the built-in non-refundable default'),
+  "name": zod.string(),
+  "version": zod.number().nullable(),
+  "salesChannel": zod.string(),
+  "timeZone": zod.string().describe('Zone the deadlines were set in'),
+  "fixedAt": zod.string().describe('When the terms were fixed (the quote)'),
+  "refundable": zod.boolean().describe('False when cancelling already refunds nothing'),
+  "refundableTag": zod.enum(['RFN', 'NRFN']).describe('RFN = refundable, NRFN = non-refundable'),
+  "freeCancellationUntil": zod.string().nullable().describe('Cancelling before this moment is free; null when it never is'),
+  "penalties": zod.array(zod.object({
+  "from": zod.string().describe('ISO 8601 (UTC) moment from which this penalty applies'),
+  "percentage": zod.number().describe('Percentage of the total charged'),
+  "amount": zod.number(),
+  "currency": zod.string()
+})).describe('What cancelling costs from each moment; the last step is always 100%'),
+  "description": zod.string()
+}).optional().describe('The cancellation terms this price is sold under, dated for this stay. Booking with the quoteToken fixes them on the reservation.'),
+  "discountCode": zod.object({
+  "code": zod.string().optional(),
+  "value": zod.number().optional().describe('Taken off totalPrice, in currency')
+}).optional().describe('The discount code applied and what it took off totalPrice, in currency. Also a line in components.discounts.'),
+  "paymentSchedule": zod.object({
+  "depositPolicyID": zod.string().describe('The deposit policy that applied'),
+  "dueNow": zod.number().describe('Due at booking'),
+  "balance": zod.number().describe('Due by balanceDueDate; 0 when everything is due now'),
+  "balanceDueDate": zod.iso.date().nullish().describe('YYYY-MM-DD the balance is due; null when everything is due now')
+}).optional().describe('What the guest pays at booking and what later, under the owner\'s deposit policy. Absent: everything is due at booking.')
 })
 
 export type CreateQuoteResponse = zod.input<typeof CreateQuoteResponse>;

@@ -5,13 +5,13 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const RefundSummary = /*#__PURE__*/ zod.object({
-  "amountCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Given back, minor units')),
-  "amount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Given back, major units')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "status": /*#__PURE__*/ zod.enum(['succeeded', 'pending', 'none']).check(/*#__PURE__*/ zod.describe('succeeded: the refund is on its way to the guest. pending: the payment provider refused it for now, and OnSeason retries. none: nothing to give back.'))
+export const RefundSummary = zod.object({
+  "amountCents": zod.number().describe('Given back, minor units'),
+  "amount": zod.number().describe('Given back, major units'),
+  "currency": zod.string(),
+  "status": zod.enum(['succeeded', 'pending', 'none']).describe('succeeded: the refund is on its way to the guest. pending: the payment provider refused it for now, and OnSeason retries. none: nothing to give back.')
 })
 
 export type RefundSummary = zod.input<typeof RefundSummary>;

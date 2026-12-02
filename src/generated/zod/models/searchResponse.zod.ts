@@ -5,115 +5,115 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const SearchResponse = /*#__PURE__*/ zod.object({
-  "checkInDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Check-in date for the search. Missing when the search gave no dates.')),
-  "checkOutDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Check-out date for the search. Missing when the search gave no dates.')),
-  "location": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Location coordinates used in the search')),
-  "radius": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Search radius in kilometers')),
-  "guests": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Number of guests specified in the search')),
-  "amenities": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('Amenities specified in the search')),
-  "promotionID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Promotion ID used in the search')),
-  "listings": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier for the listing')),
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name of the listing')),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Description of the listing')),
-  "address": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "city": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "line1": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "line2": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "state": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "country": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "countryCode": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('ISO 3166-1 alpha-2')),
-  "postal_code": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "fullAddress": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The whole address on one line, as the PMS gives it'))
-})).check(/*#__PURE__*/ zod.describe('Address of the listing')),
-  "thumbnailURL": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('URL to the listing thumbnail image. Null when it has no pictures.')),
-  "pictures": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "url": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))).check(/*#__PURE__*/ zod.describe('Array of listing pictures')),
-  "rating": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.object({
-  "count": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "average": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "reviews": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "createdAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('As the PMS gives it, with no time zone')),
-  "guestName": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "guestPicture": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('As the PMS gives it: can be a path on the PMS’s own site'))
-}))).check(/*#__PURE__*/ zod.describe('Deprecated: use GET /reviews/listing/{listingId}, which lists every review. Some of the reviews, as the PMS gives them.'))
-})).check(/*#__PURE__*/ zod.describe('Rating information for the listing. Null when the listing has no reviews.')),
-  "maxOccupancy": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Maximum number of guests the listing can accommodate. Null when the PMS doesn’t give it.')),
-  "currency": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Currency of the listing price (ISO 4217 currency code)')),
-  "latitude": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Latitude coordinate of the listing')),
-  "longitude": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Longitude coordinate of the listing')),
-  "bedroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Number of bedrooms in the listing. Null when the PMS doesn’t give it.')),
-  "bathroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Number of bathrooms in the listing. Null when the PMS doesn’t give it.')),
-  "avgNightlyPrice": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Price per night in the display currency. With checkInDate and checkOutDate, when totalPrice is present this is totalPrice divided by the nights, rounded up, so it includes fees and taxes. Otherwise it is the average nightly rent, before fees and taxes. Without dates it is the listing\'s starting price.')),
-  "totalPrice": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Full price of the searched stay in the display currency, rounded up to a whole unit. It includes fees and taxes, and equals the totalPrice a quote for the same listing and dates returns unless the PMS changed its price after the last sync. Present only when checkInDate and checkOutDate are given and OnSeason can work out the full price of the stay without asking the PMS: for some PMSs, and for listings whose fees and taxes OnSeason has learned from earlier quotes for this stay length and party size. Absent otherwise; then avgNightlyPrice excludes fees and taxes.')),
-  "distance": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Distance from the search location in kilometers')),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))).check(/*#__PURE__*/ zod.describe('Tags associated with the listing')),
-  "bookableCapacity": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Guests the property can host across the rooms free for this stay. Present only for MULTI_UNIT and COMPLEX listings; a single-unit listing is described by maxOccupancy as before.')),
-  "roomsForParty": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Fewest rooms that seat the searched party, largest rooms first. 1 for an ordinary result. Above 1 the guest is booking several rooms, and the nightly price shown is PER ROOM.')),
-  "isPromoted": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Indicates if the listing is part of a promotion')),
-  "promotionValue": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Promotion value applied to the listing')),
-  "amenities": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "categories": /*#__PURE__*/ zod.record(/*#__PURE__*/ zod.string(), /*#__PURE__*/ zod.object({
-  "categoryID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "values": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})))
-})).check(/*#__PURE__*/ zod.describe('Mapped amenities available in the listing'))
-})).check(/*#__PURE__*/ zod.describe('Amenities available at the listing')),
-  "priceModifications": /*#__PURE__*/ zod.object({
-  "defaultDiscount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "value": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number())
-})),
-  "markup": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "value": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number())
-})).check(/*#__PURE__*/ zod.describe('Always 0. The markup is part of the price and is not reported. Deprecated: the field will be removed.')),
-  "promotionDiscount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "value": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "promotionID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "promotionName": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))
-}).check(/*#__PURE__*/ zod.describe('Price modifications applied to the listing')),
-  "cancellationPolicy": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "policyID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Null: the built-in non-refundable default')),
-  "name": /*#__PURE__*/ zod.string(),
-  "version": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
-  "salesChannel": /*#__PURE__*/ zod.string(),
-  "timeZone": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Zone the deadlines were set in')),
-  "fixedAt": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('When the terms were fixed (the quote)')),
-  "refundable": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('False when cancelling already refunds nothing')),
-  "refundableTag": /*#__PURE__*/ zod.enum(['RFN', 'NRFN']).check(/*#__PURE__*/ zod.describe('RFN = refundable, NRFN = non-refundable')),
-  "freeCancellationUntil": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Cancelling before this moment is free; null when it never is')),
-  "penalties": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "from": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ISO 8601 (UTC) moment from which this penalty applies')),
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the total charged')),
-  "amount": /*#__PURE__*/ zod.number(),
-  "currency": /*#__PURE__*/ zod.string()
-})).check(/*#__PURE__*/ zod.describe('What cancelling costs from each moment; the last step is always 100%')),
-  "description": /*#__PURE__*/ zod.string()
-})).check(/*#__PURE__*/ zod.describe('The cancellation terms this stay is sold under, dated for the searched dates: the same policy, deadlines and percentages the quote for this listing, dates and seller returns. Amounts are shares of the stay price shown here (totalPrice when present, otherwise avgNightlyPrice x nights); the quote recomputes them on the quoted total. Present only when checkInDate and checkOutDate are given.'))
-})).check(/*#__PURE__*/ zod.describe('List of search results')),
-  "meta": /*#__PURE__*/ zod.object({
-  "total": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of items available')),
-  "limit": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of items per page')),
-  "totalPages": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of pages available')),
-  "current": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Current page number')),
-  "previous": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Previous page number')),
-  "next": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Next page number'))
-}).check(/*#__PURE__*/ zod.describe('Pagination metadata'))
+export const SearchResponse = zod.object({
+  "checkInDate": zod.string().optional().describe('Check-in date for the search. Missing when the search gave no dates.'),
+  "checkOutDate": zod.string().optional().describe('Check-out date for the search. Missing when the search gave no dates.'),
+  "location": zod.string().optional().describe('Location coordinates used in the search'),
+  "radius": zod.number().optional().describe('Search radius in kilometers'),
+  "guests": zod.number().optional().describe('Number of guests specified in the search'),
+  "amenities": zod.array(zod.string()).optional().describe('Amenities specified in the search'),
+  "promotionID": zod.string().optional().describe('Promotion ID used in the search'),
+  "listings": zod.array(zod.object({
+  "id": zod.string().describe('Unique identifier for the listing'),
+  "name": zod.string().describe('Name of the listing'),
+  "description": zod.string().optional().describe('Description of the listing'),
+  "address": zod.object({
+  "city": zod.string().optional(),
+  "line1": zod.string().optional(),
+  "line2": zod.string().optional(),
+  "state": zod.string().optional(),
+  "country": zod.string().optional(),
+  "countryCode": zod.string().optional().describe('ISO 3166-1 alpha-2'),
+  "postal_code": zod.string().optional(),
+  "fullAddress": zod.string().optional().describe('The whole address on one line, as the PMS gives it')
+}).optional().describe('Address of the listing'),
+  "thumbnailURL": zod.string().nullish().describe('URL to the listing thumbnail image. Null when it has no pictures.'),
+  "pictures": zod.array(zod.object({
+  "url": zod.string().optional(),
+  "description": zod.string().optional()
+})).optional().describe('Array of listing pictures'),
+  "rating": zod.object({
+  "count": zod.number().optional(),
+  "average": zod.number().optional(),
+  "reviews": zod.array(zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "createdAt": zod.string().optional().describe('As the PMS gives it, with no time zone'),
+  "guestName": zod.string().optional(),
+  "guestPicture": zod.string().optional().describe('As the PMS gives it: can be a path on the PMS’s own site')
+})).optional().describe('Deprecated: use GET /reviews/listing/{listingId}, which lists every review. Some of the reviews, as the PMS gives them.')
+}).nullish().describe('Rating information for the listing. Null when the listing has no reviews.'),
+  "maxOccupancy": zod.number().nullish().describe('Maximum number of guests the listing can accommodate. Null when the PMS doesn’t give it.'),
+  "currency": zod.string().describe('Currency of the listing price (ISO 4217 currency code)'),
+  "latitude": zod.number().describe('Latitude coordinate of the listing'),
+  "longitude": zod.number().describe('Longitude coordinate of the listing'),
+  "bedroomCount": zod.number().nullable().describe('Number of bedrooms in the listing. Null when the PMS doesn’t give it.'),
+  "bathroomCount": zod.number().nullable().describe('Number of bathrooms in the listing. Null when the PMS doesn’t give it.'),
+  "avgNightlyPrice": zod.number().describe('Price per night in the display currency. With checkInDate and checkOutDate, when totalPrice is present this is totalPrice divided by the nights, rounded up, so it includes fees and taxes. Otherwise it is the average nightly rent, before fees and taxes. Without dates it is the listing\'s starting price.'),
+  "totalPrice": zod.number().optional().describe('Full price of the searched stay in the display currency, rounded up to a whole unit. It includes fees and taxes, and equals the totalPrice a quote for the same listing and dates returns unless the PMS changed its price after the last sync. Present only when checkInDate and checkOutDate are given and OnSeason can work out the full price of the stay without asking the PMS: for some PMSs, and for listings whose fees and taxes OnSeason has learned from earlier quotes for this stay length and party size. Absent otherwise; then avgNightlyPrice excludes fees and taxes.'),
+  "distance": zod.number().optional().describe('Distance from the search location in kilometers'),
+  "tags": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "name": zod.string().optional()
+})).optional().describe('Tags associated with the listing'),
+  "bookableCapacity": zod.number().optional().describe('Guests the property can host across the rooms free for this stay. Present only for MULTI_UNIT and COMPLEX listings; a single-unit listing is described by maxOccupancy as before.'),
+  "roomsForParty": zod.number().optional().describe('Fewest rooms that seat the searched party, largest rooms first. 1 for an ordinary result. Above 1 the guest is booking several rooms, and the nightly price shown is PER ROOM.'),
+  "isPromoted": zod.boolean().optional().describe('Indicates if the listing is part of a promotion'),
+  "promotionValue": zod.number().optional().describe('Promotion value applied to the listing'),
+  "amenities": zod.object({
+  "categories": zod.record(zod.string(), zod.object({
+  "categoryID": zod.string().optional(),
+  "values": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "id": zod.string().optional()
+})).optional()
+})).describe('Mapped amenities available in the listing')
+}).optional().describe('Amenities available at the listing'),
+  "priceModifications": zod.object({
+  "defaultDiscount": zod.object({
+  "percentage": zod.number().optional(),
+  "value": zod.number().optional()
+}).optional(),
+  "markup": zod.object({
+  "percentage": zod.number().optional(),
+  "value": zod.number().optional()
+}).optional().describe('Always 0. The markup is part of the price and is not reported. Deprecated: the field will be removed.'),
+  "promotionDiscount": zod.object({
+  "percentage": zod.number().optional(),
+  "value": zod.number().optional(),
+  "promotionID": zod.string().optional(),
+  "promotionName": zod.string().optional()
+}).optional()
+}).describe('Price modifications applied to the listing'),
+  "cancellationPolicy": zod.object({
+  "policyID": zod.string().nullable().describe('Null: the built-in non-refundable default'),
+  "name": zod.string(),
+  "version": zod.number().nullable(),
+  "salesChannel": zod.string(),
+  "timeZone": zod.string().describe('Zone the deadlines were set in'),
+  "fixedAt": zod.string().describe('When the terms were fixed (the quote)'),
+  "refundable": zod.boolean().describe('False when cancelling already refunds nothing'),
+  "refundableTag": zod.enum(['RFN', 'NRFN']).describe('RFN = refundable, NRFN = non-refundable'),
+  "freeCancellationUntil": zod.string().nullable().describe('Cancelling before this moment is free; null when it never is'),
+  "penalties": zod.array(zod.object({
+  "from": zod.string().describe('ISO 8601 (UTC) moment from which this penalty applies'),
+  "percentage": zod.number().describe('Percentage of the total charged'),
+  "amount": zod.number(),
+  "currency": zod.string()
+})).describe('What cancelling costs from each moment; the last step is always 100%'),
+  "description": zod.string()
+}).optional().describe('The cancellation terms this stay is sold under, dated for the searched dates: the same policy, deadlines and percentages the quote for this listing, dates and seller returns. Amounts are shares of the stay price shown here (totalPrice when present, otherwise avgNightlyPrice x nights); the quote recomputes them on the quoted total. Present only when checkInDate and checkOutDate are given.')
+})).describe('List of search results'),
+  "meta": zod.object({
+  "total": zod.number().describe('Total number of items available'),
+  "limit": zod.number().describe('Number of items per page'),
+  "totalPages": zod.number().describe('Total number of pages available'),
+  "current": zod.number().describe('Current page number'),
+  "previous": zod.number().optional().describe('Previous page number'),
+  "next": zod.number().optional().describe('Next page number')
+}).describe('Pagination metadata')
 })
 
 export type SearchResponse = zod.input<typeof SearchResponse>;

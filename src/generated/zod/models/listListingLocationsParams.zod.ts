@@ -5,15 +5,15 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const listListingLocationsParamsLimitDefault = 50;
 export const listListingLocationsParamsLimitMin = 1;
 export const listListingLocationsParamsLimitMax = 200;
 
 
-export const ListListingLocationsParams = /*#__PURE__*/ zod.object({
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingLocationsParamsLimitMin)).check(/*#__PURE__*/ zod.lte(listListingLocationsParamsLimitMax)), listListingLocationsParamsLimitDefault)
+export const ListListingLocationsParams = zod.object({
+  "limit": zod.number().min(listListingLocationsParamsLimitMin).max(listListingLocationsParamsLimitMax).default(listListingLocationsParamsLimitDefault)
 })
 
 export type ListListingLocationsParams = zod.input<typeof ListListingLocationsParams>;

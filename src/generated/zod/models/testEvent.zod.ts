@@ -5,17 +5,17 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const TestEvent = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "channelID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Your partner ID')),
-  "type": /*#__PURE__*/ zod.enum(['channel.test']).check(/*#__PURE__*/ zod.describe('Also in the x-zepl-event-type header')),
-  "data": /*#__PURE__*/ zod.object({
-  "message": /*#__PURE__*/ zod.string()
+export const TestEvent = zod.object({
+  "id": zod.string().describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "channelID": zod.string().describe('Your partner ID'),
+  "type": zod.enum(['channel.test']).describe('Also in the x-zepl-event-type header'),
+  "data": zod.object({
+  "message": zod.string()
 })
-}).check(/*#__PURE__*/ zod.describe('A test delivery you asked for with POST /outgoing-webhooks/test.'))
+}).describe('A test delivery you asked for with POST /outgoing-webhooks/test.')
 
 export type TestEvent = zod.input<typeof TestEvent>;
 export type TestEventOutput = zod.output<typeof TestEvent>;

@@ -5,11 +5,11 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const ReservationCommissionComponent = /*#__PURE__*/ zod.object({
-  "amount": /*#__PURE__*/ zod.number(),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
+export const ReservationCommissionComponent = zod.object({
+  "amount": zod.number(),
+  "description": zod.string().optional()
 })
 
 export type ReservationCommissionComponent = zod.input<typeof ReservationCommissionComponent>;

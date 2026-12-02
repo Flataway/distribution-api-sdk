@@ -5,17 +5,17 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PartnerLedgerEntryResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "type": /*#__PURE__*/ zod.enum(['COMMISSION', 'COMMISSION_REVERSAL']),
-  "currency": /*#__PURE__*/ zod.string(),
-  "amountCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Signed minor units: + the partner is owed more')),
-  "balanceAfterCents": /*#__PURE__*/ zod.number(),
-  "description": /*#__PURE__*/ zod.string(),
-  "reservationID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true})
+export const PartnerLedgerEntryResponse = zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['COMMISSION', 'COMMISSION_REVERSAL']),
+  "currency": zod.string(),
+  "amountCents": zod.number().describe('Signed minor units: + the partner is owed more'),
+  "balanceAfterCents": zod.number(),
+  "description": zod.string(),
+  "reservationID": zod.string().optional(),
+  "createdAt": zod.iso.datetime({"offset":true})
 })
 
 export type PartnerLedgerEntryResponse = zod.input<typeof PartnerLedgerEntryResponse>;

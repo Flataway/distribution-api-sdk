@@ -5,10 +5,10 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const AbandonCheckoutBody = /*#__PURE__*/ zod.object({
-  "reason": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
+export const AbandonCheckoutBody = zod.object({
+  "reason": zod.string().optional()
 })
 
 export type AbandonCheckoutBody = zod.input<typeof AbandonCheckoutBody>;

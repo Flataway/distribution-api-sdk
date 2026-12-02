@@ -5,7 +5,7 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 
 /**
@@ -16,114 +16,114 @@ export const createCheckoutBodyChildrenDefault = 0;
 export const createCheckoutBodyInfantsDefault = 0;
 export const createCheckoutBodyPetsDefault = 0;
 
-export const CreateCheckoutBody = /*#__PURE__*/ zod.object({
-  "quoteToken": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('A single stay: the quote token from POST /quote. A partner checks out a single stay only.')),
-  "guest": /*#__PURE__*/ zod.object({
-  "firstName": /*#__PURE__*/ zod.string(),
-  "lastName": /*#__PURE__*/ zod.string(),
-  "email": /*#__PURE__*/ zod.string(),
-  "phone": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "address": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.record(/*#__PURE__*/ zod.string(), /*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('The guest address as the site collects it (line1, city, postalCode, country)'))
+export const CreateCheckoutBody = zod.object({
+  "quoteToken": zod.string().optional().describe('A single stay: the quote token from POST /quote. A partner checks out a single stay only.'),
+  "guest": zod.object({
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string().optional(),
+  "address": zod.record(zod.string(), zod.string()).optional().describe('The guest address as the site collects it (line1, city, postalCode, country)')
 }),
-  "adults": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('A single stay: adults (default: all the quoted guests)')),
-  "children": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number(), createCheckoutBodyChildrenDefault),
-  "infants": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number(), createCheckoutBodyInfantsDefault),
-  "pets": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number(), createCheckoutBodyPetsDefault),
-  "notes": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The guest’s comments, passed to the PMS')),
-  "payment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['LINK'])).check(/*#__PURE__*/ zod.describe('The payment method. Left out: the one you were set up with, which is the only one you can use for now.'))
-})).check(/*#__PURE__*/ zod.describe('How the guest pays. Not needed today: left out, you get the payment method you were set up with.')),
-  "reference": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked.')),
-  "returnURL": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Required. Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.'))
+  "adults": zod.number().optional().describe('A single stay: adults (default: all the quoted guests)'),
+  "children": zod.number().default(createCheckoutBodyChildrenDefault),
+  "infants": zod.number().default(createCheckoutBodyInfantsDefault),
+  "pets": zod.number().default(createCheckoutBodyPetsDefault),
+  "notes": zod.string().optional().describe('The guest’s comments, passed to the PMS'),
+  "payment": zod.object({
+  "method": zod.enum(['LINK']).optional().describe('The payment method. Left out: the one you were set up with, which is the only one you can use for now.')
+}).optional().describe('How the guest pays. Not needed today: left out, you get the payment method you were set up with.'),
+  "reference": zod.string().optional().describe('Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked.'),
+  "returnURL": zod.string().optional().describe('Required. Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.')
 })
 
-export const CreateCheckoutResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "status": /*#__PURE__*/ zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
-  "reference": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The reference the checkout was started with')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "totalCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The whole stay, minor units')),
-  "dueNowCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Charged now (the deposit, or the whole stay), minor units. A partner’s checkout is paid in full.')),
-  "balanceCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Charged later on the saved card, minor units. 0 when paid in full.')),
-  "expiresAt": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The dates are held, and the payment can be made, until then')),
-  "payment": /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.enum(['LINK']),
-  "url": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.'))
-}).check(/*#__PURE__*/ zod.describe('How the guest pays. Its fields depend on method.')),
-  "paymentMethod": /*#__PURE__*/ zod.enum(['LINK']).check(/*#__PURE__*/ zod.describe('Deprecated: use payment.method.')),
-  "paymentURL": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Deprecated: use payment.url.'))
+export const CreateCheckoutResponse = zod.object({
+  "id": zod.string(),
+  "code": zod.string(),
+  "status": zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
+  "reference": zod.string().optional().describe('The reference the checkout was started with'),
+  "currency": zod.string(),
+  "totalCents": zod.number().describe('The whole stay, minor units'),
+  "dueNowCents": zod.number().describe('Charged now (the deposit, or the whole stay), minor units. A partner’s checkout is paid in full.'),
+  "balanceCents": zod.number().describe('Charged later on the saved card, minor units. 0 when paid in full.'),
+  "expiresAt": zod.string().describe('The dates are held, and the payment can be made, until then'),
+  "payment": zod.object({
+  "method": zod.enum(['LINK']),
+  "url": zod.string().optional().describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.')
+}).describe('How the guest pays. Its fields depend on method.'),
+  "paymentMethod": zod.enum(['LINK']).describe('Deprecated: use payment.method.'),
+  "paymentURL": zod.string().optional().describe('Deprecated: use payment.url.')
 })
 
 /**
  * Where your checkout is. Poll it after the guest paid, until it is completed or failed.
  * @summary Where a checkout is
  */
-export const GetCheckoutStatusParams = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string()
+export const GetCheckoutStatusParams = zod.object({
+  "id": zod.string()
 })
 
-export const GetCheckoutStatusResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "paymentMethod": /*#__PURE__*/ zod.enum(['LINK']).check(/*#__PURE__*/ zod.describe('Deprecated: use payment.method.')),
-  "reference": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The reference the checkout was started with')),
-  "status": /*#__PURE__*/ zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
-  "payment": /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.enum(['LINK']),
-  "url": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.'))
-}).check(/*#__PURE__*/ zod.describe('How the guest pays. Its fields depend on method. A card form’s clientSecret is only in the answer to POST /checkout.')),
-  "canCancel": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether abandon can be called now')),
-  "paymentURL": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Deprecated: use payment.url.')),
-  "expiresAt": /*#__PURE__*/ zod.string(),
-  "progress": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "total": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Rooms in the checkout')),
-  "booked": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Rooms booked so far'))
+export const GetCheckoutStatusResponse = zod.object({
+  "id": zod.string(),
+  "code": zod.string(),
+  "paymentMethod": zod.enum(['LINK']).describe('Deprecated: use payment.method.'),
+  "reference": zod.string().optional().describe('The reference the checkout was started with'),
+  "status": zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
+  "payment": zod.object({
+  "method": zod.enum(['LINK']),
+  "url": zod.string().optional().describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.')
+}).describe('How the guest pays. Its fields depend on method. A card form’s clientSecret is only in the answer to POST /checkout.'),
+  "canCancel": zod.boolean().describe('Whether abandon can be called now'),
+  "paymentURL": zod.string().optional().describe('Deprecated: use payment.url.'),
+  "expiresAt": zod.string(),
+  "progress": zod.object({
+  "total": zod.int().describe('Rooms in the checkout'),
+  "booked": zod.int().describe('Rooms booked so far')
+}).optional(),
+  "reservations": zod.array(zod.object({
+  "id": zod.string(),
+  "code": zod.string(),
+  "unitID": zod.string().optional(),
+  "status": zod.string()
 })),
-  "reservations": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "unitID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.string()
-})),
-  "failureReason": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
+  "failureReason": zod.string().optional()
 })
 
 /**
  * The guest left before paying: gives the dates back and closes the payment page.
  * @summary The guest left before paying
  */
-export const AbandonCheckoutParams = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string()
+export const AbandonCheckoutParams = zod.object({
+  "id": zod.string()
 })
 
-export const AbandonCheckoutBody = /*#__PURE__*/ zod.object({
-  "reason": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
+export const AbandonCheckoutBody = zod.object({
+  "reason": zod.string().optional()
 })
 
-export const AbandonCheckoutResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "paymentMethod": /*#__PURE__*/ zod.enum(['LINK']).check(/*#__PURE__*/ zod.describe('Deprecated: use payment.method.')),
-  "reference": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The reference the checkout was started with')),
-  "status": /*#__PURE__*/ zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
-  "payment": /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.enum(['LINK']),
-  "url": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.'))
-}).check(/*#__PURE__*/ zod.describe('How the guest pays. Its fields depend on method. A card form’s clientSecret is only in the answer to POST /checkout.')),
-  "canCancel": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether abandon can be called now')),
-  "paymentURL": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Deprecated: use payment.url.')),
-  "expiresAt": /*#__PURE__*/ zod.string(),
-  "progress": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "total": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Rooms in the checkout')),
-  "booked": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Rooms booked so far'))
+export const AbandonCheckoutResponse = zod.object({
+  "id": zod.string(),
+  "code": zod.string(),
+  "paymentMethod": zod.enum(['LINK']).describe('Deprecated: use payment.method.'),
+  "reference": zod.string().optional().describe('The reference the checkout was started with'),
+  "status": zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
+  "payment": zod.object({
+  "method": zod.enum(['LINK']),
+  "url": zod.string().optional().describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.')
+}).describe('How the guest pays. Its fields depend on method. A card form’s clientSecret is only in the answer to POST /checkout.'),
+  "canCancel": zod.boolean().describe('Whether abandon can be called now'),
+  "paymentURL": zod.string().optional().describe('Deprecated: use payment.url.'),
+  "expiresAt": zod.string(),
+  "progress": zod.object({
+  "total": zod.int().describe('Rooms in the checkout'),
+  "booked": zod.int().describe('Rooms booked so far')
+}).optional(),
+  "reservations": zod.array(zod.object({
+  "id": zod.string(),
+  "code": zod.string(),
+  "unitID": zod.string().optional(),
+  "status": zod.string()
 })),
-  "reservations": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "unitID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.string()
-})),
-  "failureReason": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
+  "failureReason": zod.string().optional()
 })
 

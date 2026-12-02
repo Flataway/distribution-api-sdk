@@ -5,17 +5,17 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const ApiKeySummary = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "name": /*#__PURE__*/ zod.string(),
-  "description": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "permission": /*#__PURE__*/ zod.enum(['ADMIN', 'WRITE', 'READ']),
-  "expiresAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('When the key stops working')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "createdBy": /*#__PURE__*/ zod.enum(['SYSTEM', 'JWT', 'API_KEY']).check(/*#__PURE__*/ zod.describe('How the key was made')),
-  "channelID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Your partner ID'))
+export const ApiKeySummary = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullable(),
+  "permission": zod.enum(['ADMIN', 'WRITE', 'READ']),
+  "expiresAt": zod.iso.datetime({"offset":true}).describe('When the key stops working'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "createdBy": zod.enum(['SYSTEM', 'JWT', 'API_KEY']).describe('How the key was made'),
+  "channelID": zod.string().nullable().describe('Your partner ID')
 })
 
 export type ApiKeySummary = zod.input<typeof ApiKeySummary>;

@@ -5,11 +5,11 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PriceModificationDto = /*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the discount')),
-  "value": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Value of the discount in the currency'))
+export const PriceModificationDto = zod.object({
+  "percentage": zod.number().describe('Percentage of the discount'),
+  "value": zod.number().describe('Value of the discount in the currency')
 })
 
 export type PriceModificationDto = zod.input<typeof PriceModificationDto>;

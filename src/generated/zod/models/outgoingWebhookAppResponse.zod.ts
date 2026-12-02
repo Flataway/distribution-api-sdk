@@ -5,24 +5,24 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const OutgoingWebhookAppResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the webhook app')),
-  "channelID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Your partner ID')),
-  "events": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.enum(['CHANNEL_EVENT_CHECKOUT_COMPLETED', 'CHANNEL_EVENT_CHECKOUT_FAILED', 'CHANNEL_EVENT_CHECKOUT_EXPIRED', 'CHANNEL_EVENT_CHECKOUT_CANCELLED', 'CHANNEL_EVENT_BOOKING_CANCELLED', 'CHANNEL_EVENT_PAYMENT_REFUNDED'])).check(/*#__PURE__*/ zod.describe('The events your app receives: the CHANNEL_EVENT_ ones, sent as channel.checkout.completed and so on.')),
-  "urls": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('List of URLs that will receive webhook notifications')),
-  "signature": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "header": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The header each delivery’s signature is in')),
-  "format": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('What the header holds: t, when the delivery was signed, and v1, the signature')),
-  "algorithm": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The signature is this, computed over signedContent with the secret')),
-  "signedContent": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('What is signed: t from the header, a dot, and the body exactly as received (not parsed and serialised again)')),
-  "encoding": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('How the signature is written in the header')),
-  "toleranceSeconds": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Refuse a delivery whose t is older than this, in seconds. A failed delivery is retried for up to about 17 hours with its first signature, so it covers that. Also handle each event ID once.')),
-  "secret": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The signing secret. Only in the answer that creates the app or replaces the secret: keep it, it is not shown again. A lost secret is replaced with POST /outgoing-webhooks/secret.'))
-})).check(/*#__PURE__*/ zod.describe('How your deliveries are signed. The secret is shown only when it is made: on creating the app and on rotating it.')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('Timestamp when the webhook app was created')),
-  "updatedAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('Timestamp when the webhook app was last updated'))
+export const OutgoingWebhookAppResponse = zod.object({
+  "id": zod.string().describe('Unique identifier of the webhook app'),
+  "channelID": zod.string().optional().describe('Your partner ID'),
+  "events": zod.array(zod.enum(['CHANNEL_EVENT_CHECKOUT_COMPLETED', 'CHANNEL_EVENT_CHECKOUT_FAILED', 'CHANNEL_EVENT_CHECKOUT_EXPIRED', 'CHANNEL_EVENT_CHECKOUT_CANCELLED', 'CHANNEL_EVENT_BOOKING_CANCELLED', 'CHANNEL_EVENT_PAYMENT_REFUNDED'])).describe('The events your app receives: the CHANNEL_EVENT_ ones, sent as channel.checkout.completed and so on.'),
+  "urls": zod.array(zod.string()).describe('List of URLs that will receive webhook notifications'),
+  "signature": zod.object({
+  "header": zod.string().describe('The header each delivery’s signature is in'),
+  "format": zod.string().describe('What the header holds: t, when the delivery was signed, and v1, the signature'),
+  "algorithm": zod.string().describe('The signature is this, computed over signedContent with the secret'),
+  "signedContent": zod.string().describe('What is signed: t from the header, a dot, and the body exactly as received (not parsed and serialised again)'),
+  "encoding": zod.string().describe('How the signature is written in the header'),
+  "toleranceSeconds": zod.number().describe('Refuse a delivery whose t is older than this, in seconds. A failed delivery is retried for up to about 17 hours with its first signature, so it covers that. Also handle each event ID once.'),
+  "secret": zod.string().optional().describe('The signing secret. Only in the answer that creates the app or replaces the secret: keep it, it is not shown again. A lost secret is replaced with POST /outgoing-webhooks/secret.')
+}).optional().describe('How your deliveries are signed. The secret is shown only when it is made: on creating the app and on rotating it.'),
+  "createdAt": zod.iso.datetime({"offset":true}).describe('Timestamp when the webhook app was created'),
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('Timestamp when the webhook app was last updated')
 })
 
 export type OutgoingWebhookAppResponse = zod.input<typeof OutgoingWebhookAppResponse>;

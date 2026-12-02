@@ -5,22 +5,22 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 
 /**
  * Your settings as a distribution partner: your payment method, your commission and the most you may set. A list of one.
  * @summary Your partner settings
  */
-export const GetPartnerResponseItem = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "name": /*#__PURE__*/ zod.string(),
-  "paymentMethod": /*#__PURE__*/ zod.enum(['LINK', 'EXTERNAL']).check(/*#__PURE__*/ zod.describe('How the partner’s guests pay. LINK: the guest pays OnSeason on a payment link, and the partner books with POST /api/v1/checkout only. EXTERNAL: the partner collects the money itself, and books with POST /api/v1/reservation only.')),
-  "channelCommissionPercentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The partner’s own commission, in percent of what the guest pays less taxes. The partner sets it with its own key.')),
-  "maxChannelCommissionPercentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The most the partner may set as its commission')),
-  "cancellationPolicyID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Default cancellation policy for this partner'))
+export const GetPartnerResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "paymentMethod": zod.enum(['LINK', 'EXTERNAL']).describe('How the partner’s guests pay. LINK: the guest pays OnSeason on a payment link, and the partner books with POST /api/v1/checkout only. EXTERNAL: the partner collects the money itself, and books with POST /api/v1/reservation only.'),
+  "channelCommissionPercentage": zod.number().describe('The partner’s own commission, in percent of what the guest pays less taxes. The partner sets it with its own key.'),
+  "maxChannelCommissionPercentage": zod.number().describe('The most the partner may set as its commission'),
+  "cancellationPolicyID": zod.string().nullable().describe('Default cancellation policy for this partner')
 })
-export const GetPartnerResponse = /*#__PURE__*/ zod.array(GetPartnerResponseItem)
+export const GetPartnerResponse = zod.array(GetPartnerResponseItem)
 
 /**
  * For a partner’s own key: what a partner may set on itself, which is its commission. The commission is a percentage of what the guest pays less taxes, taken off the host’s payout. Quotes made from now on use it; a quote already made keeps the one it was made with. Answers with the partner’s settings, as GET /channels does for the same key.
@@ -31,29 +31,29 @@ export const updatePartnerBodyChannelCommissionPercentageMax = 15;
 
 
 
-export const UpdatePartnerBody = /*#__PURE__*/ zod.object({
-  "channelCommissionPercentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(updatePartnerBodyChannelCommissionPercentageMin)).check(/*#__PURE__*/ zod.lte(updatePartnerBodyChannelCommissionPercentageMax)).check(/*#__PURE__*/ zod.describe('The partner’s commission, in percent of what the guest pays less taxes. Quotes made from now on use it; a quote already made keeps the one it was made with.'))
+export const UpdatePartnerBody = zod.object({
+  "channelCommissionPercentage": zod.number().min(updatePartnerBodyChannelCommissionPercentageMin).max(updatePartnerBodyChannelCommissionPercentageMax).describe('The partner’s commission, in percent of what the guest pays less taxes. Quotes made from now on use it; a quote already made keeps the one it was made with.')
 })
 
-export const UpdatePartnerResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "name": /*#__PURE__*/ zod.string(),
-  "paymentMethod": /*#__PURE__*/ zod.enum(['LINK', 'EXTERNAL']).check(/*#__PURE__*/ zod.describe('How the partner’s guests pay. LINK: the guest pays OnSeason on a payment link, and the partner books with POST /api/v1/checkout only. EXTERNAL: the partner collects the money itself, and books with POST /api/v1/reservation only.')),
-  "channelCommissionPercentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The partner’s own commission, in percent of what the guest pays less taxes. The partner sets it with its own key.')),
-  "maxChannelCommissionPercentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The most the partner may set as its commission')),
-  "cancellationPolicyID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Default cancellation policy for this partner'))
+export const UpdatePartnerResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "paymentMethod": zod.enum(['LINK', 'EXTERNAL']).describe('How the partner’s guests pay. LINK: the guest pays OnSeason on a payment link, and the partner books with POST /api/v1/checkout only. EXTERNAL: the partner collects the money itself, and books with POST /api/v1/reservation only.'),
+  "channelCommissionPercentage": zod.number().describe('The partner’s own commission, in percent of what the guest pays less taxes. The partner sets it with its own key.'),
+  "maxChannelCommissionPercentage": zod.number().describe('The most the partner may set as its commission'),
+  "cancellationPolicyID": zod.string().nullable().describe('Default cancellation policy for this partner')
 })
 
 /**
  * Checks your key’s expiry, your webhook, the listings you can sell and your payment method. It only reports: it blocks no other call.
  * @summary Whether your setup is ready to go live
  */
-export const GetPartnerSetupResponse = /*#__PURE__*/ zod.object({
-  "ready": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('True when every check passes')),
-  "checks": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.enum(['apiKey', 'webhook', 'listings', 'paymentMethod']).check(/*#__PURE__*/ zod.describe('apiKey: the key used expires in more than 30 days. webhook: a LINK partner has a webhook app with its URL, subscribed to the four channel.checkout.* events; an EXTERNAL partner needs none. listings: the partner can sell at least one listing. paymentMethod: always passes; the detail says which.')),
-  "ok": /*#__PURE__*/ zod.boolean(),
-  "detail": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('What was found, and what to do when it fails'))
+export const GetPartnerSetupResponse = zod.object({
+  "ready": zod.boolean().describe('True when every check passes'),
+  "checks": zod.array(zod.object({
+  "name": zod.enum(['apiKey', 'webhook', 'listings', 'paymentMethod']).describe('apiKey: the key used expires in more than 30 days. webhook: a LINK partner has a webhook app with its URL, subscribed to the four channel.checkout.* events; an EXTERNAL partner needs none. listings: the partner can sell at least one listing. paymentMethod: always passes; the detail says which.'),
+  "ok": zod.boolean(),
+  "detail": zod.string().describe('What was found, and what to do when it fails')
 }))
 })
 
@@ -64,34 +64,34 @@ export const GetPartnerSetupResponse = /*#__PURE__*/ zod.object({
 export const getPartnerLedgerQueryPageDefault = 1;
 export const getPartnerLedgerQueryLimitDefault = 100;
 
-export const GetPartnerLedgerQueryParams = /*#__PURE__*/ zod.object({
-  "page": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number(), getPartnerLedgerQueryPageDefault),
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number(), getPartnerLedgerQueryLimitDefault)
+export const GetPartnerLedgerQueryParams = zod.object({
+  "page": zod.number().default(getPartnerLedgerQueryPageDefault),
+  "limit": zod.number().default(getPartnerLedgerQueryLimitDefault)
 })
 
-export const GetPartnerLedgerResponse = /*#__PURE__*/ zod.object({
-  "data": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "type": /*#__PURE__*/ zod.enum(['COMMISSION', 'COMMISSION_REVERSAL']),
-  "currency": /*#__PURE__*/ zod.string(),
-  "amountCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Signed minor units: + the partner is owed more')),
-  "balanceAfterCents": /*#__PURE__*/ zod.number(),
-  "description": /*#__PURE__*/ zod.string(),
-  "reservationID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true})
+export const GetPartnerLedgerResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['COMMISSION', 'COMMISSION_REVERSAL']),
+  "currency": zod.string(),
+  "amountCents": zod.number().describe('Signed minor units: + the partner is owed more'),
+  "balanceAfterCents": zod.number(),
+  "description": zod.string(),
+  "reservationID": zod.string().optional(),
+  "createdAt": zod.iso.datetime({"offset":true})
 })),
-  "balances": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "currency": /*#__PURE__*/ zod.string(),
-  "balanceCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('What OnSeason owes the partner in commission, minor units')),
-  "balance": /*#__PURE__*/ zod.number()
+  "balances": zod.array(zod.object({
+  "currency": zod.string(),
+  "balanceCents": zod.number().describe('What OnSeason owes the partner in commission, minor units'),
+  "balance": zod.number()
 })),
-  "meta": /*#__PURE__*/ zod.object({
-  "total": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of items available')),
-  "limit": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of items per page')),
-  "totalPages": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of pages available')),
-  "current": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Current page number')),
-  "previous": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Previous page number')),
-  "next": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Next page number'))
+  "meta": zod.object({
+  "total": zod.number().describe('Total number of items available'),
+  "limit": zod.number().describe('Number of items per page'),
+  "totalPages": zod.number().describe('Total number of pages available'),
+  "current": zod.number().describe('Current page number'),
+  "previous": zod.number().optional().describe('Previous page number'),
+  "next": zod.number().optional().describe('Next page number')
 })
 })
 

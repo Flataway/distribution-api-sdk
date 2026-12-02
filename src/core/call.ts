@@ -2,8 +2,7 @@
  * What every resource method shares: the settings each call carries, turning
  * an answer into its data or an error, request checks, and paging.
  */
-import { type core, safeParse } from 'zod/mini';
-import { en } from 'zod/locales';
+import type { z } from 'zod';
 
 import type { PaginationMeta } from '../generated/models';
 import { errorFromAnswer, OnSeasonError, RequestValidationError } from './errors';
@@ -16,12 +15,6 @@ export interface CallOptions {
     /** Overrides the client's timeout for this call. */
     timeoutMs?: number;
 }
-
-/**
- * English messages for the checks, per call: Zod Mini has none of its own,
- * and setting zod's global config would change the partner's zod too.
- */
-export const englishErrors = en().localeError;
 
 export class Core {
     constructor(
@@ -50,9 +43,9 @@ export class Core {
     }
 
     /** Refuses a request body the spec says the API would reject. Nothing is sent. */
-    check(schema: core.$ZodType, value: unknown, what: string): void {
+    check(schema: z.ZodType, value: unknown, what: string): void {
         if (!this.validateRequests) return;
-        const result = safeParse(schema, value, { error: englishErrors });
+        const result = schema.safeParse(value);
         if (!result.success) {
             const issues = result.error.issues.map(({ path, message }) => ({ path, message }));
             const first = issues[0];

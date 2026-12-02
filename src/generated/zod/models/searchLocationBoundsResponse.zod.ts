@@ -5,13 +5,13 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const SearchLocationBoundsResponse = /*#__PURE__*/ zod.object({
-  "north": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Northern latitude of the bounding box (max listing latitude).')),
-  "south": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Southern latitude of the bounding box (min listing latitude).')),
-  "east": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Eastern longitude of the bounding box (max listing longitude).')),
-  "west": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Western longitude of the bounding box (min listing longitude).'))
+export const SearchLocationBoundsResponse = zod.object({
+  "north": zod.number().describe('Northern latitude of the bounding box (max listing latitude).'),
+  "south": zod.number().describe('Southern latitude of the bounding box (min listing latitude).'),
+  "east": zod.number().describe('Eastern longitude of the bounding box (max listing longitude).'),
+  "west": zod.number().describe('Western longitude of the bounding box (min listing longitude).')
 })
 
 export type SearchLocationBoundsResponse = zod.input<typeof SearchLocationBoundsResponse>;

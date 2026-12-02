@@ -5,17 +5,17 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PriceComponentDto = /*#__PURE__*/ zod.object({
-  "amount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total amount for this price component')),
-  "breakdown": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "price": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})).check(/*#__PURE__*/ zod.describe('Breakdown of individual prices that make up this component'))
+export const PriceComponentDto = zod.object({
+  "amount": zod.number().describe('Total amount for this price component'),
+  "breakdown": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "description": zod.string().optional(),
+  "price": zod.number().optional(),
+  "id": zod.string().optional(),
+  "type": zod.string().optional()
+})).describe('Breakdown of individual prices that make up this component')
 })
 
 export type PriceComponentDto = zod.input<typeof PriceComponentDto>;

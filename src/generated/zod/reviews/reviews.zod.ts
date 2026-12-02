@@ -5,15 +5,15 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 
 /**
  * Retrieves reviews for a listing, sorted by provider creation date newest first.
  * @summary Get reviews for a specific listing
  */
-export const ListListingReviewsParams = /*#__PURE__*/ zod.object({
-  "listingId": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Listing ID from database'))
+export const ListListingReviewsParams = zod.object({
+  "listingId": zod.string().describe('Listing ID from database')
 })
 
 export const listListingReviewsQueryLimitDefault = 20;
@@ -25,99 +25,99 @@ export const listListingReviewsQueryPageMin = 1;
 
 
 
-export const ListListingReviewsQueryParams = /*#__PURE__*/ zod.object({
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingReviewsQueryLimitMin)).check(/*#__PURE__*/ zod.lte(listListingReviewsQueryLimitMax)), listListingReviewsQueryLimitDefault).check(/*#__PURE__*/ zod.describe('Number of reviews per page')),
-  "page": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingReviewsQueryPageMin)), listListingReviewsQueryPageDefault).check(/*#__PURE__*/ zod.describe('Page number')),
-  "search": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Search term to filter reviews'))
+export const ListListingReviewsQueryParams = zod.object({
+  "limit": zod.number().min(listListingReviewsQueryLimitMin).max(listListingReviewsQueryLimitMax).default(listListingReviewsQueryLimitDefault).describe('Number of reviews per page'),
+  "page": zod.number().min(listListingReviewsQueryPageMin).default(listListingReviewsQueryPageDefault).describe('Page number'),
+  "search": zod.string().optional().describe('Search term to filter reviews')
 })
 
-export const ListListingReviewsResponse = /*#__PURE__*/ zod.object({
-  "data": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique review ID')),
-  "providerReviewID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Provider review ID')),
-  "providerListingID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Provider listing ID')),
-  "guest": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Provider guest ID')),
-  "firstName": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "lastName": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "fullName": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "country": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Country, as the provider gives it'))
-})).check(/*#__PURE__*/ zod.describe('Guest information')),
-  "title": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Review title')),
-  "content": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Review content')),
-  "feedback": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Additional feedback')),
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Overall rating')),
-  "ratingCategories": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "cleanliness": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "comfort": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "facilities": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "location": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "staff": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "value": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "communication": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "checkin": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "accuracy": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "respectHouseRules": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})).check(/*#__PURE__*/ zod.describe('The host\'s rating of the guest'))
-})).check(/*#__PURE__*/ zod.describe('Rating categories breakdown')),
-  "hostResponse": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "content": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "createdAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('When the host replied, as the provider gives it')),
-  "updatedAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('When the reply was last edited, as the provider gives it')),
-  "language": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Language of the reply'))
-})).check(/*#__PURE__*/ zod.describe('Host response to the review')),
-  "language": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Review language')),
-  "providerCreatedAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('When the review was created by the provider')),
-  "providerUpdatedAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('When the review was last updated by the provider')),
-  "createdAt": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('When the review was created in our system')),
-  "updatedAt": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('When the review was last updated in our system'))
-})).check(/*#__PURE__*/ zod.describe('Array of reviews')),
-  "meta": /*#__PURE__*/ zod.object({
-  "total": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of items available')),
-  "limit": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of items per page')),
-  "totalPages": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of pages available')),
-  "current": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Current page number')),
-  "previous": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Previous page number')),
-  "next": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Next page number'))
-}).check(/*#__PURE__*/ zod.describe('Pagination metadata'))
+export const ListListingReviewsResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.string().describe('Unique review ID'),
+  "providerReviewID": zod.string().describe('Provider review ID'),
+  "providerListingID": zod.string().describe('Provider listing ID'),
+  "guest": zod.object({
+  "id": zod.string().optional().describe('Provider guest ID'),
+  "firstName": zod.string().optional(),
+  "lastName": zod.string().optional(),
+  "fullName": zod.string().optional(),
+  "country": zod.string().optional().describe('Country, as the provider gives it')
+}).optional().describe('Guest information'),
+  "title": zod.string().optional().describe('Review title'),
+  "content": zod.string().optional().describe('Review content'),
+  "feedback": zod.string().optional().describe('Additional feedback'),
+  "rating": zod.number().optional().describe('Overall rating'),
+  "ratingCategories": zod.object({
+  "cleanliness": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "comfort": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "facilities": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "location": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "staff": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "value": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "communication": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "checkin": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "accuracy": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "respectHouseRules": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional().describe('The host\'s rating of the guest')
+}).optional().describe('Rating categories breakdown'),
+  "hostResponse": zod.object({
+  "content": zod.string().optional(),
+  "createdAt": zod.string().optional().describe('When the host replied, as the provider gives it'),
+  "updatedAt": zod.string().optional().describe('When the reply was last edited, as the provider gives it'),
+  "language": zod.string().optional().describe('Language of the reply')
+}).optional().describe('Host response to the review'),
+  "language": zod.string().optional().describe('Review language'),
+  "providerCreatedAt": zod.string().optional().describe('When the review was created by the provider'),
+  "providerUpdatedAt": zod.string().optional().describe('When the review was last updated by the provider'),
+  "createdAt": zod.string().describe('When the review was created in our system'),
+  "updatedAt": zod.string().describe('When the review was last updated in our system')
+})).describe('Array of reviews'),
+  "meta": zod.object({
+  "total": zod.number().describe('Total number of items available'),
+  "limit": zod.number().describe('Number of items per page'),
+  "totalPages": zod.number().describe('Total number of pages available'),
+  "current": zod.number().describe('Current page number'),
+  "previous": zod.number().optional().describe('Previous page number'),
+  "next": zod.number().optional().describe('Next page number')
+}).describe('Pagination metadata')
 })
 

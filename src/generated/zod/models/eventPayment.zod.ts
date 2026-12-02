@@ -5,10 +5,10 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const EventPayment = /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.string()
+export const EventPayment = zod.object({
+  "method": zod.string()
 })
 
 export type EventPayment = zod.input<typeof EventPayment>;

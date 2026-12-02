@@ -5,31 +5,31 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PartnerLedgerPage = /*#__PURE__*/ zod.object({
-  "data": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "type": /*#__PURE__*/ zod.enum(['COMMISSION', 'COMMISSION_REVERSAL']),
-  "currency": /*#__PURE__*/ zod.string(),
-  "amountCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Signed minor units: + the partner is owed more')),
-  "balanceAfterCents": /*#__PURE__*/ zod.number(),
-  "description": /*#__PURE__*/ zod.string(),
-  "reservationID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true})
+export const PartnerLedgerPage = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['COMMISSION', 'COMMISSION_REVERSAL']),
+  "currency": zod.string(),
+  "amountCents": zod.number().describe('Signed minor units: + the partner is owed more'),
+  "balanceAfterCents": zod.number(),
+  "description": zod.string(),
+  "reservationID": zod.string().optional(),
+  "createdAt": zod.iso.datetime({"offset":true})
 })),
-  "balances": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "currency": /*#__PURE__*/ zod.string(),
-  "balanceCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('What OnSeason owes the partner in commission, minor units')),
-  "balance": /*#__PURE__*/ zod.number()
+  "balances": zod.array(zod.object({
+  "currency": zod.string(),
+  "balanceCents": zod.number().describe('What OnSeason owes the partner in commission, minor units'),
+  "balance": zod.number()
 })),
-  "meta": /*#__PURE__*/ zod.object({
-  "total": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of items available')),
-  "limit": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of items per page')),
-  "totalPages": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of pages available')),
-  "current": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Current page number')),
-  "previous": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Previous page number')),
-  "next": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Next page number'))
+  "meta": zod.object({
+  "total": zod.number().describe('Total number of items available'),
+  "limit": zod.number().describe('Number of items per page'),
+  "totalPages": zod.number().describe('Total number of pages available'),
+  "current": zod.number().describe('Current page number'),
+  "previous": zod.number().optional().describe('Previous page number'),
+  "next": zod.number().optional().describe('Next page number')
 })
 })
 

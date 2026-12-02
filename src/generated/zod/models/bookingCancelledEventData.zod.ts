@@ -5,34 +5,34 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const BookingCancelledEventData = /*#__PURE__*/ zod.object({
-  "reservationID": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "checkoutID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The checkout that paid for it; null for a booking made through POST /reservation')),
-  "reference": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.string(),
-  "listingID": /*#__PURE__*/ zod.string(),
-  "unitID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "checkInDate": /*#__PURE__*/ zod.string(),
-  "checkOutDate": /*#__PURE__*/ zod.string(),
-  "cancelledAt": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
-  "cancelledBy": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.union([/*#__PURE__*/ zod.literal('GUEST'),/*#__PURE__*/ zod.literal('CHANNEL'),/*#__PURE__*/ zod.literal('HOST'),/*#__PURE__*/ zod.literal('SYSTEM'),/*#__PURE__*/ zod.literal(null)])).check(/*#__PURE__*/ zod.describe('Who cancelled (CHANNEL: you); null when the PMS only said it was cancelled')),
-  "cancellationCharge": /*#__PURE__*/ zod.union([/*#__PURE__*/ zod.object({
-  "penaltyPercentage": /*#__PURE__*/ zod.number(),
-  "penaltyAmount": /*#__PURE__*/ zod.number(),
-  "refundPercentage": /*#__PURE__*/ zod.number(),
-  "refundAmount": /*#__PURE__*/ zod.number(),
-  "currency": /*#__PURE__*/ zod.string()
-}),/*#__PURE__*/ zod.null()]).check(/*#__PURE__*/ zod.describe('What the booked cancellation terms keep and give back, as the reservation shows it. Its amounts are in major units (325, not 32500).')),
-  "refund": /*#__PURE__*/ zod.union([/*#__PURE__*/ zod.object({
-  "amountCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Minor units')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "status": /*#__PURE__*/ zod.enum(['pending', 'none']).check(/*#__PURE__*/ zod.describe('pending: on its way to the guest; channel.payment.refunded follows')),
-  "type": /*#__PURE__*/ zod.enum(['full', 'partial', 'none']),
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Of what the guest paid'))
-}),/*#__PURE__*/ zod.null()]).check(/*#__PURE__*/ zod.describe('The refund decided with the cancel; null when no payment went through OnSeason'))
+export const BookingCancelledEventData = zod.object({
+  "reservationID": zod.string(),
+  "code": zod.string().nullable(),
+  "checkoutID": zod.string().nullable().describe('The checkout that paid for it; null for a booking made through POST /reservation'),
+  "reference": zod.string().nullable(),
+  "status": zod.string(),
+  "listingID": zod.string(),
+  "unitID": zod.string().nullable(),
+  "checkInDate": zod.string(),
+  "checkOutDate": zod.string(),
+  "cancelledAt": zod.iso.datetime({"offset":true}).nullable(),
+  "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullable().describe('Who cancelled (CHANNEL: you); null when the PMS only said it was cancelled'),
+  "cancellationCharge": zod.union([zod.object({
+  "penaltyPercentage": zod.number(),
+  "penaltyAmount": zod.number(),
+  "refundPercentage": zod.number(),
+  "refundAmount": zod.number(),
+  "currency": zod.string()
+}),zod.null()]).describe('What the booked cancellation terms keep and give back, as the reservation shows it. Its amounts are in major units (325, not 32500).'),
+  "refund": zod.union([zod.object({
+  "amountCents": zod.number().describe('Minor units'),
+  "currency": zod.string(),
+  "status": zod.enum(['pending', 'none']).describe('pending: on its way to the guest; channel.payment.refunded follows'),
+  "type": zod.enum(['full', 'partial', 'none']),
+  "percentage": zod.number().describe('Of what the guest paid')
+}),zod.null()]).describe('The refund decided with the cancel; null when no payment went through OnSeason')
 })
 
 export type BookingCancelledEventData = zod.input<typeof BookingCancelledEventData>;

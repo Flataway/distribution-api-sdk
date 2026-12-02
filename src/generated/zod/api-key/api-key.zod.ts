@@ -5,48 +5,48 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 
 /**
  * Creates a new API key for you. A key never creates a key with more permission than its own.
  * @summary Create API Key
  */
-export const CreateApiKeyBody = /*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('A name for the key, unique among your keys')),
-  "permission": /*#__PURE__*/ zod.enum(['ADMIN', 'WRITE', 'READ']).check(/*#__PURE__*/ zod.describe('What the key may do. A key never creates a key with more than its own.')),
-  "expiresAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})).check(/*#__PURE__*/ zod.describe('When the key stops working. Left out: a year from now.')),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
+export const CreateApiKeyBody = zod.object({
+  "name": zod.string().describe('A name for the key, unique among your keys'),
+  "permission": zod.enum(['ADMIN', 'WRITE', 'READ']).describe('What the key may do. A key never creates a key with more than its own.'),
+  "expiresAt": zod.iso.datetime({"offset":true}).optional().describe('When the key stops working. Left out: a year from now.'),
+  "description": zod.string().optional()
 })
 
-export const CreateApiKeyResponse = /*#__PURE__*/ zod.object({
-  "key": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The new API key. Shown only here: keep it, it cannot be read again.')),
-  "expiresAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('When the key stops working'))
+export const CreateApiKeyResponse = zod.object({
+  "key": zod.string().describe('The new API key. Shown only here: keep it, it cannot be read again.'),
+  "expiresAt": zod.iso.datetime({"offset":true}).describe('When the key stops working')
 })
 
 /**
  * Lists your API keys, without their secret values.
  * @summary List API Keys
  */
-export const ListApiKeysResponseItem = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "name": /*#__PURE__*/ zod.string(),
-  "description": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "permission": /*#__PURE__*/ zod.enum(['ADMIN', 'WRITE', 'READ']),
-  "expiresAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('When the key stops working')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "createdBy": /*#__PURE__*/ zod.enum(['SYSTEM', 'JWT', 'API_KEY']).check(/*#__PURE__*/ zod.describe('How the key was made')),
-  "channelID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Your partner ID'))
+export const ListApiKeysResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullable(),
+  "permission": zod.enum(['ADMIN', 'WRITE', 'READ']),
+  "expiresAt": zod.iso.datetime({"offset":true}).describe('When the key stops working'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "createdBy": zod.enum(['SYSTEM', 'JWT', 'API_KEY']).describe('How the key was made'),
+  "channelID": zod.string().nullable().describe('Your partner ID')
 })
-export const ListApiKeysResponse = /*#__PURE__*/ zod.array(ListApiKeysResponseItem)
+export const ListApiKeysResponse = zod.array(ListApiKeysResponseItem)
 
 /**
  * Deletes one of your API keys. The key used for the request cannot delete itself.
  * @summary Delete API Key
  */
-export const DeleteApiKeyParams = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string()
+export const DeleteApiKeyParams = zod.object({
+  "id": zod.string()
 })
 
-export const DeleteApiKeyResponse = /*#__PURE__*/ zod.unknown()
+export const DeleteApiKeyResponse = zod.unknown()
 

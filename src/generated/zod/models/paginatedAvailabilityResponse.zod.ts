@@ -5,48 +5,48 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PaginatedAvailabilityResponse = /*#__PURE__*/ zod.object({
-  "data": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the availability record')),
-  "date": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Date of availability (YYYY-MM-DD format)')),
-  "status": /*#__PURE__*/ zod.enum(['AVAILABLE', 'NOT_AVAILABLE']).check(/*#__PURE__*/ zod.describe('Status of availability for this date')),
-  "price": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Price for this date after any modifications')),
-  "minimumNights": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Minimum number of nights required for a stay starting on this date')),
-  "maximumNights": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Maximum number of nights allowed for a stay starting on this date')),
-  "checkInAllowed": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether a stay may start on this date. False on a night that can only be booked as part of a stay starting earlier (e.g. midweek in a Saturday-to-Saturday rental); minimumNights is then above maximumNights so no stay length passes. Do not offer it as a check-in date.')),
-  "currency": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Currency code for the prices (ISO 4217)')),
-  "originalPrice": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Original price before any modifications')),
-  "priceModifications": /*#__PURE__*/ zod.object({
-  "defaultDiscount": /*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the discount or promotion')),
-  "value": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Value of the discount in the currency'))
-}).check(/*#__PURE__*/ zod.describe('Default discount applied to the price')),
-  "markup": /*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the discount or promotion')),
-  "value": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Value of the discount in the currency'))
-}).check(/*#__PURE__*/ zod.describe('Always 0. The markup is part of the price and is not reported. Deprecated: the field will be removed.')),
-  "promotionDiscount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the discount or promotion')),
-  "value": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Value of the discount in the currency'))
-})).check(/*#__PURE__*/ zod.describe('Promotion discount, if applicable'))
-}).check(/*#__PURE__*/ zod.describe('Price modifications applied to the original price')),
-  "unit": /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "providerUnitID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}).check(/*#__PURE__*/ zod.describe('Unit information for this availability'))
-})).check(/*#__PURE__*/ zod.describe('Availability Records')),
-  "meta": /*#__PURE__*/ zod.object({
-  "total": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of items available')),
-  "limit": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of items per page')),
-  "totalPages": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of pages available')),
-  "current": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Current page number')),
-  "previous": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Previous page number')),
-  "next": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Next page number'))
-}).check(/*#__PURE__*/ zod.describe('Pagination metadata')),
-  "avgNightlyPrice": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Average nightly price for the returned availabilities (if requested)'))
+export const PaginatedAvailabilityResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.string().describe('Unique identifier of the availability record'),
+  "date": zod.string().describe('Date of availability (YYYY-MM-DD format)'),
+  "status": zod.enum(['AVAILABLE', 'NOT_AVAILABLE']).describe('Status of availability for this date'),
+  "price": zod.number().describe('Price for this date after any modifications'),
+  "minimumNights": zod.number().describe('Minimum number of nights required for a stay starting on this date'),
+  "maximumNights": zod.number().describe('Maximum number of nights allowed for a stay starting on this date'),
+  "checkInAllowed": zod.boolean().describe('Whether a stay may start on this date. False on a night that can only be booked as part of a stay starting earlier (e.g. midweek in a Saturday-to-Saturday rental); minimumNights is then above maximumNights so no stay length passes. Do not offer it as a check-in date.'),
+  "currency": zod.string().describe('Currency code for the prices (ISO 4217)'),
+  "originalPrice": zod.number().describe('Original price before any modifications'),
+  "priceModifications": zod.object({
+  "defaultDiscount": zod.object({
+  "percentage": zod.number().describe('Percentage of the discount or promotion'),
+  "value": zod.number().describe('Value of the discount in the currency')
+}).describe('Default discount applied to the price'),
+  "markup": zod.object({
+  "percentage": zod.number().describe('Percentage of the discount or promotion'),
+  "value": zod.number().describe('Value of the discount in the currency')
+}).describe('Always 0. The markup is part of the price and is not reported. Deprecated: the field will be removed.'),
+  "promotionDiscount": zod.object({
+  "percentage": zod.number().describe('Percentage of the discount or promotion'),
+  "value": zod.number().describe('Value of the discount in the currency')
+}).optional().describe('Promotion discount, if applicable')
+}).describe('Price modifications applied to the original price'),
+  "unit": zod.object({
+  "id": zod.string().optional(),
+  "providerUnitID": zod.string().optional(),
+  "name": zod.string().optional()
+}).describe('Unit information for this availability')
+})).describe('Availability Records'),
+  "meta": zod.object({
+  "total": zod.number().describe('Total number of items available'),
+  "limit": zod.number().describe('Number of items per page'),
+  "totalPages": zod.number().describe('Total number of pages available'),
+  "current": zod.number().describe('Current page number'),
+  "previous": zod.number().optional().describe('Previous page number'),
+  "next": zod.number().optional().describe('Next page number')
+}).describe('Pagination metadata'),
+  "avgNightlyPrice": zod.number().optional().describe('Average nightly price for the returned availabilities (if requested)')
 })
 
 export type PaginatedAvailabilityResponse = zod.input<typeof PaginatedAvailabilityResponse>;

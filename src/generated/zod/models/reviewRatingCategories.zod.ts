@@ -5,59 +5,59 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const ReviewRatingCategories = /*#__PURE__*/ zod.object({
-  "cleanliness": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "comfort": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "facilities": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "location": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "staff": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "value": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "communication": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "checkin": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "accuracy": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})),
-  "respectHouseRules": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
-})).check(/*#__PURE__*/ zod.describe('The host\'s rating of the guest'))
+export const ReviewRatingCategories = zod.object({
+  "cleanliness": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "comfort": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "facilities": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "location": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "staff": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "value": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "communication": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "checkin": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "accuracy": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional(),
+  "respectHouseRules": zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
+}).optional().describe('The host\'s rating of the guest')
 })
 
 export type ReviewRatingCategories = zod.input<typeof ReviewRatingCategories>;

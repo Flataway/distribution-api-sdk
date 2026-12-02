@@ -5,15 +5,15 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PayAtPropertyChargeDto = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The PMS\'s code for the charge')),
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name to show the guest')),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The PMS\'s own wording of when and how the charge is paid')),
-  "price": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Price per unit, in `currency`')),
-  "currency": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Currency the property charges in. It can differ from the quote currency, because the guest pays on site.')),
-  "unit": /*#__PURE__*/ zod.enum(['stay', 'day', 'week', 'person', 'person_day', 'usage', 'other']).check(/*#__PURE__*/ zod.describe('What `price` is per: the whole stay, each day, each week, each guest, each guest per day, measured use (for example electricity), or a rule the PMS does not state (read `description`).'))
+export const PayAtPropertyChargeDto = zod.object({
+  "id": zod.string().optional().describe('The PMS\'s code for the charge'),
+  "name": zod.string().describe('Name to show the guest'),
+  "description": zod.string().optional().describe('The PMS\'s own wording of when and how the charge is paid'),
+  "price": zod.number().describe('Price per unit, in `currency`'),
+  "currency": zod.string().describe('Currency the property charges in. It can differ from the quote currency, because the guest pays on site.'),
+  "unit": zod.enum(['stay', 'day', 'week', 'person', 'person_day', 'usage', 'other']).describe('What `price` is per: the whole stay, each day, each week, each guest, each guest per day, measured use (for example electricity), or a rule the PMS does not state (read `description`).')
 })
 
 export type PayAtPropertyChargeDto = zod.input<typeof PayAtPropertyChargeDto>;

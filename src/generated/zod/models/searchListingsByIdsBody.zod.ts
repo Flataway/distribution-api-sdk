@@ -5,7 +5,7 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const searchListingsByIdsBodyGuestsOneMin = 1;
 
@@ -21,17 +21,17 @@ export const searchListingsByIdsBodyLimitMin = 1;
 export const searchListingsByIdsBodyLimitMax = 100;
 
 
-export const SearchListingsByIdsBody = /*#__PURE__*/ zod.object({
-  "listingIDs": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Array of listing IDs to search')),
-  "checkInDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.date()).check(/*#__PURE__*/ zod.describe('Check-in date for the stay')),
-  "checkOutDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.date()).check(/*#__PURE__*/ zod.describe('Check-out date for the stay')),
-  "guests": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(searchListingsByIdsBodyGuestsOneMin)),/*#__PURE__*/ zod.object({
-  "adults": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(searchListingsByIdsBodyGuestsTwoAdultsMin))),
-  "children": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(searchListingsByIdsBodyGuestsTwoChildrenMin)))
-})])).check(/*#__PURE__*/ zod.describe('Number of guests. Accepts either a flat number or an object with adults and children counts.')),
-  "displayCurrency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Currency to display prices in (ISO 4217 currency code)')),
-  "page": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsByIdsBodyPageMin)), searchListingsByIdsBodyPageDefault).check(/*#__PURE__*/ zod.describe('Page number for pagination')),
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(searchListingsByIdsBodyLimitMin)).check(/*#__PURE__*/ zod.lte(searchListingsByIdsBodyLimitMax)), searchListingsByIdsBodyLimitDefault).check(/*#__PURE__*/ zod.describe('Number of results per page'))
+export const SearchListingsByIdsBody = zod.object({
+  "listingIDs": zod.array(zod.string()).describe('Array of listing IDs to search'),
+  "checkInDate": zod.iso.date().optional().describe('Check-in date for the stay'),
+  "checkOutDate": zod.iso.date().optional().describe('Check-out date for the stay'),
+  "guests": zod.union([zod.int().min(searchListingsByIdsBodyGuestsOneMin),zod.object({
+  "adults": zod.int().min(searchListingsByIdsBodyGuestsTwoAdultsMin).optional(),
+  "children": zod.int().min(searchListingsByIdsBodyGuestsTwoChildrenMin).optional()
+})]).optional().describe('Number of guests. Accepts either a flat number or an object with adults and children counts.'),
+  "displayCurrency": zod.string().optional().describe('Currency to display prices in (ISO 4217 currency code)'),
+  "page": zod.number().min(searchListingsByIdsBodyPageMin).default(searchListingsByIdsBodyPageDefault).describe('Page number for pagination'),
+  "limit": zod.number().min(searchListingsByIdsBodyLimitMin).max(searchListingsByIdsBodyLimitMax).default(searchListingsByIdsBodyLimitDefault).describe('Number of results per page')
 })
 
 export type SearchListingsByIdsBody = zod.input<typeof SearchListingsByIdsBody>;

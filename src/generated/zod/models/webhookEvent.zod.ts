@@ -5,177 +5,177 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const WebhookEvent = /*#__PURE__*/ zod.union([/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "channelID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Your partner ID')),
-  "type": /*#__PURE__*/ zod.enum(['channel.checkout.completed']).check(/*#__PURE__*/ zod.describe('Also in the x-zepl-event-type header')),
-  "data": /*#__PURE__*/ zod.object({
-  "checkoutID": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "reference": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The reference the checkout was started with')),
-  "status": /*#__PURE__*/ zod.enum(['completed', 'failed', 'expired', 'cancelled']),
-  "payment": /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.string()
+export const WebhookEvent = zod.union([zod.object({
+  "id": zod.string().describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "channelID": zod.string().describe('Your partner ID'),
+  "type": zod.enum(['channel.checkout.completed']).describe('Also in the x-zepl-event-type header'),
+  "data": zod.object({
+  "checkoutID": zod.string(),
+  "code": zod.string(),
+  "reference": zod.string().nullable().describe('The reference the checkout was started with'),
+  "status": zod.enum(['completed', 'failed', 'expired', 'cancelled']),
+  "payment": zod.object({
+  "method": zod.string()
 }),
-  "paymentMethod": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Deprecated: use payment.method.')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "totalCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The whole stay, minor units')),
-  "commissionCents": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.')),
-  "listingID": /*#__PURE__*/ zod.string(),
-  "checkInDate": /*#__PURE__*/ zod.string(),
-  "checkOutDate": /*#__PURE__*/ zod.string(),
-  "reservations": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "unitID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.string()
-})).check(/*#__PURE__*/ zod.describe('The bookings made: one for a completed checkout, none otherwise')),
-  "failureReason": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Why it failed, expired or was cancelled. The guest was not charged.'))
+  "paymentMethod": zod.string().describe('Deprecated: use payment.method.'),
+  "currency": zod.string(),
+  "totalCents": zod.number().describe('The whole stay, minor units'),
+  "commissionCents": zod.number().nullable().describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.'),
+  "listingID": zod.string(),
+  "checkInDate": zod.string(),
+  "checkOutDate": zod.string(),
+  "reservations": zod.array(zod.object({
+  "id": zod.string(),
+  "code": zod.string().nullable(),
+  "unitID": zod.string().nullable(),
+  "status": zod.string()
+})).describe('The bookings made: one for a completed checkout, none otherwise'),
+  "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')
 })
-}).check(/*#__PURE__*/ zod.describe('The guest paid: the stay is booked.')),/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "channelID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Your partner ID')),
-  "type": /*#__PURE__*/ zod.enum(['channel.checkout.failed']).check(/*#__PURE__*/ zod.describe('Also in the x-zepl-event-type header')),
-  "data": /*#__PURE__*/ zod.object({
-  "checkoutID": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "reference": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The reference the checkout was started with')),
-  "status": /*#__PURE__*/ zod.enum(['completed', 'failed', 'expired', 'cancelled']),
-  "payment": /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.string()
+}).describe('The guest paid: the stay is booked.'),zod.object({
+  "id": zod.string().describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "channelID": zod.string().describe('Your partner ID'),
+  "type": zod.enum(['channel.checkout.failed']).describe('Also in the x-zepl-event-type header'),
+  "data": zod.object({
+  "checkoutID": zod.string(),
+  "code": zod.string(),
+  "reference": zod.string().nullable().describe('The reference the checkout was started with'),
+  "status": zod.enum(['completed', 'failed', 'expired', 'cancelled']),
+  "payment": zod.object({
+  "method": zod.string()
 }),
-  "paymentMethod": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Deprecated: use payment.method.')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "totalCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The whole stay, minor units')),
-  "commissionCents": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.')),
-  "listingID": /*#__PURE__*/ zod.string(),
-  "checkInDate": /*#__PURE__*/ zod.string(),
-  "checkOutDate": /*#__PURE__*/ zod.string(),
-  "reservations": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "unitID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.string()
-})).check(/*#__PURE__*/ zod.describe('The bookings made: one for a completed checkout, none otherwise')),
-  "failureReason": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Why it failed, expired or was cancelled. The guest was not charged.'))
+  "paymentMethod": zod.string().describe('Deprecated: use payment.method.'),
+  "currency": zod.string(),
+  "totalCents": zod.number().describe('The whole stay, minor units'),
+  "commissionCents": zod.number().nullable().describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.'),
+  "listingID": zod.string(),
+  "checkInDate": zod.string(),
+  "checkOutDate": zod.string(),
+  "reservations": zod.array(zod.object({
+  "id": zod.string(),
+  "code": zod.string().nullable(),
+  "unitID": zod.string().nullable(),
+  "status": zod.string()
+})).describe('The bookings made: one for a completed checkout, none otherwise'),
+  "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')
 })
-}).check(/*#__PURE__*/ zod.describe('The checkout could not book the stay. The guest was not charged.')),/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "channelID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Your partner ID')),
-  "type": /*#__PURE__*/ zod.enum(['channel.checkout.expired']).check(/*#__PURE__*/ zod.describe('Also in the x-zepl-event-type header')),
-  "data": /*#__PURE__*/ zod.object({
-  "checkoutID": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "reference": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The reference the checkout was started with')),
-  "status": /*#__PURE__*/ zod.enum(['completed', 'failed', 'expired', 'cancelled']),
-  "payment": /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.string()
+}).describe('The checkout could not book the stay. The guest was not charged.'),zod.object({
+  "id": zod.string().describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "channelID": zod.string().describe('Your partner ID'),
+  "type": zod.enum(['channel.checkout.expired']).describe('Also in the x-zepl-event-type header'),
+  "data": zod.object({
+  "checkoutID": zod.string(),
+  "code": zod.string(),
+  "reference": zod.string().nullable().describe('The reference the checkout was started with'),
+  "status": zod.enum(['completed', 'failed', 'expired', 'cancelled']),
+  "payment": zod.object({
+  "method": zod.string()
 }),
-  "paymentMethod": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Deprecated: use payment.method.')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "totalCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The whole stay, minor units')),
-  "commissionCents": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.')),
-  "listingID": /*#__PURE__*/ zod.string(),
-  "checkInDate": /*#__PURE__*/ zod.string(),
-  "checkOutDate": /*#__PURE__*/ zod.string(),
-  "reservations": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "unitID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.string()
-})).check(/*#__PURE__*/ zod.describe('The bookings made: one for a completed checkout, none otherwise')),
-  "failureReason": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Why it failed, expired or was cancelled. The guest was not charged.'))
+  "paymentMethod": zod.string().describe('Deprecated: use payment.method.'),
+  "currency": zod.string(),
+  "totalCents": zod.number().describe('The whole stay, minor units'),
+  "commissionCents": zod.number().nullable().describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.'),
+  "listingID": zod.string(),
+  "checkInDate": zod.string(),
+  "checkOutDate": zod.string(),
+  "reservations": zod.array(zod.object({
+  "id": zod.string(),
+  "code": zod.string().nullable(),
+  "unitID": zod.string().nullable(),
+  "status": zod.string()
+})).describe('The bookings made: one for a completed checkout, none otherwise'),
+  "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')
 })
-}).check(/*#__PURE__*/ zod.describe('The guest did not pay in time. Nothing was booked.')),/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "channelID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Your partner ID')),
-  "type": /*#__PURE__*/ zod.enum(['channel.checkout.cancelled']).check(/*#__PURE__*/ zod.describe('Also in the x-zepl-event-type header')),
-  "data": /*#__PURE__*/ zod.object({
-  "checkoutID": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "reference": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The reference the checkout was started with')),
-  "status": /*#__PURE__*/ zod.enum(['completed', 'failed', 'expired', 'cancelled']),
-  "payment": /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.string()
+}).describe('The guest did not pay in time. Nothing was booked.'),zod.object({
+  "id": zod.string().describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "channelID": zod.string().describe('Your partner ID'),
+  "type": zod.enum(['channel.checkout.cancelled']).describe('Also in the x-zepl-event-type header'),
+  "data": zod.object({
+  "checkoutID": zod.string(),
+  "code": zod.string(),
+  "reference": zod.string().nullable().describe('The reference the checkout was started with'),
+  "status": zod.enum(['completed', 'failed', 'expired', 'cancelled']),
+  "payment": zod.object({
+  "method": zod.string()
 }),
-  "paymentMethod": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Deprecated: use payment.method.')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "totalCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The whole stay, minor units')),
-  "commissionCents": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.')),
-  "listingID": /*#__PURE__*/ zod.string(),
-  "checkInDate": /*#__PURE__*/ zod.string(),
-  "checkOutDate": /*#__PURE__*/ zod.string(),
-  "reservations": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "unitID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.string()
-})).check(/*#__PURE__*/ zod.describe('The bookings made: one for a completed checkout, none otherwise')),
-  "failureReason": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Why it failed, expired or was cancelled. The guest was not charged.'))
+  "paymentMethod": zod.string().describe('Deprecated: use payment.method.'),
+  "currency": zod.string(),
+  "totalCents": zod.number().describe('The whole stay, minor units'),
+  "commissionCents": zod.number().nullable().describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.'),
+  "listingID": zod.string(),
+  "checkInDate": zod.string(),
+  "checkOutDate": zod.string(),
+  "reservations": zod.array(zod.object({
+  "id": zod.string(),
+  "code": zod.string().nullable(),
+  "unitID": zod.string().nullable(),
+  "status": zod.string()
+})).describe('The bookings made: one for a completed checkout, none otherwise'),
+  "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')
 })
-}).check(/*#__PURE__*/ zod.describe('The checkout was abandoned before the guest paid. Nothing was booked.')),/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "channelID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Your partner ID')),
-  "type": /*#__PURE__*/ zod.enum(['channel.booking.cancelled']).check(/*#__PURE__*/ zod.describe('Also in the x-zepl-event-type header')),
-  "data": /*#__PURE__*/ zod.object({
-  "reservationID": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "checkoutID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The checkout that paid for it; null for a booking made through POST /reservation')),
-  "reference": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.string(),
-  "listingID": /*#__PURE__*/ zod.string(),
-  "unitID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "checkInDate": /*#__PURE__*/ zod.string(),
-  "checkOutDate": /*#__PURE__*/ zod.string(),
-  "cancelledAt": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
-  "cancelledBy": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.union([/*#__PURE__*/ zod.literal('GUEST'),/*#__PURE__*/ zod.literal('CHANNEL'),/*#__PURE__*/ zod.literal('HOST'),/*#__PURE__*/ zod.literal('SYSTEM'),/*#__PURE__*/ zod.literal(null)])).check(/*#__PURE__*/ zod.describe('Who cancelled (CHANNEL: you); null when the PMS only said it was cancelled')),
-  "cancellationCharge": /*#__PURE__*/ zod.union([/*#__PURE__*/ zod.object({
-  "penaltyPercentage": /*#__PURE__*/ zod.number(),
-  "penaltyAmount": /*#__PURE__*/ zod.number(),
-  "refundPercentage": /*#__PURE__*/ zod.number(),
-  "refundAmount": /*#__PURE__*/ zod.number(),
-  "currency": /*#__PURE__*/ zod.string()
-}),/*#__PURE__*/ zod.null()]).check(/*#__PURE__*/ zod.describe('What the booked cancellation terms keep and give back, as the reservation shows it. Its amounts are in major units (325, not 32500).')),
-  "refund": /*#__PURE__*/ zod.union([/*#__PURE__*/ zod.object({
-  "amountCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Minor units')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "status": /*#__PURE__*/ zod.enum(['pending', 'none']).check(/*#__PURE__*/ zod.describe('pending: on its way to the guest; channel.payment.refunded follows')),
-  "type": /*#__PURE__*/ zod.enum(['full', 'partial', 'none']),
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Of what the guest paid'))
-}),/*#__PURE__*/ zod.null()]).check(/*#__PURE__*/ zod.describe('The refund decided with the cancel; null when no payment went through OnSeason'))
+}).describe('The checkout was abandoned before the guest paid. Nothing was booked.'),zod.object({
+  "id": zod.string().describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "channelID": zod.string().describe('Your partner ID'),
+  "type": zod.enum(['channel.booking.cancelled']).describe('Also in the x-zepl-event-type header'),
+  "data": zod.object({
+  "reservationID": zod.string(),
+  "code": zod.string().nullable(),
+  "checkoutID": zod.string().nullable().describe('The checkout that paid for it; null for a booking made through POST /reservation'),
+  "reference": zod.string().nullable(),
+  "status": zod.string(),
+  "listingID": zod.string(),
+  "unitID": zod.string().nullable(),
+  "checkInDate": zod.string(),
+  "checkOutDate": zod.string(),
+  "cancelledAt": zod.iso.datetime({"offset":true}).nullable(),
+  "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullable().describe('Who cancelled (CHANNEL: you); null when the PMS only said it was cancelled'),
+  "cancellationCharge": zod.union([zod.object({
+  "penaltyPercentage": zod.number(),
+  "penaltyAmount": zod.number(),
+  "refundPercentage": zod.number(),
+  "refundAmount": zod.number(),
+  "currency": zod.string()
+}),zod.null()]).describe('What the booked cancellation terms keep and give back, as the reservation shows it. Its amounts are in major units (325, not 32500).'),
+  "refund": zod.union([zod.object({
+  "amountCents": zod.number().describe('Minor units'),
+  "currency": zod.string(),
+  "status": zod.enum(['pending', 'none']).describe('pending: on its way to the guest; channel.payment.refunded follows'),
+  "type": zod.enum(['full', 'partial', 'none']),
+  "percentage": zod.number().describe('Of what the guest paid')
+}),zod.null()]).describe('The refund decided with the cancel; null when no payment went through OnSeason')
 })
-}).check(/*#__PURE__*/ zod.describe('One of your bookings was cancelled, by anyone.')),/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "channelID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Your partner ID')),
-  "type": /*#__PURE__*/ zod.enum(['channel.payment.refunded']).check(/*#__PURE__*/ zod.describe('Also in the x-zepl-event-type header')),
-  "data": /*#__PURE__*/ zod.object({
-  "checkoutID": /*#__PURE__*/ zod.string(),
-  "reference": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "reservationID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "code": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "currency": /*#__PURE__*/ zod.string(),
-  "amountCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('This refund, minor units')),
-  "refundedCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Everything refunded so far for this booking')),
-  "paidCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('What the guest paid for this booking')),
-  "reason": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string())
+}).describe('One of your bookings was cancelled, by anyone.'),zod.object({
+  "id": zod.string().describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "channelID": zod.string().describe('Your partner ID'),
+  "type": zod.enum(['channel.payment.refunded']).describe('Also in the x-zepl-event-type header'),
+  "data": zod.object({
+  "checkoutID": zod.string(),
+  "reference": zod.string().nullable(),
+  "reservationID": zod.string().nullable(),
+  "code": zod.string().nullable(),
+  "currency": zod.string(),
+  "amountCents": zod.number().describe('This refund, minor units'),
+  "refundedCents": zod.number().describe('Everything refunded so far for this booking'),
+  "paidCents": zod.number().describe('What the guest paid for this booking'),
+  "reason": zod.string().nullish()
 })
-}).check(/*#__PURE__*/ zod.describe('A refund reached the guest.')),/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "channelID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Your partner ID')),
-  "type": /*#__PURE__*/ zod.enum(['channel.test']).check(/*#__PURE__*/ zod.describe('Also in the x-zepl-event-type header')),
-  "data": /*#__PURE__*/ zod.object({
-  "message": /*#__PURE__*/ zod.string()
+}).describe('A refund reached the guest.'),zod.object({
+  "id": zod.string().describe('The event’s ID, also in the x-zepl-event-id header. A delivery can arrive more than once: handle each ID once.'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "channelID": zod.string().describe('Your partner ID'),
+  "type": zod.enum(['channel.test']).describe('Also in the x-zepl-event-type header'),
+  "data": zod.object({
+  "message": zod.string()
 })
-}).check(/*#__PURE__*/ zod.describe('A test delivery you asked for with POST /outgoing-webhooks/test.'))]).check(/*#__PURE__*/ zod.describe('What is posted to your webhook: one event, told apart by `type`. Each delivery is signed (see WebhookSignature).'))
+}).describe('A test delivery you asked for with POST /outgoing-webhooks/test.')]).describe('What is posted to your webhook: one event, told apart by `type`. Each delivery is signed (see WebhookSignature).')
 
 export type WebhookEvent = zod.input<typeof WebhookEvent>;
 export type WebhookEventOutput = zod.output<typeof WebhookEvent>;

@@ -5,15 +5,15 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const ListingVideoResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the video.')),
-  "type": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Video source discriminator. \'hosted\' = uploaded to the platform CDN; other values are reserved for future external sources.')),
-  "url": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Playable CDN URL of the video.')),
-  "posterUrl": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Poster image URL shown before playback, or null.')),
-  "description": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Caption of the video, or null.')),
-  "position": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Sort position among the listing videos (0 = first).'))
+export const ListingVideoResponse = zod.object({
+  "id": zod.string().describe('Unique identifier of the video.'),
+  "type": zod.string().describe('Video source discriminator. \'hosted\' = uploaded to the platform CDN; other values are reserved for future external sources.'),
+  "url": zod.string().describe('Playable CDN URL of the video.'),
+  "posterUrl": zod.string().nullable().describe('Poster image URL shown before playback, or null.'),
+  "description": zod.string().nullable().describe('Caption of the video, or null.'),
+  "position": zod.int().describe('Sort position among the listing videos (0 = first).')
 })
 
 export type ListingVideoResponse = zod.input<typeof ListingVideoResponse>;

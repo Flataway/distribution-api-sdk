@@ -5,7 +5,7 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const listReservationsParamsPageDefault = 1;
 export const listReservationsParamsPageMin = 1;
@@ -15,16 +15,16 @@ export const listReservationsParamsLimitMin = 1;
 export const listReservationsParamsLimitMax = 100;
 
 
-export const ListReservationsParams = /*#__PURE__*/ zod.object({
-  "displayCurrency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "listingID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'CANCELLATION_PENDING', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED'])),
-  "checkInStartDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.date()),
-  "checkInEndDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.date()),
-  "checkOutStartDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.date()),
-  "checkOutEndDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.date()),
-  "page": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listReservationsParamsPageMin)), listReservationsParamsPageDefault),
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listReservationsParamsLimitMin)).check(/*#__PURE__*/ zod.lte(listReservationsParamsLimitMax)), listReservationsParamsLimitDefault)
+export const ListReservationsParams = zod.object({
+  "displayCurrency": zod.string().optional(),
+  "listingID": zod.string().optional(),
+  "status": zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'CANCELLATION_PENDING', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED']).optional(),
+  "checkInStartDate": zod.iso.date().optional(),
+  "checkInEndDate": zod.iso.date().optional(),
+  "checkOutStartDate": zod.iso.date().optional(),
+  "checkOutEndDate": zod.iso.date().optional(),
+  "page": zod.number().min(listReservationsParamsPageMin).default(listReservationsParamsPageDefault),
+  "limit": zod.number().min(listReservationsParamsLimitMin).max(listReservationsParamsLimitMax).default(listReservationsParamsLimitDefault)
 })
 
 export type ListReservationsParams = zod.input<typeof ListReservationsParams>;

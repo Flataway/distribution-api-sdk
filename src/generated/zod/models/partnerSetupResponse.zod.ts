@@ -5,14 +5,14 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PartnerSetupResponse = /*#__PURE__*/ zod.object({
-  "ready": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('True when every check passes')),
-  "checks": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.enum(['apiKey', 'webhook', 'listings', 'paymentMethod']).check(/*#__PURE__*/ zod.describe('apiKey: the key used expires in more than 30 days. webhook: a LINK partner has a webhook app with its URL, subscribed to the four channel.checkout.* events; an EXTERNAL partner needs none. listings: the partner can sell at least one listing. paymentMethod: always passes; the detail says which.')),
-  "ok": /*#__PURE__*/ zod.boolean(),
-  "detail": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('What was found, and what to do when it fails'))
+export const PartnerSetupResponse = zod.object({
+  "ready": zod.boolean().describe('True when every check passes'),
+  "checks": zod.array(zod.object({
+  "name": zod.enum(['apiKey', 'webhook', 'listings', 'paymentMethod']).describe('apiKey: the key used expires in more than 30 days. webhook: a LINK partner has a webhook app with its URL, subscribed to the four channel.checkout.* events; an EXTERNAL partner needs none. listings: the partner can sell at least one listing. paymentMethod: always passes; the detail says which.'),
+  "ok": zod.boolean(),
+  "detail": zod.string().describe('What was found, and what to do when it fails')
 }))
 })
 

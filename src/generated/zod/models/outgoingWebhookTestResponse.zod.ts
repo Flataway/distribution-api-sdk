@@ -5,11 +5,11 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const OutgoingWebhookTestResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The test event’s ID, also in its x-zepl-event-id header')),
-  "type": /*#__PURE__*/ zod.enum(['channel.test'])
+export const OutgoingWebhookTestResponse = zod.object({
+  "id": zod.string().describe('The test event’s ID, also in its x-zepl-event-id header'),
+  "type": zod.enum(['channel.test'])
 })
 
 export type OutgoingWebhookTestResponse = zod.input<typeof OutgoingWebhookTestResponse>;

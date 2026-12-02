@@ -14,8 +14,10 @@ Runs on your server: Node 22+, Bun, Deno, or edge runtimes with `fetch`.
 ## Install
 
 ```sh
-npm install @onseason/distribution-api-sdk
+npm install @onseason/distribution-api-sdk zod
 ```
+
+Node 22 or later. [Zod](https://zod.dev) 4 is a peer dependency: the SDK uses your copy, so its schemas work with yours.
 
 ## Quick start
 
@@ -152,15 +154,7 @@ import { QuoteRequestSchema, WebhookEventSchema } from '@onseason/distribution-a
 const result = QuoteRequestSchema.safeParse(formValues);
 ```
 
-They are [Zod Mini](https://zod.dev/packages/mini) schemas: use `.parse()` and `.safeParse()`. Your bundler keeps only the ones you import.
-
-Zod Mini has no messages of its own. For zod's English ones, pass its English locale:
-
-```ts
-import { en } from 'zod/locales';
-
-QuoteRequestSchema.safeParse(formValues, { error: en().localeError }); // "Invalid ISO date", not "Invalid input"
-```
+They are [Zod](https://zod.dev) 4 schemas, with zod's English messages: use `.parse()` and `.safeParse()`, build on them with `.extend()`, `.pick()` and the rest, and get their types with `z.infer`. Your bundler keeps only the ones you import.
 
 ## Examples
 

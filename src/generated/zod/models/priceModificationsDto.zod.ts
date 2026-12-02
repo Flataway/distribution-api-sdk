@@ -5,23 +5,23 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PriceModificationsDto = /*#__PURE__*/ zod.object({
-  "defaultDiscount": /*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the discount')),
-  "value": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Value of the discount in the currency'))
-}).check(/*#__PURE__*/ zod.describe('Default discount applied to the price')),
-  "markup": /*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the discount')),
-  "value": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Value of the discount in the currency'))
-}).check(/*#__PURE__*/ zod.describe('Always 0. The markup is part of the price and is not reported. Deprecated: the field will be removed.')),
-  "promotionDiscount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the discount')),
-  "value": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Value of the discount in the currency')),
-  "promotionID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ID of the applied promotion')),
-  "promotionName": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name of the applied promotion'))
-})).check(/*#__PURE__*/ zod.describe('Promotion discount, if a promotion was applied'))
+export const PriceModificationsDto = zod.object({
+  "defaultDiscount": zod.object({
+  "percentage": zod.number().describe('Percentage of the discount'),
+  "value": zod.number().describe('Value of the discount in the currency')
+}).describe('Default discount applied to the price'),
+  "markup": zod.object({
+  "percentage": zod.number().describe('Percentage of the discount'),
+  "value": zod.number().describe('Value of the discount in the currency')
+}).describe('Always 0. The markup is part of the price and is not reported. Deprecated: the field will be removed.'),
+  "promotionDiscount": zod.object({
+  "percentage": zod.number().describe('Percentage of the discount'),
+  "value": zod.number().describe('Value of the discount in the currency'),
+  "promotionID": zod.string().describe('ID of the applied promotion'),
+  "promotionName": zod.string().describe('Name of the applied promotion')
+}).optional().describe('Promotion discount, if a promotion was applied')
 })
 
 export type PriceModificationsDto = zod.input<typeof PriceModificationsDto>;

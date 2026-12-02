@@ -5,24 +5,24 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const createQuoteBodyGuestsMin = 1;
 
 
-export const CreateQuoteBody = /*#__PURE__*/ zod.object({
-  "listingID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ID of the listing to create a quote for')),
-  "checkInDate": /*#__PURE__*/ zod.iso.date().check(/*#__PURE__*/ zod.describe('Check-in date (must not be before today)')),
-  "checkOutDate": /*#__PURE__*/ zod.iso.date().check(/*#__PURE__*/ zod.describe('Check-out date (must be after check-in date)')),
-  "guests": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createQuoteBodyGuestsMin)).check(/*#__PURE__*/ zod.describe('Number of guests')),
-  "guestCountInfo": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "adults": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "children": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "infants": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "pets": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number())
-})).check(/*#__PURE__*/ zod.describe('Guest count information')),
-  "unitID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('ID of the unit to create a quote for. Required for multi-unit properties.')),
-  "roomType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Room type to auto-assign. For COMPLEX listings: system finds any available unit of this type. Ignored if unitID is provided.'))
+export const CreateQuoteBody = zod.object({
+  "listingID": zod.string().describe('ID of the listing to create a quote for'),
+  "checkInDate": zod.iso.date().describe('Check-in date (must not be before today)'),
+  "checkOutDate": zod.iso.date().describe('Check-out date (must be after check-in date)'),
+  "guests": zod.number().min(createQuoteBodyGuestsMin).describe('Number of guests'),
+  "guestCountInfo": zod.object({
+  "adults": zod.number().optional(),
+  "children": zod.number().optional(),
+  "infants": zod.number().optional(),
+  "pets": zod.number().optional()
+}).optional().describe('Guest count information'),
+  "unitID": zod.string().optional().describe('ID of the unit to create a quote for. Required for multi-unit properties.'),
+  "roomType": zod.string().optional().describe('Room type to auto-assign. For COMPLEX listings: system finds any available unit of this type. Ignored if unitID is provided.')
 })
 
 export type CreateQuoteBody = zod.input<typeof CreateQuoteBody>;

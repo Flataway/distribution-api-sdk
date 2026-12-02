@@ -5,17 +5,17 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const ErrorResponse = /*#__PURE__*/ zod.object({
-  "message": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('What went wrong, for a person to read. "Validation Failed" when the request did not pass validation.')),
-  "errorCode": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('A machine-readable reason, only for refusals a client shows its own copy for (such as OFFER_NOT_AVAILABLE). New codes can be added: treat an unknown one like no code.')),
-  "details": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "property": /*#__PURE__*/ zod.string(),
-  "messages": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())
-})).check(/*#__PURE__*/ zod.describe('The fields that failed validation; empty for any other error.')),
-  "timestamp": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
-  "path": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The path that was called'))
+export const ErrorResponse = zod.object({
+  "message": zod.string().describe('What went wrong, for a person to read. "Validation Failed" when the request did not pass validation.'),
+  "errorCode": zod.string().optional().describe('A machine-readable reason, only for refusals a client shows its own copy for (such as OFFER_NOT_AVAILABLE). New codes can be added: treat an unknown one like no code.'),
+  "details": zod.array(zod.object({
+  "property": zod.string(),
+  "messages": zod.array(zod.string())
+})).describe('The fields that failed validation; empty for any other error.'),
+  "timestamp": zod.iso.datetime({"offset":true}),
+  "path": zod.string().describe('The path that was called')
 })
 
 export type ErrorResponse = zod.input<typeof ErrorResponse>;

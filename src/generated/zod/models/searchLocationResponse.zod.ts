@@ -5,20 +5,20 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const SearchLocationResponse = /*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('City name, as stored on the listing address.')),
-  "country": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Country name, as stored on the listing address.')),
-  "lat": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Centroid latitude of the city\'s listings.')),
-  "lng": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Centroid longitude of the city\'s listings.')),
-  "bounds": /*#__PURE__*/ zod.object({
-  "north": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Northern latitude of the bounding box (max listing latitude).')),
-  "south": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Southern latitude of the bounding box (min listing latitude).')),
-  "east": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Eastern longitude of the bounding box (max listing longitude).')),
-  "west": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Western longitude of the bounding box (min listing longitude).'))
-}).check(/*#__PURE__*/ zod.describe('Bounding box of the city\'s listings. Map zoom is deliberately NOT returned — it is a presentation value that depends on the client map\'s pixel size; the client derives it from these bounds.')),
-  "listingCount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of ACTIVE listings in this city.'))
+export const SearchLocationResponse = zod.object({
+  "name": zod.string().describe('City name, as stored on the listing address.'),
+  "country": zod.string().describe('Country name, as stored on the listing address.'),
+  "lat": zod.number().describe('Centroid latitude of the city\'s listings.'),
+  "lng": zod.number().describe('Centroid longitude of the city\'s listings.'),
+  "bounds": zod.object({
+  "north": zod.number().describe('Northern latitude of the bounding box (max listing latitude).'),
+  "south": zod.number().describe('Southern latitude of the bounding box (min listing latitude).'),
+  "east": zod.number().describe('Eastern longitude of the bounding box (max listing longitude).'),
+  "west": zod.number().describe('Western longitude of the bounding box (min listing longitude).')
+}).describe('Bounding box of the city\'s listings. Map zoom is deliberately NOT returned — it is a presentation value that depends on the client map\'s pixel size; the client derives it from these bounds.'),
+  "listingCount": zod.number().describe('Number of ACTIVE listings in this city.')
 })
 
 export type SearchLocationResponse = zod.input<typeof SearchLocationResponse>;

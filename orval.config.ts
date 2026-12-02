@@ -33,9 +33,10 @@ export default defineConfig({
             fileExtension: '.zod.ts',
             schemas: { path: 'src/generated/zod/models', type: 'zod' },
             clean: true,
-            // Zod Mini, with pure annotations: a bundler drops every schema a
-            // partner's code doesn't use (a site checking one form gets one).
-            override: { zod: { variant: 'mini', version: 4 } },
+            // Zod 4: .parse(), .safeParse(), .extend() and the rest, with
+            // English messages. A bundler still drops every schema a
+            // partner's code doesn't import.
+            override: { zod: { version: 4 } },
         },
     },
 });

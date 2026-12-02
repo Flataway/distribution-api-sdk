@@ -5,14 +5,14 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const updatePartnerInputChannelCommissionPercentageMin = 0;
 export const updatePartnerInputChannelCommissionPercentageMax = 15;
 
 
-export const UpdatePartnerInput = /*#__PURE__*/ zod.object({
-  "channelCommissionPercentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(updatePartnerInputChannelCommissionPercentageMin)).check(/*#__PURE__*/ zod.lte(updatePartnerInputChannelCommissionPercentageMax)).check(/*#__PURE__*/ zod.describe('The partner’s commission, in percent of what the guest pays less taxes. Quotes made from now on use it; a quote already made keeps the one it was made with.'))
+export const UpdatePartnerInput = zod.object({
+  "channelCommissionPercentage": zod.number().min(updatePartnerInputChannelCommissionPercentageMin).max(updatePartnerInputChannelCommissionPercentageMax).describe('The partner’s commission, in percent of what the guest pays less taxes. Quotes made from now on use it; a quote already made keeps the one it was made with.')
 })
 
 export type UpdatePartnerInput = zod.input<typeof UpdatePartnerInput>;

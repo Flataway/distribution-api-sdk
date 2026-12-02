@@ -5,14 +5,14 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CancellationChargeResponse = /*#__PURE__*/ zod.object({
-  "penaltyPercentage": /*#__PURE__*/ zod.number(),
-  "penaltyAmount": /*#__PURE__*/ zod.number(),
-  "refundPercentage": /*#__PURE__*/ zod.number(),
-  "refundAmount": /*#__PURE__*/ zod.number(),
-  "currency": /*#__PURE__*/ zod.string()
+export const CancellationChargeResponse = zod.object({
+  "penaltyPercentage": zod.number(),
+  "penaltyAmount": zod.number(),
+  "refundPercentage": zod.number(),
+  "refundAmount": zod.number(),
+  "currency": zod.string()
 })
 
 export type CancellationChargeResponse = zod.input<typeof CancellationChargeResponse>;

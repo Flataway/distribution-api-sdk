@@ -5,14 +5,14 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const EventRefund = /*#__PURE__*/ zod.object({
-  "amountCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Minor units')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "status": /*#__PURE__*/ zod.enum(['pending', 'none']).check(/*#__PURE__*/ zod.describe('pending: on its way to the guest; channel.payment.refunded follows')),
-  "type": /*#__PURE__*/ zod.enum(['full', 'partial', 'none']),
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Of what the guest paid'))
+export const EventRefund = zod.object({
+  "amountCents": zod.number().describe('Minor units'),
+  "currency": zod.string(),
+  "status": zod.enum(['pending', 'none']).describe('pending: on its way to the guest; channel.payment.refunded follows'),
+  "type": zod.enum(['full', 'partial', 'none']),
+  "percentage": zod.number().describe('Of what the guest paid')
 })
 
 export type EventRefund = zod.input<typeof EventRefund>;

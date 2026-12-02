@@ -5,11 +5,11 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const GetAvailableUnitsParams = /*#__PURE__*/ zod.object({
-  "checkIn": /*#__PURE__*/ zod.iso.date(),
-  "checkOut": /*#__PURE__*/ zod.iso.date()
+export const GetAvailableUnitsParams = zod.object({
+  "checkIn": zod.iso.date(),
+  "checkOut": zod.iso.date()
 })
 
 export type GetAvailableUnitsParams = zod.input<typeof GetAvailableUnitsParams>;

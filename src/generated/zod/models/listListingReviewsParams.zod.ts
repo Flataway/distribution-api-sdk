@@ -5,7 +5,7 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const listListingReviewsParamsLimitDefault = 20;
 export const listListingReviewsParamsLimitMin = 1;
@@ -15,10 +15,10 @@ export const listListingReviewsParamsPageDefault = 1;
 export const listListingReviewsParamsPageMin = 1;
 
 
-export const ListListingReviewsParams = /*#__PURE__*/ zod.object({
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingReviewsParamsLimitMin)).check(/*#__PURE__*/ zod.lte(listListingReviewsParamsLimitMax)), listListingReviewsParamsLimitDefault),
-  "page": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingReviewsParamsPageMin)), listListingReviewsParamsPageDefault),
-  "search": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
+export const ListListingReviewsParams = zod.object({
+  "limit": zod.number().min(listListingReviewsParamsLimitMin).max(listListingReviewsParamsLimitMax).default(listListingReviewsParamsLimitDefault),
+  "page": zod.number().min(listListingReviewsParamsPageMin).default(listListingReviewsParamsPageDefault),
+  "search": zod.string().optional()
 })
 
 export type ListListingReviewsParams = zod.input<typeof ListListingReviewsParams>;

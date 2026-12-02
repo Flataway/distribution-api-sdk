@@ -5,11 +5,11 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CreateOutgoingWebhookAppBody = /*#__PURE__*/ zod.object({
-  "events": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.enum(['CHANNEL_EVENT_CHECKOUT_COMPLETED', 'CHANNEL_EVENT_CHECKOUT_FAILED', 'CHANNEL_EVENT_CHECKOUT_EXPIRED', 'CHANNEL_EVENT_CHECKOUT_CANCELLED', 'CHANNEL_EVENT_BOOKING_CANCELLED', 'CHANNEL_EVENT_PAYMENT_REFUNDED']))).check(/*#__PURE__*/ zod.describe('The events your app receives: the CHANNEL_EVENT_ ones, sent as channel.checkout.completed and so on. With no list, or an empty one, your app takes every partner event, ones added later included.')),
-  "urls": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The URL that receives your events: exactly one, https.'))
+export const CreateOutgoingWebhookAppBody = zod.object({
+  "events": zod.array(zod.enum(['CHANNEL_EVENT_CHECKOUT_COMPLETED', 'CHANNEL_EVENT_CHECKOUT_FAILED', 'CHANNEL_EVENT_CHECKOUT_EXPIRED', 'CHANNEL_EVENT_CHECKOUT_CANCELLED', 'CHANNEL_EVENT_BOOKING_CANCELLED', 'CHANNEL_EVENT_PAYMENT_REFUNDED'])).optional().describe('The events your app receives: the CHANNEL_EVENT_ ones, sent as channel.checkout.completed and so on. With no list, or an empty one, your app takes every partner event, ones added later included.'),
+  "urls": zod.array(zod.string()).describe('The URL that receives your events: exactly one, https.')
 })
 
 export type CreateOutgoingWebhookAppBody = zod.input<typeof CreateOutgoingWebhookAppBody>;

@@ -5,24 +5,24 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CheckoutResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "code": /*#__PURE__*/ zod.string(),
-  "status": /*#__PURE__*/ zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
-  "reference": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The reference the checkout was started with')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "totalCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The whole stay, minor units')),
-  "dueNowCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Charged now (the deposit, or the whole stay), minor units. A partner’s checkout is paid in full.')),
-  "balanceCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Charged later on the saved card, minor units. 0 when paid in full.')),
-  "expiresAt": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The dates are held, and the payment can be made, until then')),
-  "payment": /*#__PURE__*/ zod.object({
-  "method": /*#__PURE__*/ zod.enum(['LINK']),
-  "url": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.'))
-}).check(/*#__PURE__*/ zod.describe('How the guest pays. Its fields depend on method.')),
-  "paymentMethod": /*#__PURE__*/ zod.enum(['LINK']).check(/*#__PURE__*/ zod.describe('Deprecated: use payment.method.')),
-  "paymentURL": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Deprecated: use payment.url.'))
+export const CheckoutResponse = zod.object({
+  "id": zod.string(),
+  "code": zod.string(),
+  "status": zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
+  "reference": zod.string().optional().describe('The reference the checkout was started with'),
+  "currency": zod.string(),
+  "totalCents": zod.number().describe('The whole stay, minor units'),
+  "dueNowCents": zod.number().describe('Charged now (the deposit, or the whole stay), minor units. A partner’s checkout is paid in full.'),
+  "balanceCents": zod.number().describe('Charged later on the saved card, minor units. 0 when paid in full.'),
+  "expiresAt": zod.string().describe('The dates are held, and the payment can be made, until then'),
+  "payment": zod.object({
+  "method": zod.enum(['LINK']),
+  "url": zod.string().optional().describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.')
+}).describe('How the guest pays. Its fields depend on method.'),
+  "paymentMethod": zod.enum(['LINK']).describe('Deprecated: use payment.method.'),
+  "paymentURL": zod.string().optional().describe('Deprecated: use payment.url.')
 })
 
 export type CheckoutResponse = zod.input<typeof CheckoutResponse>;

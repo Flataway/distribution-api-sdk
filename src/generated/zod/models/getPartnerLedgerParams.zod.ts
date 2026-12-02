@@ -5,13 +5,13 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const getPartnerLedgerParamsPageDefault = 1;
 export const getPartnerLedgerParamsLimitDefault = 100;
-export const GetPartnerLedgerParams = /*#__PURE__*/ zod.object({
-  "page": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number(), getPartnerLedgerParamsPageDefault),
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number(), getPartnerLedgerParamsLimitDefault)
+export const GetPartnerLedgerParams = zod.object({
+  "page": zod.number().default(getPartnerLedgerParamsPageDefault),
+  "limit": zod.number().default(getPartnerLedgerParamsLimitDefault)
 })
 
 export type GetPartnerLedgerParams = zod.input<typeof GetPartnerLedgerParams>;

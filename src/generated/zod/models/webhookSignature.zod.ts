@@ -5,16 +5,16 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const WebhookSignature = /*#__PURE__*/ zod.object({
-  "header": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The header each delivery’s signature is in')),
-  "format": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('What the header holds: t, when the delivery was signed, and v1, the signature')),
-  "algorithm": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The signature is this, computed over signedContent with the secret')),
-  "signedContent": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('What is signed: t from the header, a dot, and the body exactly as received (not parsed and serialised again)')),
-  "encoding": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('How the signature is written in the header')),
-  "toleranceSeconds": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Refuse a delivery whose t is older than this, in seconds. A failed delivery is retried for up to about 17 hours with its first signature, so it covers that. Also handle each event ID once.')),
-  "secret": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The signing secret. Only in the answer that creates the app or replaces the secret: keep it, it is not shown again. A lost secret is replaced with POST /outgoing-webhooks/secret.'))
+export const WebhookSignature = zod.object({
+  "header": zod.string().describe('The header each delivery’s signature is in'),
+  "format": zod.string().describe('What the header holds: t, when the delivery was signed, and v1, the signature'),
+  "algorithm": zod.string().describe('The signature is this, computed over signedContent with the secret'),
+  "signedContent": zod.string().describe('What is signed: t from the header, a dot, and the body exactly as received (not parsed and serialised again)'),
+  "encoding": zod.string().describe('How the signature is written in the header'),
+  "toleranceSeconds": zod.number().describe('Refuse a delivery whose t is older than this, in seconds. A failed delivery is retried for up to about 17 hours with its first signature, so it covers that. Also handle each event ID once.'),
+  "secret": zod.string().optional().describe('The signing secret. Only in the answer that creates the app or replaces the secret: keep it, it is not shown again. A lost secret is replaced with POST /outgoing-webhooks/secret.')
 })
 
 export type WebhookSignature = zod.input<typeof WebhookSignature>;

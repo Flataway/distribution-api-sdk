@@ -5,7 +5,7 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const getListingParamsSearchMax = 100;
 
@@ -27,23 +27,23 @@ export const getListingParamsLimitMin = 1;
 export const getListingParamsLimitMax = 100;
 
 
-export const GetListingParams = /*#__PURE__*/ zod.object({
-  "displayCurrency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "status": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['ACTIVE', 'INACTIVE'])),
-  "listingType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['imported', 'self'])),
-  "sort": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['rank', 'name'])),
-  "search": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(getListingParamsSearchMax))),
-  "guests": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingParamsGuestsMin)).check(/*#__PURE__*/ zod.lte(getListingParamsGuestsMax))),
-  "bedroomCount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingParamsBedroomCountMin)).check(/*#__PURE__*/ zod.lte(getListingParamsBedroomCountMax))),
-  "bathroomCount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingParamsBathroomCountMin)).check(/*#__PURE__*/ zod.lte(getListingParamsBathroomCountMax))),
-  "amenities": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())),
-  "petFriendly": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()),
-  "propertyType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())),
-  "location": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "radius": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingParamsRadiusMin)).check(/*#__PURE__*/ zod.lte(getListingParamsRadiusMax))),
-  "page": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingParamsPageMin))),
-  "limit": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingParamsLimitMin)).check(/*#__PURE__*/ zod.lte(getListingParamsLimitMax)))
+export const GetListingParams = zod.object({
+  "displayCurrency": zod.string().optional(),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional(),
+  "listingType": zod.enum(['imported', 'self']).optional(),
+  "sort": zod.enum(['rank', 'name']).optional(),
+  "search": zod.string().max(getListingParamsSearchMax).optional(),
+  "guests": zod.number().min(getListingParamsGuestsMin).max(getListingParamsGuestsMax).optional(),
+  "bedroomCount": zod.number().min(getListingParamsBedroomCountMin).max(getListingParamsBedroomCountMax).optional(),
+  "bathroomCount": zod.number().min(getListingParamsBathroomCountMin).max(getListingParamsBathroomCountMax).optional(),
+  "amenities": zod.array(zod.string()).optional(),
+  "petFriendly": zod.boolean().optional(),
+  "propertyType": zod.array(zod.string()).optional(),
+  "tags": zod.array(zod.string()).optional(),
+  "location": zod.string().optional(),
+  "radius": zod.number().min(getListingParamsRadiusMin).max(getListingParamsRadiusMax).optional(),
+  "page": zod.number().min(getListingParamsPageMin).optional(),
+  "limit": zod.number().min(getListingParamsLimitMin).max(getListingParamsLimitMax).optional()
 })
 
 export type GetListingParams = zod.input<typeof GetListingParams>;

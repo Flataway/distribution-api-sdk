@@ -5,12 +5,12 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const ReviewRatingCategory = /*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()))
+export const ReviewRatingCategory = zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "tags": zod.array(zod.string()).optional()
 })
 
 export type ReviewRatingCategory = zod.input<typeof ReviewRatingCategory>;

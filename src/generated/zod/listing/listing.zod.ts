@@ -5,7 +5,7 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 
 /**
@@ -33,170 +33,170 @@ export const listListingsQueryLimitMax = 100;
 
 
 
-export const ListListingsQueryParams = /*#__PURE__*/ zod.object({
-  "displayCurrency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Currency code for displaying pricing (ISO 4217)')),
-  "status": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['ACTIVE', 'INACTIVE'])).check(/*#__PURE__*/ zod.describe('Filter listings by status')),
-  "listingType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['imported', 'self'])).check(/*#__PURE__*/ zod.describe('Filter by listing source')),
-  "sort": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['rank', 'name'])).check(/*#__PURE__*/ zod.describe('Ordering of the result. \'name\' orders alphabetically by listing name. Omitted: the default recently-updated-first order.')),
-  "search": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(listListingsQuerySearchMax))).check(/*#__PURE__*/ zod.describe('Case-insensitive text search over the listing name and internal name. Whitespace-separated words must all match, in any order ("comfort double studio" matches "Studio Modern Comfort Double"). Applied before pagination, so `meta.total` counts matches.')),
-  "guests": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingsQueryGuestsMin)).check(/*#__PURE__*/ zod.lte(listListingsQueryGuestsMax))).check(/*#__PURE__*/ zod.describe('Minimum number of guests the listing can accommodate')),
-  "bedroomCount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingsQueryBedroomCountMin)).check(/*#__PURE__*/ zod.lte(listListingsQueryBedroomCountMax))).check(/*#__PURE__*/ zod.describe('Number of bedrooms')),
-  "bathroomCount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingsQueryBathroomCountMin)).check(/*#__PURE__*/ zod.lte(listListingsQueryBathroomCountMax))).check(/*#__PURE__*/ zod.describe('Number of bathrooms')),
-  "amenities": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('Array of amenity IDs to filter by')),
-  "petFriendly": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Set to true to filter for pet-friendly listings')),
-  "propertyType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('Array of property type values to filter by, such as Villa or Apartment')),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('Array of tag IDs to filter by')),
-  "location": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Location coordinates in format "latitude,longitude"')),
-  "radius": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingsQueryRadiusMin)).check(/*#__PURE__*/ zod.lte(listListingsQueryRadiusMax))).check(/*#__PURE__*/ zod.describe('Search radius in kilometers')),
-  "page": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingsQueryPageMin))).check(/*#__PURE__*/ zod.describe('Page number for pagination')),
-  "limit": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingsQueryLimitMin)).check(/*#__PURE__*/ zod.lte(listListingsQueryLimitMax))).check(/*#__PURE__*/ zod.describe('Number of items per page'))
+export const ListListingsQueryParams = zod.object({
+  "displayCurrency": zod.string().optional().describe('Currency code for displaying pricing (ISO 4217)'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional().describe('Filter listings by status'),
+  "listingType": zod.enum(['imported', 'self']).optional().describe('Filter by listing source'),
+  "sort": zod.enum(['rank', 'name']).optional().describe('Ordering of the result. \'name\' orders alphabetically by listing name. Omitted: the default recently-updated-first order.'),
+  "search": zod.string().max(listListingsQuerySearchMax).optional().describe('Case-insensitive text search over the listing name and internal name. Whitespace-separated words must all match, in any order ("comfort double studio" matches "Studio Modern Comfort Double"). Applied before pagination, so `meta.total` counts matches.'),
+  "guests": zod.number().min(listListingsQueryGuestsMin).max(listListingsQueryGuestsMax).optional().describe('Minimum number of guests the listing can accommodate'),
+  "bedroomCount": zod.number().min(listListingsQueryBedroomCountMin).max(listListingsQueryBedroomCountMax).optional().describe('Number of bedrooms'),
+  "bathroomCount": zod.number().min(listListingsQueryBathroomCountMin).max(listListingsQueryBathroomCountMax).optional().describe('Number of bathrooms'),
+  "amenities": zod.array(zod.string()).optional().describe('Array of amenity IDs to filter by'),
+  "petFriendly": zod.boolean().optional().describe('Set to true to filter for pet-friendly listings'),
+  "propertyType": zod.array(zod.string()).optional().describe('Array of property type values to filter by, such as Villa or Apartment'),
+  "tags": zod.array(zod.string()).optional().describe('Array of tag IDs to filter by'),
+  "location": zod.string().optional().describe('Location coordinates in format "latitude,longitude"'),
+  "radius": zod.number().min(listListingsQueryRadiusMin).max(listListingsQueryRadiusMax).optional().describe('Search radius in kilometers'),
+  "page": zod.number().min(listListingsQueryPageMin).optional().describe('Page number for pagination'),
+  "limit": zod.number().min(listListingsQueryLimitMin).max(listListingsQueryLimitMax).optional().describe('Number of items per page')
 })
 
-export const ListListingsResponse = /*#__PURE__*/ zod.object({
-  "data": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the listing')),
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name of the listing')),
-  "internalName": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Internal name of the listing. Null when the PMS doesn’t give one.')),
-  "description": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Description of the listing')),
-  "type": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Type of the property')),
-  "propertyType": /*#__PURE__*/ zod.enum(['SINGLE_UNIT', 'MULTI_UNIT', 'COMPLEX']).check(/*#__PURE__*/ zod.describe('Unit model of the listing: SINGLE_UNIT, MULTI_UNIT, or COMPLEX')),
-  "thumbnailURL": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('URL of the thumbnail image of the listing. Null when it has no pictures.')),
-  "pictures": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "url": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})).check(/*#__PURE__*/ zod.describe('List of pictures of the listing')),
-  "videos": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the video.')),
-  "type": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Video source discriminator. \'hosted\' = uploaded to the platform CDN; other values are reserved for future external sources.')),
-  "url": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Playable CDN URL of the video.')),
-  "posterUrl": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Poster image URL shown before playback, or null.')),
-  "description": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Caption of the video, or null.')),
-  "position": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Sort position among the listing videos (0 = first).'))
-}))).check(/*#__PURE__*/ zod.describe('PM-uploaded videos of the listing in display order (detail responses only; at most one in v1). \'hosted\' videos are served from the platform CDN.')),
-  "address": /*#__PURE__*/ zod.object({
-  "line1": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "line2": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Second address line, when the PMS gives one')),
-  "city": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "state": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "country": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "countryCode": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('ISO 3166-1 alpha-2')),
-  "postal_code": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "fullAddress": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The whole address on one line, as the PMS gives it'))
-}).check(/*#__PURE__*/ zod.describe('Address of the listing')),
-  "latitude": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Latitude of the map marker')),
-  "longitude": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Longitude of the map marker')),
-  "minimumNights": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Minimum Nights')),
-  "maximumNights": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Maximum Nights')),
-  "bookingLeadTimeHours": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Minimum notice, in hours, between booking and check-in, as configured on the PMS. Null when the property sets no advance notice. Whole-day multiples of 24 are date rules, midnight-bounded in the listing\'s timezone (48 = the earliest bookable check-in date is two days from today); other values are measured back from the arrival moment at the listing\'s check-in time. Quotes and reservations inside the window are rejected, so booking calendars should block those dates up front.')),
-  "maxOccupancy": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Maximum Occupancy. Null when the PMS doesn’t give it.')),
-  "startPrice": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Start price for listing as set on provider. Null when the PMS doesn’t give it.')),
-  "currency": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Currency for displaying prices')),
-  "timeZone": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Time zone of the listing. Null when the PMS doesn’t give it.')),
-  "status": /*#__PURE__*/ zod.enum(['ACTIVE', 'INACTIVE']).check(/*#__PURE__*/ zod.describe('Status of the listing')),
-  "rating": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.object({
-  "count": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()),
-  "average": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "reviews": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "createdAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('As the PMS gives it, with no time zone')),
-  "guestName": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "guestPicture": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('As the PMS gives it: can be a path on the PMS’s own site'))
-}))).check(/*#__PURE__*/ zod.describe('Deprecated: use GET /reviews/listing/{listingId}, which lists every review. Some of the reviews, as the PMS gives them.'))
-})).check(/*#__PURE__*/ zod.describe('Ratings for the property. Null when it has no reviews yet; count can be missing.')),
-  "bedroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Bedroom count for the listing. Null when the PMS doesn’t give it.')),
-  "bathroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Bathroom count for the listing. Null when the PMS doesn’t give it.')),
-  "rooms": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.object({
-  "data": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The PMS’s ID of the room')),
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('What kind of room, in the PMS’s own words')),
-  "maxOccupancy": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('How many guests the room sleeps')),
-  "count": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()),
-  "roomNumber": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()),
-  "beds": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "count": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int())
-}))).check(/*#__PURE__*/ zod.describe('The beds in the room'))
-}))),
-  "units": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "count": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int())
-})).check(/*#__PURE__*/ zod.describe('How the PMS counts the listing’s rooms'))
-})).check(/*#__PURE__*/ zod.describe('Room information for the listing. Null when the PMS gives no room layout.')),
-  "checkIn": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.object({
-  "op": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['CHECK_IN'])),
-  "start": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "end": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "instructions": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Check-in instructions, as the PMS gives them; often empty')),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('How the guest gets in, in the PMS’s own words; often empty')),
-  "place": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Where the guest checks in, as the PMS gives it'))
-})).check(/*#__PURE__*/ zod.describe('Check-in information for the listing. Null when the PMS gives no times.')),
-  "checkOut": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.object({
-  "op": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['CHECK_OUT'])),
-  "start": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "end": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "instructions": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Check-out instructions, as the PMS gives them; often empty'))
-})).check(/*#__PURE__*/ zod.describe('Check-out information for the listing. Null when the PMS gives no times.')),
-  "houseRules": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.record(/*#__PURE__*/ zod.string(), /*#__PURE__*/ zod.unknown())).check(/*#__PURE__*/ zod.describe('House rules')),
-  "listingDetails": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.record(/*#__PURE__*/ zod.string(), /*#__PURE__*/ zod.unknown())).check(/*#__PURE__*/ zod.describe('Listing Details. Null when the PMS gives none.')),
-  "totalUnits": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('How many units the listing has. Use the units array for their details.')),
-  "amenities": /*#__PURE__*/ zod.object({
-  "categories": /*#__PURE__*/ zod.record(/*#__PURE__*/ zod.string(), /*#__PURE__*/ zod.object({
-  "categoryID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "values": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})))
-})).check(/*#__PURE__*/ zod.describe('Mapped amenities available in the listing'))
-}).check(/*#__PURE__*/ zod.describe('Mapped amenities available in the listing, by category')),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))).check(/*#__PURE__*/ zod.describe('Tags associated with the listing')),
-  "rawAmenities": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.unknown()).check(/*#__PURE__*/ zod.describe('Raw amenities response as received from provider')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('When the listing was added')),
-  "updatedAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('When the listing last changed')),
-  "units": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the unit')),
-  "providerUnitID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Provider unit ID')),
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name of the unit')),
-  "description": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Description of the unit')),
-  "inventoryCount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of available units of this type')),
-  "maxOccupancy": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Maximum occupancy for this unit. Null when the PMS doesn’t give it.')),
-  "bedroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Number of bedrooms. Null when the PMS doesn’t give it.')),
-  "bathroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Number of bathrooms. Null when the PMS doesn’t give it.')),
-  "basePrice": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Base price for this unit. Null when the PMS doesn’t give it.')),
-  "currency": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Currency code')),
-  "isAutoGenerated": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether this unit was auto-generated')),
-  "status": /*#__PURE__*/ zod.enum(['ACTIVE', 'INACTIVE']).check(/*#__PURE__*/ zod.describe('Status of the unit')),
-  "roomType": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Room type grouping key for multi-unit properties (units sharing a room type are presented as one selectable type; null/absent for untagged or single units)')),
-  "amenities": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))).check(/*#__PURE__*/ zod.describe('Unit-specific amenities (null for auto-generated single-unit properties)')),
-  "pictures": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "url": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))).check(/*#__PURE__*/ zod.describe('Unit-specific pictures (null for auto-generated single-unit properties)')),
-  "listingId": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The listing the unit belongs to')),
-  "minimumNights": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('The fewest nights this unit can be booked for, when it differs from the listing')),
-  "maximumNights": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('The most nights this unit can be booked for, when it differs from the listing')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('Creation timestamp')),
-  "updatedAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('Last update timestamp'))
-}))).check(/*#__PURE__*/ zod.describe('Units associated with this listing'))
-})).check(/*#__PURE__*/ zod.describe('Array of listing items')),
-  "meta": /*#__PURE__*/ zod.object({
-  "total": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of items available')),
-  "limit": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of items per page')),
-  "totalPages": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Total number of pages available')),
-  "current": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Current page number')),
-  "previous": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Previous page number')),
-  "next": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Next page number'))
-}).check(/*#__PURE__*/ zod.describe('Pagination metadata'))
+export const ListListingsResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.string().describe('Unique identifier of the listing'),
+  "name": zod.string().describe('Name of the listing'),
+  "internalName": zod.string().nullable().describe('Internal name of the listing. Null when the PMS doesn’t give one.'),
+  "description": zod.string().describe('Description of the listing'),
+  "type": zod.string().describe('Type of the property'),
+  "propertyType": zod.enum(['SINGLE_UNIT', 'MULTI_UNIT', 'COMPLEX']).describe('Unit model of the listing: SINGLE_UNIT, MULTI_UNIT, or COMPLEX'),
+  "thumbnailURL": zod.string().nullable().describe('URL of the thumbnail image of the listing. Null when it has no pictures.'),
+  "pictures": zod.array(zod.object({
+  "url": zod.string().optional(),
+  "description": zod.string().optional()
+})).describe('List of pictures of the listing'),
+  "videos": zod.array(zod.object({
+  "id": zod.string().describe('Unique identifier of the video.'),
+  "type": zod.string().describe('Video source discriminator. \'hosted\' = uploaded to the platform CDN; other values are reserved for future external sources.'),
+  "url": zod.string().describe('Playable CDN URL of the video.'),
+  "posterUrl": zod.string().nullable().describe('Poster image URL shown before playback, or null.'),
+  "description": zod.string().nullable().describe('Caption of the video, or null.'),
+  "position": zod.int().describe('Sort position among the listing videos (0 = first).')
+})).optional().describe('PM-uploaded videos of the listing in display order (detail responses only; at most one in v1). \'hosted\' videos are served from the platform CDN.'),
+  "address": zod.object({
+  "line1": zod.string().optional(),
+  "line2": zod.string().optional().describe('Second address line, when the PMS gives one'),
+  "city": zod.string().optional(),
+  "state": zod.string().optional(),
+  "country": zod.string().optional(),
+  "countryCode": zod.string().optional().describe('ISO 3166-1 alpha-2'),
+  "postal_code": zod.string().optional(),
+  "fullAddress": zod.string().optional().describe('The whole address on one line, as the PMS gives it')
+}).describe('Address of the listing'),
+  "latitude": zod.number().describe('Latitude of the map marker'),
+  "longitude": zod.number().describe('Longitude of the map marker'),
+  "minimumNights": zod.number().describe('Minimum Nights'),
+  "maximumNights": zod.number().describe('Maximum Nights'),
+  "bookingLeadTimeHours": zod.number().nullish().describe('Minimum notice, in hours, between booking and check-in, as configured on the PMS. Null when the property sets no advance notice. Whole-day multiples of 24 are date rules, midnight-bounded in the listing\'s timezone (48 = the earliest bookable check-in date is two days from today); other values are measured back from the arrival moment at the listing\'s check-in time. Quotes and reservations inside the window are rejected, so booking calendars should block those dates up front.'),
+  "maxOccupancy": zod.number().nullable().describe('Maximum Occupancy. Null when the PMS doesn’t give it.'),
+  "startPrice": zod.number().nullable().describe('Start price for listing as set on provider. Null when the PMS doesn’t give it.'),
+  "currency": zod.string().describe('Currency for displaying prices'),
+  "timeZone": zod.string().nullable().describe('Time zone of the listing. Null when the PMS doesn’t give it.'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Status of the listing'),
+  "rating": zod.object({
+  "count": zod.int().optional(),
+  "average": zod.number().optional(),
+  "reviews": zod.array(zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "createdAt": zod.string().optional().describe('As the PMS gives it, with no time zone'),
+  "guestName": zod.string().optional(),
+  "guestPicture": zod.string().optional().describe('As the PMS gives it: can be a path on the PMS’s own site')
+})).optional().describe('Deprecated: use GET /reviews/listing/{listingId}, which lists every review. Some of the reviews, as the PMS gives them.')
+}).nullable().describe('Ratings for the property. Null when it has no reviews yet; count can be missing.'),
+  "bedroomCount": zod.number().nullable().describe('Bedroom count for the listing. Null when the PMS doesn’t give it.'),
+  "bathroomCount": zod.number().nullable().describe('Bathroom count for the listing. Null when the PMS doesn’t give it.'),
+  "rooms": zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.string().optional().describe('The PMS’s ID of the room'),
+  "name": zod.string().optional(),
+  "type": zod.string().optional().describe('What kind of room, in the PMS’s own words'),
+  "maxOccupancy": zod.int().optional().describe('How many guests the room sleeps'),
+  "count": zod.int().optional(),
+  "roomNumber": zod.int().optional(),
+  "beds": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "name": zod.string().optional(),
+  "type": zod.string().optional(),
+  "count": zod.int().optional()
+})).optional().describe('The beds in the room')
+})).optional(),
+  "units": zod.object({
+  "type": zod.string().optional(),
+  "count": zod.int().optional()
+}).optional().describe('How the PMS counts the listing’s rooms')
+}).nullable().describe('Room information for the listing. Null when the PMS gives no room layout.'),
+  "checkIn": zod.object({
+  "op": zod.enum(['CHECK_IN']).optional(),
+  "start": zod.string().optional(),
+  "end": zod.string().optional(),
+  "instructions": zod.string().optional().describe('Check-in instructions, as the PMS gives them; often empty'),
+  "type": zod.string().optional().describe('How the guest gets in, in the PMS’s own words; often empty'),
+  "place": zod.string().optional().describe('Where the guest checks in, as the PMS gives it')
+}).nullable().describe('Check-in information for the listing. Null when the PMS gives no times.'),
+  "checkOut": zod.object({
+  "op": zod.enum(['CHECK_OUT']).optional(),
+  "start": zod.string().optional(),
+  "end": zod.string().optional(),
+  "instructions": zod.string().optional().describe('Check-out instructions, as the PMS gives them; often empty')
+}).nullable().describe('Check-out information for the listing. Null when the PMS gives no times.'),
+  "houseRules": zod.record(zod.string(), zod.unknown()).nullable().describe('House rules'),
+  "listingDetails": zod.record(zod.string(), zod.unknown()).nullable().describe('Listing Details. Null when the PMS gives none.'),
+  "totalUnits": zod.int().describe('How many units the listing has. Use the units array for their details.'),
+  "amenities": zod.object({
+  "categories": zod.record(zod.string(), zod.object({
+  "categoryID": zod.string().optional(),
+  "values": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "id": zod.string().optional()
+})).optional()
+})).describe('Mapped amenities available in the listing')
+}).describe('Mapped amenities available in the listing, by category'),
+  "tags": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "name": zod.string().optional()
+})).optional().describe('Tags associated with the listing'),
+  "rawAmenities": zod.array(zod.unknown()).describe('Raw amenities response as received from provider'),
+  "createdAt": zod.iso.datetime({"offset":true}).describe('When the listing was added'),
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('When the listing last changed'),
+  "units": zod.array(zod.object({
+  "id": zod.string().describe('Unique identifier of the unit'),
+  "providerUnitID": zod.string().describe('Provider unit ID'),
+  "name": zod.string().describe('Name of the unit'),
+  "description": zod.string().describe('Description of the unit'),
+  "inventoryCount": zod.number().describe('Number of available units of this type'),
+  "maxOccupancy": zod.number().nullable().describe('Maximum occupancy for this unit. Null when the PMS doesn’t give it.'),
+  "bedroomCount": zod.number().nullable().describe('Number of bedrooms. Null when the PMS doesn’t give it.'),
+  "bathroomCount": zod.number().nullable().describe('Number of bathrooms. Null when the PMS doesn’t give it.'),
+  "basePrice": zod.number().nullable().describe('Base price for this unit. Null when the PMS doesn’t give it.'),
+  "currency": zod.string().describe('Currency code'),
+  "isAutoGenerated": zod.boolean().describe('Whether this unit was auto-generated'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Status of the unit'),
+  "roomType": zod.string().nullish().describe('Room type grouping key for multi-unit properties (units sharing a room type are presented as one selectable type; null/absent for untagged or single units)'),
+  "amenities": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "description": zod.string().optional(),
+  "type": zod.string().optional()
+})).nullish().describe('Unit-specific amenities (null for auto-generated single-unit properties)'),
+  "pictures": zod.array(zod.object({
+  "url": zod.string().optional(),
+  "description": zod.string().optional()
+})).nullish().describe('Unit-specific pictures (null for auto-generated single-unit properties)'),
+  "listingId": zod.string().optional().describe('The listing the unit belongs to'),
+  "minimumNights": zod.int().nullish().describe('The fewest nights this unit can be booked for, when it differs from the listing'),
+  "maximumNights": zod.int().nullish().describe('The most nights this unit can be booked for, when it differs from the listing'),
+  "createdAt": zod.iso.datetime({"offset":true}).describe('Creation timestamp'),
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('Last update timestamp')
+})).optional().describe('Units associated with this listing')
+})).describe('Array of listing items'),
+  "meta": zod.object({
+  "total": zod.number().describe('Total number of items available'),
+  "limit": zod.number().describe('Number of items per page'),
+  "totalPages": zod.number().describe('Total number of pages available'),
+  "current": zod.number().describe('Current page number'),
+  "previous": zod.number().optional().describe('Previous page number'),
+  "next": zod.number().optional().describe('Next page number')
+}).describe('Pagination metadata')
 })
 
 /**
@@ -209,31 +209,31 @@ export const listListingLocationsQueryLimitMax = 200;
 
 
 
-export const ListListingLocationsQueryParams = /*#__PURE__*/ zod.object({
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingLocationsQueryLimitMin)).check(/*#__PURE__*/ zod.lte(listListingLocationsQueryLimitMax)), listListingLocationsQueryLimitDefault).check(/*#__PURE__*/ zod.describe('Maximum number of destinations to return, ordered by listing count descending.'))
+export const ListListingLocationsQueryParams = zod.object({
+  "limit": zod.number().min(listListingLocationsQueryLimitMin).max(listListingLocationsQueryLimitMax).default(listListingLocationsQueryLimitDefault).describe('Maximum number of destinations to return, ordered by listing count descending.')
 })
 
-export const ListListingLocationsResponseItem = /*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('City name, as stored on the listing address.')),
-  "country": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Country name, as stored on the listing address.')),
-  "lat": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Centroid latitude of the city\'s listings.')),
-  "lng": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Centroid longitude of the city\'s listings.')),
-  "bounds": /*#__PURE__*/ zod.object({
-  "north": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Northern latitude of the bounding box (max listing latitude).')),
-  "south": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Southern latitude of the bounding box (min listing latitude).')),
-  "east": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Eastern longitude of the bounding box (max listing longitude).')),
-  "west": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Western longitude of the bounding box (min listing longitude).'))
-}).check(/*#__PURE__*/ zod.describe('Bounding box of the city\'s listings. Map zoom is deliberately NOT returned — it is a presentation value that depends on the client map\'s pixel size; the client derives it from these bounds.')),
-  "listingCount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of ACTIVE listings in this city.'))
+export const ListListingLocationsResponseItem = zod.object({
+  "name": zod.string().describe('City name, as stored on the listing address.'),
+  "country": zod.string().describe('Country name, as stored on the listing address.'),
+  "lat": zod.number().describe('Centroid latitude of the city\'s listings.'),
+  "lng": zod.number().describe('Centroid longitude of the city\'s listings.'),
+  "bounds": zod.object({
+  "north": zod.number().describe('Northern latitude of the bounding box (max listing latitude).'),
+  "south": zod.number().describe('Southern latitude of the bounding box (min listing latitude).'),
+  "east": zod.number().describe('Eastern longitude of the bounding box (max listing longitude).'),
+  "west": zod.number().describe('Western longitude of the bounding box (min listing longitude).')
+}).describe('Bounding box of the city\'s listings. Map zoom is deliberately NOT returned — it is a presentation value that depends on the client map\'s pixel size; the client derives it from these bounds.'),
+  "listingCount": zod.number().describe('Number of ACTIVE listings in this city.')
 })
-export const ListListingLocationsResponse = /*#__PURE__*/ zod.array(ListListingLocationsResponseItem)
+export const ListListingLocationsResponse = zod.array(ListListingLocationsResponseItem)
 
 /**
  * Retrieves detailed information for a listing, including amenities, contact details, and metadata.
  * @summary Get listing by ID
  */
-export const GetListingParams = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the listing'))
+export const GetListingParams = zod.object({
+  "id": zod.string().describe('Unique identifier of the listing')
 })
 
 export const getListingQuerySearchMax = 100;
@@ -257,168 +257,168 @@ export const getListingQueryLimitMax = 100;
 
 
 
-export const GetListingQueryParams = /*#__PURE__*/ zod.object({
-  "displayCurrency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Currency code for displaying pricing (ISO 4217)')),
-  "status": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['ACTIVE', 'INACTIVE'])).check(/*#__PURE__*/ zod.describe('Filter listings by status')),
-  "listingType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['imported', 'self'])).check(/*#__PURE__*/ zod.describe('Filter by listing source')),
-  "sort": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['rank', 'name'])).check(/*#__PURE__*/ zod.describe('Ordering of the result. \'name\' orders alphabetically by listing name. Omitted: the default recently-updated-first order.')),
-  "search": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(getListingQuerySearchMax))).check(/*#__PURE__*/ zod.describe('Case-insensitive text search over the listing name and internal name. Whitespace-separated words must all match, in any order ("comfort double studio" matches "Studio Modern Comfort Double"). Applied before pagination, so `meta.total` counts matches.')),
-  "guests": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingQueryGuestsMin)).check(/*#__PURE__*/ zod.lte(getListingQueryGuestsMax))).check(/*#__PURE__*/ zod.describe('Minimum number of guests the listing can accommodate')),
-  "bedroomCount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingQueryBedroomCountMin)).check(/*#__PURE__*/ zod.lte(getListingQueryBedroomCountMax))).check(/*#__PURE__*/ zod.describe('Number of bedrooms')),
-  "bathroomCount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingQueryBathroomCountMin)).check(/*#__PURE__*/ zod.lte(getListingQueryBathroomCountMax))).check(/*#__PURE__*/ zod.describe('Number of bathrooms')),
-  "amenities": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('Array of amenity IDs to filter by')),
-  "petFriendly": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Filter for pet-friendly listings')),
-  "propertyType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('Filter by listing property type values such as Villa, Apartment, or House')),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('Filter by tag IDs')),
-  "location": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Location coordinates in format "latitude,longitude"')),
-  "radius": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingQueryRadiusMin)).check(/*#__PURE__*/ zod.lte(getListingQueryRadiusMax))).check(/*#__PURE__*/ zod.describe('Search radius in kilometers')),
-  "page": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingQueryPageMin))).check(/*#__PURE__*/ zod.describe('Page number for pagination')),
-  "limit": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingQueryLimitMin)).check(/*#__PURE__*/ zod.lte(getListingQueryLimitMax))).check(/*#__PURE__*/ zod.describe('Number of items per page'))
+export const GetListingQueryParams = zod.object({
+  "displayCurrency": zod.string().optional().describe('Currency code for displaying pricing (ISO 4217)'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional().describe('Filter listings by status'),
+  "listingType": zod.enum(['imported', 'self']).optional().describe('Filter by listing source'),
+  "sort": zod.enum(['rank', 'name']).optional().describe('Ordering of the result. \'name\' orders alphabetically by listing name. Omitted: the default recently-updated-first order.'),
+  "search": zod.string().max(getListingQuerySearchMax).optional().describe('Case-insensitive text search over the listing name and internal name. Whitespace-separated words must all match, in any order ("comfort double studio" matches "Studio Modern Comfort Double"). Applied before pagination, so `meta.total` counts matches.'),
+  "guests": zod.number().min(getListingQueryGuestsMin).max(getListingQueryGuestsMax).optional().describe('Minimum number of guests the listing can accommodate'),
+  "bedroomCount": zod.number().min(getListingQueryBedroomCountMin).max(getListingQueryBedroomCountMax).optional().describe('Number of bedrooms'),
+  "bathroomCount": zod.number().min(getListingQueryBathroomCountMin).max(getListingQueryBathroomCountMax).optional().describe('Number of bathrooms'),
+  "amenities": zod.array(zod.string()).optional().describe('Array of amenity IDs to filter by'),
+  "petFriendly": zod.boolean().optional().describe('Filter for pet-friendly listings'),
+  "propertyType": zod.array(zod.string()).optional().describe('Filter by listing property type values such as Villa, Apartment, or House'),
+  "tags": zod.array(zod.string()).optional().describe('Filter by tag IDs'),
+  "location": zod.string().optional().describe('Location coordinates in format "latitude,longitude"'),
+  "radius": zod.number().min(getListingQueryRadiusMin).max(getListingQueryRadiusMax).optional().describe('Search radius in kilometers'),
+  "page": zod.number().min(getListingQueryPageMin).optional().describe('Page number for pagination'),
+  "limit": zod.number().min(getListingQueryLimitMin).max(getListingQueryLimitMax).optional().describe('Number of items per page')
 })
 
-export const GetListingResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the listing')),
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name of the listing')),
-  "internalName": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Internal name of the listing. Null when the PMS doesn’t give one.')),
-  "description": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Description of the listing')),
-  "type": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Type of the property')),
-  "propertyType": /*#__PURE__*/ zod.enum(['SINGLE_UNIT', 'MULTI_UNIT', 'COMPLEX']).check(/*#__PURE__*/ zod.describe('Unit model of the listing: SINGLE_UNIT, MULTI_UNIT, or COMPLEX')),
-  "thumbnailURL": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('URL of the thumbnail image of the listing. Null when it has no pictures.')),
-  "pictures": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "url": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})).check(/*#__PURE__*/ zod.describe('List of pictures of the listing')),
-  "videos": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the video.')),
-  "type": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Video source discriminator. \'hosted\' = uploaded to the platform CDN; other values are reserved for future external sources.')),
-  "url": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Playable CDN URL of the video.')),
-  "posterUrl": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Poster image URL shown before playback, or null.')),
-  "description": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Caption of the video, or null.')),
-  "position": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Sort position among the listing videos (0 = first).'))
-}))).check(/*#__PURE__*/ zod.describe('PM-uploaded videos of the listing in display order (detail responses only; at most one in v1). \'hosted\' videos are served from the platform CDN.')),
-  "address": /*#__PURE__*/ zod.object({
-  "line1": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "line2": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Second address line, when the PMS gives one')),
-  "city": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "state": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "country": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "countryCode": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('ISO 3166-1 alpha-2')),
-  "postal_code": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "fullAddress": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The whole address on one line, as the PMS gives it'))
-}).check(/*#__PURE__*/ zod.describe('Address of the listing')),
-  "latitude": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Latitude of the map marker')),
-  "longitude": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Longitude of the map marker')),
-  "minimumNights": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Minimum Nights')),
-  "maximumNights": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Maximum Nights')),
-  "bookingLeadTimeHours": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Minimum notice, in hours, between booking and check-in, as configured on the PMS. Null when the property sets no advance notice. Whole-day multiples of 24 are date rules, midnight-bounded in the listing\'s timezone (48 = the earliest bookable check-in date is two days from today); other values are measured back from the arrival moment at the listing\'s check-in time. Quotes and reservations inside the window are rejected, so booking calendars should block those dates up front.')),
-  "maxOccupancy": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Maximum Occupancy. Null when the PMS doesn’t give it.')),
-  "startPrice": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Start price for listing as set on provider. Null when the PMS doesn’t give it.')),
-  "currency": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Currency for displaying prices')),
-  "timeZone": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Time zone of the listing. Null when the PMS doesn’t give it.')),
-  "status": /*#__PURE__*/ zod.enum(['ACTIVE', 'INACTIVE']).check(/*#__PURE__*/ zod.describe('Status of the listing')),
-  "rating": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.object({
-  "count": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()),
-  "average": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "reviews": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "rating": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "comment": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "createdAt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('As the PMS gives it, with no time zone')),
-  "guestName": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "guestPicture": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('As the PMS gives it: can be a path on the PMS’s own site'))
-}))).check(/*#__PURE__*/ zod.describe('Deprecated: use GET /reviews/listing/{listingId}, which lists every review. Some of the reviews, as the PMS gives them.'))
-})).check(/*#__PURE__*/ zod.describe('Ratings for the property. Null when it has no reviews yet; count can be missing.')),
-  "bedroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Bedroom count for the listing. Null when the PMS doesn’t give it.')),
-  "bathroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Bathroom count for the listing. Null when the PMS doesn’t give it.')),
-  "rooms": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.object({
-  "data": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The PMS’s ID of the room')),
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('What kind of room, in the PMS’s own words')),
-  "maxOccupancy": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('How many guests the room sleeps')),
-  "count": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()),
-  "roomNumber": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()),
-  "beds": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "count": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int())
-}))).check(/*#__PURE__*/ zod.describe('The beds in the room'))
-}))),
-  "units": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "count": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int())
-})).check(/*#__PURE__*/ zod.describe('How the PMS counts the listing’s rooms'))
-})).check(/*#__PURE__*/ zod.describe('Room information for the listing. Null when the PMS gives no room layout.')),
-  "checkIn": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.object({
-  "op": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['CHECK_IN'])),
-  "start": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "end": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "instructions": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Check-in instructions, as the PMS gives them; often empty')),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('How the guest gets in, in the PMS’s own words; often empty')),
-  "place": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Where the guest checks in, as the PMS gives it'))
-})).check(/*#__PURE__*/ zod.describe('Check-in information for the listing. Null when the PMS gives no times.')),
-  "checkOut": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.object({
-  "op": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['CHECK_OUT'])),
-  "start": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "end": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "instructions": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Check-out instructions, as the PMS gives them; often empty'))
-})).check(/*#__PURE__*/ zod.describe('Check-out information for the listing. Null when the PMS gives no times.')),
-  "houseRules": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.record(/*#__PURE__*/ zod.string(), /*#__PURE__*/ zod.unknown())).check(/*#__PURE__*/ zod.describe('House rules')),
-  "listingDetails": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.record(/*#__PURE__*/ zod.string(), /*#__PURE__*/ zod.unknown())).check(/*#__PURE__*/ zod.describe('Listing Details. Null when the PMS gives none.')),
-  "totalUnits": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('How many units the listing has. Use the units array for their details.')),
-  "amenities": /*#__PURE__*/ zod.object({
-  "categories": /*#__PURE__*/ zod.record(/*#__PURE__*/ zod.string(), /*#__PURE__*/ zod.object({
-  "categoryID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "values": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-})))
-})).check(/*#__PURE__*/ zod.describe('Mapped amenities available in the listing'))
-}).check(/*#__PURE__*/ zod.describe('Mapped amenities available in the listing, by category')),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))).check(/*#__PURE__*/ zod.describe('Tags associated with the listing')),
-  "rawAmenities": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.unknown()).check(/*#__PURE__*/ zod.describe('Raw amenities response as received from provider')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('When the listing was added')),
-  "updatedAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('When the listing last changed')),
-  "units": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the unit')),
-  "providerUnitID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Provider unit ID')),
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name of the unit')),
-  "description": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Description of the unit')),
-  "inventoryCount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of available units of this type')),
-  "maxOccupancy": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Maximum occupancy for this unit. Null when the PMS doesn’t give it.')),
-  "bedroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Number of bedrooms. Null when the PMS doesn’t give it.')),
-  "bathroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Number of bathrooms. Null when the PMS doesn’t give it.')),
-  "basePrice": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Base price for this unit. Null when the PMS doesn’t give it.')),
-  "currency": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Currency code')),
-  "isAutoGenerated": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether this unit was auto-generated')),
-  "status": /*#__PURE__*/ zod.enum(['ACTIVE', 'INACTIVE']).check(/*#__PURE__*/ zod.describe('Status of the unit')),
-  "roomType": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Room type grouping key for multi-unit properties (units sharing a room type are presented as one selectable type; null/absent for untagged or single units)')),
-  "amenities": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))).check(/*#__PURE__*/ zod.describe('Unit-specific amenities (null for auto-generated single-unit properties)')),
-  "pictures": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "url": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))).check(/*#__PURE__*/ zod.describe('Unit-specific pictures (null for auto-generated single-unit properties)')),
-  "listingId": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The listing the unit belongs to')),
-  "minimumNights": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('The fewest nights this unit can be booked for, when it differs from the listing')),
-  "maximumNights": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('The most nights this unit can be booked for, when it differs from the listing')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('Creation timestamp')),
-  "updatedAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('Last update timestamp'))
-}))).check(/*#__PURE__*/ zod.describe('Units associated with this listing'))
+export const GetListingResponse = zod.object({
+  "id": zod.string().describe('Unique identifier of the listing'),
+  "name": zod.string().describe('Name of the listing'),
+  "internalName": zod.string().nullable().describe('Internal name of the listing. Null when the PMS doesn’t give one.'),
+  "description": zod.string().describe('Description of the listing'),
+  "type": zod.string().describe('Type of the property'),
+  "propertyType": zod.enum(['SINGLE_UNIT', 'MULTI_UNIT', 'COMPLEX']).describe('Unit model of the listing: SINGLE_UNIT, MULTI_UNIT, or COMPLEX'),
+  "thumbnailURL": zod.string().nullable().describe('URL of the thumbnail image of the listing. Null when it has no pictures.'),
+  "pictures": zod.array(zod.object({
+  "url": zod.string().optional(),
+  "description": zod.string().optional()
+})).describe('List of pictures of the listing'),
+  "videos": zod.array(zod.object({
+  "id": zod.string().describe('Unique identifier of the video.'),
+  "type": zod.string().describe('Video source discriminator. \'hosted\' = uploaded to the platform CDN; other values are reserved for future external sources.'),
+  "url": zod.string().describe('Playable CDN URL of the video.'),
+  "posterUrl": zod.string().nullable().describe('Poster image URL shown before playback, or null.'),
+  "description": zod.string().nullable().describe('Caption of the video, or null.'),
+  "position": zod.int().describe('Sort position among the listing videos (0 = first).')
+})).optional().describe('PM-uploaded videos of the listing in display order (detail responses only; at most one in v1). \'hosted\' videos are served from the platform CDN.'),
+  "address": zod.object({
+  "line1": zod.string().optional(),
+  "line2": zod.string().optional().describe('Second address line, when the PMS gives one'),
+  "city": zod.string().optional(),
+  "state": zod.string().optional(),
+  "country": zod.string().optional(),
+  "countryCode": zod.string().optional().describe('ISO 3166-1 alpha-2'),
+  "postal_code": zod.string().optional(),
+  "fullAddress": zod.string().optional().describe('The whole address on one line, as the PMS gives it')
+}).describe('Address of the listing'),
+  "latitude": zod.number().describe('Latitude of the map marker'),
+  "longitude": zod.number().describe('Longitude of the map marker'),
+  "minimumNights": zod.number().describe('Minimum Nights'),
+  "maximumNights": zod.number().describe('Maximum Nights'),
+  "bookingLeadTimeHours": zod.number().nullish().describe('Minimum notice, in hours, between booking and check-in, as configured on the PMS. Null when the property sets no advance notice. Whole-day multiples of 24 are date rules, midnight-bounded in the listing\'s timezone (48 = the earliest bookable check-in date is two days from today); other values are measured back from the arrival moment at the listing\'s check-in time. Quotes and reservations inside the window are rejected, so booking calendars should block those dates up front.'),
+  "maxOccupancy": zod.number().nullable().describe('Maximum Occupancy. Null when the PMS doesn’t give it.'),
+  "startPrice": zod.number().nullable().describe('Start price for listing as set on provider. Null when the PMS doesn’t give it.'),
+  "currency": zod.string().describe('Currency for displaying prices'),
+  "timeZone": zod.string().nullable().describe('Time zone of the listing. Null when the PMS doesn’t give it.'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Status of the listing'),
+  "rating": zod.object({
+  "count": zod.int().optional(),
+  "average": zod.number().optional(),
+  "reviews": zod.array(zod.object({
+  "rating": zod.number().optional(),
+  "comment": zod.string().optional(),
+  "createdAt": zod.string().optional().describe('As the PMS gives it, with no time zone'),
+  "guestName": zod.string().optional(),
+  "guestPicture": zod.string().optional().describe('As the PMS gives it: can be a path on the PMS’s own site')
+})).optional().describe('Deprecated: use GET /reviews/listing/{listingId}, which lists every review. Some of the reviews, as the PMS gives them.')
+}).nullable().describe('Ratings for the property. Null when it has no reviews yet; count can be missing.'),
+  "bedroomCount": zod.number().nullable().describe('Bedroom count for the listing. Null when the PMS doesn’t give it.'),
+  "bathroomCount": zod.number().nullable().describe('Bathroom count for the listing. Null when the PMS doesn’t give it.'),
+  "rooms": zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.string().optional().describe('The PMS’s ID of the room'),
+  "name": zod.string().optional(),
+  "type": zod.string().optional().describe('What kind of room, in the PMS’s own words'),
+  "maxOccupancy": zod.int().optional().describe('How many guests the room sleeps'),
+  "count": zod.int().optional(),
+  "roomNumber": zod.int().optional(),
+  "beds": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "name": zod.string().optional(),
+  "type": zod.string().optional(),
+  "count": zod.int().optional()
+})).optional().describe('The beds in the room')
+})).optional(),
+  "units": zod.object({
+  "type": zod.string().optional(),
+  "count": zod.int().optional()
+}).optional().describe('How the PMS counts the listing’s rooms')
+}).nullable().describe('Room information for the listing. Null when the PMS gives no room layout.'),
+  "checkIn": zod.object({
+  "op": zod.enum(['CHECK_IN']).optional(),
+  "start": zod.string().optional(),
+  "end": zod.string().optional(),
+  "instructions": zod.string().optional().describe('Check-in instructions, as the PMS gives them; often empty'),
+  "type": zod.string().optional().describe('How the guest gets in, in the PMS’s own words; often empty'),
+  "place": zod.string().optional().describe('Where the guest checks in, as the PMS gives it')
+}).nullable().describe('Check-in information for the listing. Null when the PMS gives no times.'),
+  "checkOut": zod.object({
+  "op": zod.enum(['CHECK_OUT']).optional(),
+  "start": zod.string().optional(),
+  "end": zod.string().optional(),
+  "instructions": zod.string().optional().describe('Check-out instructions, as the PMS gives them; often empty')
+}).nullable().describe('Check-out information for the listing. Null when the PMS gives no times.'),
+  "houseRules": zod.record(zod.string(), zod.unknown()).nullable().describe('House rules'),
+  "listingDetails": zod.record(zod.string(), zod.unknown()).nullable().describe('Listing Details. Null when the PMS gives none.'),
+  "totalUnits": zod.int().describe('How many units the listing has. Use the units array for their details.'),
+  "amenities": zod.object({
+  "categories": zod.record(zod.string(), zod.object({
+  "categoryID": zod.string().optional(),
+  "values": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "id": zod.string().optional()
+})).optional()
+})).describe('Mapped amenities available in the listing')
+}).describe('Mapped amenities available in the listing, by category'),
+  "tags": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "name": zod.string().optional()
+})).optional().describe('Tags associated with the listing'),
+  "rawAmenities": zod.array(zod.unknown()).describe('Raw amenities response as received from provider'),
+  "createdAt": zod.iso.datetime({"offset":true}).describe('When the listing was added'),
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('When the listing last changed'),
+  "units": zod.array(zod.object({
+  "id": zod.string().describe('Unique identifier of the unit'),
+  "providerUnitID": zod.string().describe('Provider unit ID'),
+  "name": zod.string().describe('Name of the unit'),
+  "description": zod.string().describe('Description of the unit'),
+  "inventoryCount": zod.number().describe('Number of available units of this type'),
+  "maxOccupancy": zod.number().nullable().describe('Maximum occupancy for this unit. Null when the PMS doesn’t give it.'),
+  "bedroomCount": zod.number().nullable().describe('Number of bedrooms. Null when the PMS doesn’t give it.'),
+  "bathroomCount": zod.number().nullable().describe('Number of bathrooms. Null when the PMS doesn’t give it.'),
+  "basePrice": zod.number().nullable().describe('Base price for this unit. Null when the PMS doesn’t give it.'),
+  "currency": zod.string().describe('Currency code'),
+  "isAutoGenerated": zod.boolean().describe('Whether this unit was auto-generated'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Status of the unit'),
+  "roomType": zod.string().nullish().describe('Room type grouping key for multi-unit properties (units sharing a room type are presented as one selectable type; null/absent for untagged or single units)'),
+  "amenities": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "description": zod.string().optional(),
+  "type": zod.string().optional()
+})).nullish().describe('Unit-specific amenities (null for auto-generated single-unit properties)'),
+  "pictures": zod.array(zod.object({
+  "url": zod.string().optional(),
+  "description": zod.string().optional()
+})).nullish().describe('Unit-specific pictures (null for auto-generated single-unit properties)'),
+  "listingId": zod.string().optional().describe('The listing the unit belongs to'),
+  "minimumNights": zod.int().nullish().describe('The fewest nights this unit can be booked for, when it differs from the listing'),
+  "maximumNights": zod.int().nullish().describe('The most nights this unit can be booked for, when it differs from the listing'),
+  "createdAt": zod.iso.datetime({"offset":true}).describe('Creation timestamp'),
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('Last update timestamp')
+})).optional().describe('Units associated with this listing')
 })
 
 /**
  * Retrieves the units associated with a listing, including auto-generated units for single-unit properties.
  * @summary Get units for a listing
  */
-export const ListListingUnitsParams = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the listing'))
+export const ListListingUnitsParams = zod.object({
+  "id": zod.string().describe('Unique identifier of the listing')
 })
 
 export const listListingUnitsQuerySearchMax = 100;
@@ -442,53 +442,53 @@ export const listListingUnitsQueryLimitMax = 100;
 
 
 
-export const ListListingUnitsQueryParams = /*#__PURE__*/ zod.object({
-  "displayCurrency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Currency code for displaying pricing (ISO 4217)')),
-  "status": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['ACTIVE', 'INACTIVE'])).check(/*#__PURE__*/ zod.describe('Filter listings by status')),
-  "listingType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['imported', 'self'])).check(/*#__PURE__*/ zod.describe('Filter by listing source')),
-  "sort": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['rank', 'name'])).check(/*#__PURE__*/ zod.describe('Ordering of the result. \'name\' orders alphabetically by listing name. Omitted: the default recently-updated-first order.')),
-  "search": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(listListingUnitsQuerySearchMax))).check(/*#__PURE__*/ zod.describe('Case-insensitive text search over the listing name and internal name. Whitespace-separated words must all match, in any order ("comfort double studio" matches "Studio Modern Comfort Double"). Applied before pagination, so `meta.total` counts matches.')),
-  "guests": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingUnitsQueryGuestsMin)).check(/*#__PURE__*/ zod.lte(listListingUnitsQueryGuestsMax))).check(/*#__PURE__*/ zod.describe('Minimum number of guests the listing can accommodate')),
-  "bedroomCount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingUnitsQueryBedroomCountMin)).check(/*#__PURE__*/ zod.lte(listListingUnitsQueryBedroomCountMax))).check(/*#__PURE__*/ zod.describe('Number of bedrooms')),
-  "bathroomCount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingUnitsQueryBathroomCountMin)).check(/*#__PURE__*/ zod.lte(listListingUnitsQueryBathroomCountMax))).check(/*#__PURE__*/ zod.describe('Number of bathrooms')),
-  "amenities": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('Array of amenity IDs to filter by')),
-  "petFriendly": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Filter for pet-friendly listings')),
-  "propertyType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('Filter by listing property type values such as Villa, Apartment, or House')),
-  "tags": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('Filter by tag IDs')),
-  "location": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Location coordinates in format "latitude,longitude"')),
-  "radius": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingUnitsQueryRadiusMin)).check(/*#__PURE__*/ zod.lte(listListingUnitsQueryRadiusMax))).check(/*#__PURE__*/ zod.describe('Search radius in kilometers')),
-  "page": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingUnitsQueryPageMin))).check(/*#__PURE__*/ zod.describe('Page number for pagination')),
-  "limit": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(listListingUnitsQueryLimitMin)).check(/*#__PURE__*/ zod.lte(listListingUnitsQueryLimitMax))).check(/*#__PURE__*/ zod.describe('Number of items per page'))
+export const ListListingUnitsQueryParams = zod.object({
+  "displayCurrency": zod.string().optional().describe('Currency code for displaying pricing (ISO 4217)'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional().describe('Filter listings by status'),
+  "listingType": zod.enum(['imported', 'self']).optional().describe('Filter by listing source'),
+  "sort": zod.enum(['rank', 'name']).optional().describe('Ordering of the result. \'name\' orders alphabetically by listing name. Omitted: the default recently-updated-first order.'),
+  "search": zod.string().max(listListingUnitsQuerySearchMax).optional().describe('Case-insensitive text search over the listing name and internal name. Whitespace-separated words must all match, in any order ("comfort double studio" matches "Studio Modern Comfort Double"). Applied before pagination, so `meta.total` counts matches.'),
+  "guests": zod.number().min(listListingUnitsQueryGuestsMin).max(listListingUnitsQueryGuestsMax).optional().describe('Minimum number of guests the listing can accommodate'),
+  "bedroomCount": zod.number().min(listListingUnitsQueryBedroomCountMin).max(listListingUnitsQueryBedroomCountMax).optional().describe('Number of bedrooms'),
+  "bathroomCount": zod.number().min(listListingUnitsQueryBathroomCountMin).max(listListingUnitsQueryBathroomCountMax).optional().describe('Number of bathrooms'),
+  "amenities": zod.array(zod.string()).optional().describe('Array of amenity IDs to filter by'),
+  "petFriendly": zod.boolean().optional().describe('Filter for pet-friendly listings'),
+  "propertyType": zod.array(zod.string()).optional().describe('Filter by listing property type values such as Villa, Apartment, or House'),
+  "tags": zod.array(zod.string()).optional().describe('Filter by tag IDs'),
+  "location": zod.string().optional().describe('Location coordinates in format "latitude,longitude"'),
+  "radius": zod.number().min(listListingUnitsQueryRadiusMin).max(listListingUnitsQueryRadiusMax).optional().describe('Search radius in kilometers'),
+  "page": zod.number().min(listListingUnitsQueryPageMin).optional().describe('Page number for pagination'),
+  "limit": zod.number().min(listListingUnitsQueryLimitMin).max(listListingUnitsQueryLimitMax).optional().describe('Number of items per page')
 })
 
-export const ListListingUnitsResponseItem = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Unique identifier of the unit')),
-  "providerUnitID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Provider unit ID')),
-  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name of the unit')),
-  "description": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Description of the unit')),
-  "inventoryCount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of available units of this type')),
-  "maxOccupancy": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Maximum occupancy for this unit. Null when the PMS doesn’t give it.')),
-  "bedroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Number of bedrooms. Null when the PMS doesn’t give it.')),
-  "bathroomCount": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Number of bathrooms. Null when the PMS doesn’t give it.')),
-  "basePrice": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()).check(/*#__PURE__*/ zod.describe('Base price for this unit. Null when the PMS doesn’t give it.')),
-  "currency": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Currency code')),
-  "isAutoGenerated": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether this unit was auto-generated')),
-  "status": /*#__PURE__*/ zod.enum(['ACTIVE', 'INACTIVE']).check(/*#__PURE__*/ zod.describe('Status of the unit')),
-  "roomType": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Room type grouping key for multi-unit properties (units sharing a room type are presented as one selectable type; null/absent for untagged or single units)')),
-  "amenities": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "type": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))).check(/*#__PURE__*/ zod.describe('Unit-specific amenities (null for auto-generated single-unit properties)')),
-  "pictures": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "url": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "description": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}))).check(/*#__PURE__*/ zod.describe('Unit-specific pictures (null for auto-generated single-unit properties)')),
-  "listingId": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The listing the unit belongs to')),
-  "minimumNights": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('The fewest nights this unit can be booked for, when it differs from the listing')),
-  "maximumNights": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('The most nights this unit can be booked for, when it differs from the listing')),
-  "createdAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('Creation timestamp')),
-  "updatedAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('Last update timestamp'))
+export const ListListingUnitsResponseItem = zod.object({
+  "id": zod.string().describe('Unique identifier of the unit'),
+  "providerUnitID": zod.string().describe('Provider unit ID'),
+  "name": zod.string().describe('Name of the unit'),
+  "description": zod.string().describe('Description of the unit'),
+  "inventoryCount": zod.number().describe('Number of available units of this type'),
+  "maxOccupancy": zod.number().nullable().describe('Maximum occupancy for this unit. Null when the PMS doesn’t give it.'),
+  "bedroomCount": zod.number().nullable().describe('Number of bedrooms. Null when the PMS doesn’t give it.'),
+  "bathroomCount": zod.number().nullable().describe('Number of bathrooms. Null when the PMS doesn’t give it.'),
+  "basePrice": zod.number().nullable().describe('Base price for this unit. Null when the PMS doesn’t give it.'),
+  "currency": zod.string().describe('Currency code'),
+  "isAutoGenerated": zod.boolean().describe('Whether this unit was auto-generated'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Status of the unit'),
+  "roomType": zod.string().nullish().describe('Room type grouping key for multi-unit properties (units sharing a room type are presented as one selectable type; null/absent for untagged or single units)'),
+  "amenities": zod.array(zod.object({
+  "name": zod.string().optional(),
+  "description": zod.string().optional(),
+  "type": zod.string().optional()
+})).nullish().describe('Unit-specific amenities (null for auto-generated single-unit properties)'),
+  "pictures": zod.array(zod.object({
+  "url": zod.string().optional(),
+  "description": zod.string().optional()
+})).nullish().describe('Unit-specific pictures (null for auto-generated single-unit properties)'),
+  "listingId": zod.string().optional().describe('The listing the unit belongs to'),
+  "minimumNights": zod.int().nullish().describe('The fewest nights this unit can be booked for, when it differs from the listing'),
+  "maximumNights": zod.int().nullish().describe('The most nights this unit can be booked for, when it differs from the listing'),
+  "createdAt": zod.iso.datetime({"offset":true}).describe('Creation timestamp'),
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('Last update timestamp')
 })
-export const ListListingUnitsResponse = /*#__PURE__*/ zod.array(ListListingUnitsResponseItem)
+export const ListListingUnitsResponse = zod.array(ListListingUnitsResponseItem)
 

@@ -5,11 +5,11 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CreateApiKeyResponse = /*#__PURE__*/ zod.object({
-  "key": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The new API key. Shown only here: keep it, it cannot be read again.')),
-  "expiresAt": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('When the key stops working'))
+export const CreateApiKeyResponse = zod.object({
+  "key": zod.string().describe('The new API key. Shown only here: keep it, it cannot be read again.'),
+  "expiresAt": zod.iso.datetime({"offset":true}).describe('When the key stops working')
 })
 
 export type CreateApiKeyResponse = zod.input<typeof CreateApiKeyResponse>;

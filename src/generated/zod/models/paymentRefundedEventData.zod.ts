@@ -5,18 +5,18 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PaymentRefundedEventData = /*#__PURE__*/ zod.object({
-  "checkoutID": /*#__PURE__*/ zod.string(),
-  "reference": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "reservationID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "code": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "currency": /*#__PURE__*/ zod.string(),
-  "amountCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('This refund, minor units')),
-  "refundedCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Everything refunded so far for this booking')),
-  "paidCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('What the guest paid for this booking')),
-  "reason": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string())
+export const PaymentRefundedEventData = zod.object({
+  "checkoutID": zod.string(),
+  "reference": zod.string().nullable(),
+  "reservationID": zod.string().nullable(),
+  "code": zod.string().nullable(),
+  "currency": zod.string(),
+  "amountCents": zod.number().describe('This refund, minor units'),
+  "refundedCents": zod.number().describe('Everything refunded so far for this booking'),
+  "paidCents": zod.number().describe('What the guest paid for this booking'),
+  "reason": zod.string().nullish()
 })
 
 export type PaymentRefundedEventData = zod.input<typeof PaymentRefundedEventData>;

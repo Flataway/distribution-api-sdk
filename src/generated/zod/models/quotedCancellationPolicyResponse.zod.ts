@@ -5,25 +5,25 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const QuotedCancellationPolicyResponse = /*#__PURE__*/ zod.object({
-  "policyID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Null: the built-in non-refundable default')),
-  "name": /*#__PURE__*/ zod.string(),
-  "version": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
-  "salesChannel": /*#__PURE__*/ zod.string(),
-  "timeZone": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Zone the deadlines were set in')),
-  "fixedAt": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('When the terms were fixed (the quote)')),
-  "refundable": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('False when cancelling already refunds nothing')),
-  "refundableTag": /*#__PURE__*/ zod.enum(['RFN', 'NRFN']).check(/*#__PURE__*/ zod.describe('RFN = refundable, NRFN = non-refundable')),
-  "freeCancellationUntil": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Cancelling before this moment is free; null when it never is')),
-  "penalties": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
-  "from": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ISO 8601 (UTC) moment from which this penalty applies')),
-  "percentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Percentage of the total charged')),
-  "amount": /*#__PURE__*/ zod.number(),
-  "currency": /*#__PURE__*/ zod.string()
-})).check(/*#__PURE__*/ zod.describe('What cancelling costs from each moment; the last step is always 100%')),
-  "description": /*#__PURE__*/ zod.string()
+export const QuotedCancellationPolicyResponse = zod.object({
+  "policyID": zod.string().nullable().describe('Null: the built-in non-refundable default'),
+  "name": zod.string(),
+  "version": zod.number().nullable(),
+  "salesChannel": zod.string(),
+  "timeZone": zod.string().describe('Zone the deadlines were set in'),
+  "fixedAt": zod.string().describe('When the terms were fixed (the quote)'),
+  "refundable": zod.boolean().describe('False when cancelling already refunds nothing'),
+  "refundableTag": zod.enum(['RFN', 'NRFN']).describe('RFN = refundable, NRFN = non-refundable'),
+  "freeCancellationUntil": zod.string().nullable().describe('Cancelling before this moment is free; null when it never is'),
+  "penalties": zod.array(zod.object({
+  "from": zod.string().describe('ISO 8601 (UTC) moment from which this penalty applies'),
+  "percentage": zod.number().describe('Percentage of the total charged'),
+  "amount": zod.number(),
+  "currency": zod.string()
+})).describe('What cancelling costs from each moment; the last step is always 100%'),
+  "description": zod.string()
 })
 
 export type QuotedCancellationPolicyResponse = zod.input<typeof QuotedCancellationPolicyResponse>;

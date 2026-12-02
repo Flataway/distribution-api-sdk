@@ -5,7 +5,7 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const getListingAvailabilityParamsPageDefault = 1;
 export const getListingAvailabilityParamsPageMin = 1;
@@ -16,15 +16,15 @@ export const getListingAvailabilityParamsLimitMax = 730;
 
 export const getListingAvailabilityParamsIncludePriceDefault = false;
 export const getListingAvailabilityParamsAggregateDefault = false;
-export const GetListingAvailabilityParams = /*#__PURE__*/ zod.object({
-  "startDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.date()),
-  "endDate": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.date()),
-  "status": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['AVAILABLE', 'NOT_AVAILABLE'])),
-  "displayCurrency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "page": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingAvailabilityParamsPageMin)), getListingAvailabilityParamsPageDefault),
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(getListingAvailabilityParamsLimitMin)).check(/*#__PURE__*/ zod.lte(getListingAvailabilityParamsLimitMax)), getListingAvailabilityParamsLimitDefault),
-  "includePrice": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.boolean(), getListingAvailabilityParamsIncludePriceDefault),
-  "aggregate": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.boolean(), getListingAvailabilityParamsAggregateDefault)
+export const GetListingAvailabilityParams = zod.object({
+  "startDate": zod.iso.date().optional(),
+  "endDate": zod.iso.date().optional(),
+  "status": zod.enum(['AVAILABLE', 'NOT_AVAILABLE']).optional(),
+  "displayCurrency": zod.string().optional(),
+  "page": zod.number().min(getListingAvailabilityParamsPageMin).default(getListingAvailabilityParamsPageDefault),
+  "limit": zod.number().min(getListingAvailabilityParamsLimitMin).max(getListingAvailabilityParamsLimitMax).default(getListingAvailabilityParamsLimitDefault),
+  "includePrice": zod.boolean().default(getListingAvailabilityParamsIncludePriceDefault),
+  "aggregate": zod.boolean().default(getListingAvailabilityParamsAggregateDefault)
 })
 
 export type GetListingAvailabilityParams = zod.input<typeof GetListingAvailabilityParams>;

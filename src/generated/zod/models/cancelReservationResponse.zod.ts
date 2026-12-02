@@ -5,26 +5,26 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CancelReservationResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "status": /*#__PURE__*/ zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'CANCELLATION_PENDING', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED']),
-  "cancelledAt": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
-  "cancelledBy": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.union([/*#__PURE__*/ zod.literal('GUEST'),/*#__PURE__*/ zod.literal('CHANNEL'),/*#__PURE__*/ zod.literal('HOST'),/*#__PURE__*/ zod.literal('SYSTEM'),/*#__PURE__*/ zod.literal(null)])).check(/*#__PURE__*/ zod.describe('CHANNEL: you cancelled it.')),
-  "cancellationCharge": /*#__PURE__*/ zod.union([/*#__PURE__*/ zod.object({
-  "penaltyPercentage": /*#__PURE__*/ zod.number(),
-  "penaltyAmount": /*#__PURE__*/ zod.number(),
-  "refundPercentage": /*#__PURE__*/ zod.number(),
-  "refundAmount": /*#__PURE__*/ zod.number(),
-  "currency": /*#__PURE__*/ zod.string()
-}),/*#__PURE__*/ zod.null()]).check(/*#__PURE__*/ zod.describe('What the booked terms charge for this cancellation, at the moment it was requested. Null unless the guest or a partner cancelled a reservation that has terms.')),
-  "refund": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "amountCents": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Given back, minor units')),
-  "amount": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Given back, major units')),
-  "currency": /*#__PURE__*/ zod.string(),
-  "status": /*#__PURE__*/ zod.enum(['succeeded', 'pending', 'none']).check(/*#__PURE__*/ zod.describe('succeeded: the refund is on its way to the guest. pending: the payment provider refused it for now, and OnSeason retries. none: nothing to give back.'))
-})).check(/*#__PURE__*/ zod.describe('What was given back, for a booking paid through checkout: what the guest paid minus the terms’ penalty when the guest cancels, the host’s choice when the host does, all of it when the system does.'))
+export const CancelReservationResponse = zod.object({
+  "id": zod.string(),
+  "status": zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'CANCELLATION_PENDING', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED']),
+  "cancelledAt": zod.iso.datetime({"offset":true}).nullable(),
+  "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullable().describe('CHANNEL: you cancelled it.'),
+  "cancellationCharge": zod.union([zod.object({
+  "penaltyPercentage": zod.number(),
+  "penaltyAmount": zod.number(),
+  "refundPercentage": zod.number(),
+  "refundAmount": zod.number(),
+  "currency": zod.string()
+}),zod.null()]).describe('What the booked terms charge for this cancellation, at the moment it was requested. Null unless the guest or a partner cancelled a reservation that has terms.'),
+  "refund": zod.object({
+  "amountCents": zod.number().describe('Given back, minor units'),
+  "amount": zod.number().describe('Given back, major units'),
+  "currency": zod.string(),
+  "status": zod.enum(['succeeded', 'pending', 'none']).describe('succeeded: the refund is on its way to the guest. pending: the payment provider refused it for now, and OnSeason retries. none: nothing to give back.')
+}).optional().describe('What was given back, for a booking paid through checkout: what the guest paid minus the terms’ penalty when the guest cancels, the host’s choice when the host does, all of it when the system does.')
 })
 
 export type CancelReservationResponse = zod.input<typeof CancelReservationResponse>;

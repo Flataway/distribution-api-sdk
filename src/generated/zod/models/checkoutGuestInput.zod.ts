@@ -5,14 +5,14 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CheckoutGuestInput = /*#__PURE__*/ zod.object({
-  "firstName": /*#__PURE__*/ zod.string(),
-  "lastName": /*#__PURE__*/ zod.string(),
-  "email": /*#__PURE__*/ zod.string(),
-  "phone": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "address": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.record(/*#__PURE__*/ zod.string(), /*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('The guest address as the site collects it (line1, city, postalCode, country)'))
+export const CheckoutGuestInput = zod.object({
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string().optional(),
+  "address": zod.record(zod.string(), zod.string()).optional().describe('The guest address as the site collects it (line1, city, postalCode, country)')
 })
 
 export type CheckoutGuestInput = zod.input<typeof CheckoutGuestInput>;

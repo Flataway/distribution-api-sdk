@@ -5,13 +5,13 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PaymentScheduleResponse = /*#__PURE__*/ zod.object({
-  "depositPolicyID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The deposit policy that applied')),
-  "dueNow": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Due at booking')),
-  "balance": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Due by balanceDueDate; 0 when everything is due now')),
-  "balanceDueDate": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.iso.date()).check(/*#__PURE__*/ zod.describe('YYYY-MM-DD the balance is due; null when everything is due now'))
+export const PaymentScheduleResponse = zod.object({
+  "depositPolicyID": zod.string().describe('The deposit policy that applied'),
+  "dueNow": zod.number().describe('Due at booking'),
+  "balance": zod.number().describe('Due by balanceDueDate; 0 when everything is due now'),
+  "balanceDueDate": zod.iso.date().nullish().describe('YYYY-MM-DD the balance is due; null when everything is due now')
 })
 
 export type PaymentScheduleResponse = zod.input<typeof PaymentScheduleResponse>;

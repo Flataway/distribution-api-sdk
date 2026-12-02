@@ -8,9 +8,7 @@
  * secret, in hex. Uses Web Crypto, so it runs on Node 20+, Deno, Bun and edge
  * runtimes alike.
  */
-import { safeParse } from 'zod/mini';
 
-import { englishErrors } from './core/call';
 import type { WebhookEvent } from './generated/models';
 import { WebhookEvent as WebhookEventSchema } from './generated/zod/models/webhookEvent.zod';
 import { WebhookVerificationError } from './core/errors';
@@ -90,7 +88,7 @@ export async function verifyWebhook(input: VerifyWebhookInput): Promise<WebhookE
         throw new WebhookVerificationError('The signed body is not JSON', { cause: error });
     }
     if (input.validate) {
-        const result = safeParse(WebhookEventSchema, event, { error: englishErrors });
+        const result = WebhookEventSchema.safeParse(event);
         if (!result.success) {
             throw new WebhookVerificationError(
                 `The event doesn't match the spec: ${result.error.issues[0]?.message ?? 'see cause'}`,

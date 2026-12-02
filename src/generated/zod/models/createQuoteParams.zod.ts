@@ -5,10 +5,10 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const CreateQuoteParams = /*#__PURE__*/ zod.object({
-  "displayCurrency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
+export const CreateQuoteParams = zod.object({
+  "displayCurrency": zod.string().optional()
 })
 
 export type CreateQuoteParams = zod.input<typeof CreateQuoteParams>;

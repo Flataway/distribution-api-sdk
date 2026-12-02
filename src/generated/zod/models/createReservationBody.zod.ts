@@ -5,7 +5,7 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
 export const createReservationBodyGuestsMin = 1;
 
@@ -18,32 +18,32 @@ export const createReservationBodyInfantsMin = 0;
 export const createReservationBodyPetsMin = 0;
 
 
-export const CreateReservationBody = /*#__PURE__*/ zod.object({
-  "quoteToken": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Signed quote token from POST /quote. Required for every booking (or cartQuoteToken for a room of a cart): the unit, price, currency, rate plan, discount code and cancellation terms come from it, and it books once. Sent again for the same guest while that booking is live (a retry), it answers with that booking.')),
-  "listingID": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ID of the listing being reserved')),
-  "checkInDate": /*#__PURE__*/ zod.iso.date().check(/*#__PURE__*/ zod.describe('Check-in date for the reservation')),
-  "checkOutDate": /*#__PURE__*/ zod.iso.date().check(/*#__PURE__*/ zod.describe('Check-out date for the reservation')),
-  "guest": /*#__PURE__*/ zod.object({
-  "firstName": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "lastName": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "email": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "phone": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string())
-}).check(/*#__PURE__*/ zod.describe('Guest information')),
-  "guests": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createReservationBodyGuestsMin)).check(/*#__PURE__*/ zod.describe('Total number of guests')),
-  "adults": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createReservationBodyAdultsMin)).check(/*#__PURE__*/ zod.describe('Number of adult guests')),
-  "children": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createReservationBodyChildrenMin))).check(/*#__PURE__*/ zod.describe('Number of children')),
-  "infants": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createReservationBodyInfantsMin))).check(/*#__PURE__*/ zod.describe('Number of infants')),
-  "pets": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createReservationBodyPetsMin))).check(/*#__PURE__*/ zod.describe('Number of pets')),
-  "guestCountInfo": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.object({
-  "adults": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "children": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "infants": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number()),
-  "pets": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number())
-})).check(/*#__PURE__*/ zod.describe('Guest count information')),
-  "notes": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Additional notes for the reservation')),
-  "source": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Source of the reservation (e.g., website, agent)')),
-  "unitID": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('ID of the unit to create a reservation for. Required for multi-unit properties.')),
-  "roomType": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Room type for auto-assignment (COMPLEX/MULTI_UNIT only)'))
+export const CreateReservationBody = zod.object({
+  "quoteToken": zod.string().optional().describe('Signed quote token from POST /quote. Required for every booking (or cartQuoteToken for a room of a cart): the unit, price, currency, rate plan, discount code and cancellation terms come from it, and it books once. Sent again for the same guest while that booking is live (a retry), it answers with that booking.'),
+  "listingID": zod.string().describe('ID of the listing being reserved'),
+  "checkInDate": zod.iso.date().describe('Check-in date for the reservation'),
+  "checkOutDate": zod.iso.date().describe('Check-out date for the reservation'),
+  "guest": zod.object({
+  "firstName": zod.string().optional(),
+  "lastName": zod.string().optional(),
+  "email": zod.string().optional(),
+  "phone": zod.string().optional()
+}).describe('Guest information'),
+  "guests": zod.number().min(createReservationBodyGuestsMin).describe('Total number of guests'),
+  "adults": zod.number().min(createReservationBodyAdultsMin).describe('Number of adult guests'),
+  "children": zod.number().min(createReservationBodyChildrenMin).optional().describe('Number of children'),
+  "infants": zod.number().min(createReservationBodyInfantsMin).optional().describe('Number of infants'),
+  "pets": zod.number().min(createReservationBodyPetsMin).optional().describe('Number of pets'),
+  "guestCountInfo": zod.object({
+  "adults": zod.number().optional(),
+  "children": zod.number().optional(),
+  "infants": zod.number().optional(),
+  "pets": zod.number().optional()
+}).optional().describe('Guest count information'),
+  "notes": zod.string().optional().describe('Additional notes for the reservation'),
+  "source": zod.string().optional().describe('Source of the reservation (e.g., website, agent)'),
+  "unitID": zod.string().optional().describe('ID of the unit to create a reservation for. Required for multi-unit properties.'),
+  "roomType": zod.string().optional().describe('Room type for auto-assignment (COMPLEX/MULTI_UNIT only)')
 })
 
 export type CreateReservationBody = zod.input<typeof CreateReservationBody>;

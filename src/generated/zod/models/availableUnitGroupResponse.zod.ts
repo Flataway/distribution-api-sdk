@@ -5,13 +5,13 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const AvailableUnitGroupResponse = /*#__PURE__*/ zod.object({
-  "roomType": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('PMS room-type tag. Null for providers that do not tag units.')),
-  "unitIds": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('IDs of units of this type free for every night in the range')),
-  "count": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Number of units free for the whole range — the maximum bookable quantity of this room type')),
-  "minimumNights": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Minimum nights required to book this room type, read from the CHECK-IN night — the same night the quote endpoint checks before refusing a stay. A caller offering this type for a shorter stay will be refused at quote time, so treat it as unbookable and say why.'))
+export const AvailableUnitGroupResponse = zod.object({
+  "roomType": zod.string().nullable().describe('PMS room-type tag. Null for providers that do not tag units.'),
+  "unitIds": zod.array(zod.string()).describe('IDs of units of this type free for every night in the range'),
+  "count": zod.number().describe('Number of units free for the whole range — the maximum bookable quantity of this room type'),
+  "minimumNights": zod.number().describe('Minimum nights required to book this room type, read from the CHECK-IN night — the same night the quote endpoint checks before refusing a stay. A caller offering this type for a shorter stay will be refused at quote time, so treat it as unbookable and say why.')
 })
 
 export type AvailableUnitGroupResponse = zod.input<typeof AvailableUnitGroupResponse>;

@@ -5,15 +5,15 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import * as zod from 'zod/mini';
+import * as zod from 'zod';
 
-export const PartnerResponse = /*#__PURE__*/ zod.object({
-  "id": /*#__PURE__*/ zod.string(),
-  "name": /*#__PURE__*/ zod.string(),
-  "paymentMethod": /*#__PURE__*/ zod.enum(['LINK', 'EXTERNAL']).check(/*#__PURE__*/ zod.describe('How the partner’s guests pay. LINK: the guest pays OnSeason on a payment link, and the partner books with POST /api/v1/checkout only. EXTERNAL: the partner collects the money itself, and books with POST /api/v1/reservation only.')),
-  "channelCommissionPercentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The partner’s own commission, in percent of what the guest pays less taxes. The partner sets it with its own key.')),
-  "maxChannelCommissionPercentage": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('The most the partner may set as its commission')),
-  "cancellationPolicyID": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Default cancellation policy for this partner'))
+export const PartnerResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "paymentMethod": zod.enum(['LINK', 'EXTERNAL']).describe('How the partner’s guests pay. LINK: the guest pays OnSeason on a payment link, and the partner books with POST /api/v1/checkout only. EXTERNAL: the partner collects the money itself, and books with POST /api/v1/reservation only.'),
+  "channelCommissionPercentage": zod.number().describe('The partner’s own commission, in percent of what the guest pays less taxes. The partner sets it with its own key.'),
+  "maxChannelCommissionPercentage": zod.number().describe('The most the partner may set as its commission'),
+  "cancellationPolicyID": zod.string().nullable().describe('Default cancellation policy for this partner')
 })
 
 export type PartnerResponse = zod.input<typeof PartnerResponse>;
