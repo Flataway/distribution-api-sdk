@@ -154,6 +154,7 @@ export async function bookStay(_state: { error?: string }, form: FormData): Prom
         });
         if (!checkout.payment.url) return { error: 'Booking is not available right now. Try again in a moment.' };
         updateOrder(order.id, { checkoutID: checkout.id });
+        console.log(`order ${order.id}: checkout ${checkout.id}, the guest goes to the payment page`);
         next = checkout.payment.url;
     } catch (error) {
         return { error: explain(error) };

@@ -35,22 +35,6 @@
     letter-spacing: 0.06em;
 }
 
-/* The code still to come: the slot it will fill, shimmering. */
-.pending strong {
-    width: 9ch;
-    height: 1.7rem;
-    border-radius: var(--radius-small);
-    background: linear-gradient(90deg, var(--mist), #e2e9e5, var(--mist));
-    background-size: 200% 100%;
-    animation: shimmer 1.4s ease-in-out infinite;
-}
-
-@keyframes shimmer {
-    to {
-        background-position: -200% 0;
-    }
-}
-
 /* What was booked: label, value. */
 .facts {
     display: grid;

@@ -8,6 +8,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
+import { Confirming } from '@/components/Confirming';
 import { StayStub } from '@/components/StayStub';
 import { orderOnReturn, releaseCheckout } from '@/lib/bookings';
 import { money, shortDate } from '@/lib/format';
@@ -60,11 +61,10 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
                     </div>
                 ))}
             {confirming && (
-                <div className={`${styles.code} ${styles.pending}`} aria-live="polite">
-                    <span>Your booking code</span>
-                    <strong aria-hidden="true" />
+                <>
+                    <Confirming paymentReceived={order.status === 'confirming' || paid} />
                     <WhenConfirmed orderId={order.id} />
-                </div>
+                </>
             )}
 
             <div className={styles.body}>
@@ -88,9 +88,6 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
                             </>
                         )}
                     </dl>
-                )}
-                {confirming && (
-                    <p className="muted">Your payment went through. The booking takes a few seconds; this page shows it by itself.</p>
                 )}
                 {order.status === 'booked' && (
                     <div className={styles.actions}>

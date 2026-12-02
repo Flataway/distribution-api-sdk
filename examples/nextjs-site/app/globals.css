@@ -163,9 +163,14 @@ select:focus-visible {
     white-space: nowrap;
 }
 
+/* Reduced motion: movement ends at once. Delays still count, so a line that
+   appears after a wait still does. */
 @media (prefers-reduced-motion: reduce) {
-    * {
-        animation: none !important;
-        transition: none !important;
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }

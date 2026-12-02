@@ -50,7 +50,7 @@ export async function refreshOrder(id: string): Promise<Order | undefined> {
  * usually opens confirmed. OnSeason may also hear of the payment a moment
  * after the guest is back, so a paid order still "paying" waits too.
  */
-export async function orderOnReturn(id: string, paid: boolean, waitMs = 12_000): Promise<Order | undefined> {
+export async function orderOnReturn(id: string, paid: boolean, waitMs = 30_000): Promise<Order | undefined> {
     const deadline = Date.now() + waitMs;
     let order = await refreshOrder(id);
     const waiting = (current: Order | undefined) =>

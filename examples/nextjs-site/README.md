@@ -33,7 +33,7 @@ In staging, the payment page takes test cards, such as `4242 4242 4242 4242` wit
 | --- | --- |
 | `/` | Search by place, dates and guests. With dates, only the stays free then, with their total |
 | `/stays/[id]` | The stay: photos, rooms and beds, times, what's there. The panel: dates, a room for a multi-unit stay, the price with its cancellation terms, the guest's details, "Book and pay" |
-| `/booking/[id]` | Where the guest lands after paying. A stay is booked a few seconds after the payment, so the page waits for it and usually opens confirmed, with the booking code; if not yet, it shows the code once it's in. Then: the booking, its terms, and cancelling it. A guest who left the payment page goes back to the stay, and the dates are released |
+| `/booking/[id]` | Where the guest lands after paying. A stay is booked a few seconds after the payment, so the page waits up to 30 seconds for it, showing the booking's progress, and usually opens confirmed with the booking code; if not yet, it shows the code once it's in. Then: the booking, its terms, and cancelling it. A guest who left the payment page goes back to the stay, and the dates are released |
 | `/api/webhooks/onseason` | OnSeason's webhook: the signature checked against the raw body, each event handled once |
 
 ## Make it yours

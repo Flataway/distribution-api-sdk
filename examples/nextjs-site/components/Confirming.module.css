@@ -1,0 +1,125 @@
+.confirming {
+    display: grid;
+    gap: 18px;
+    padding: 22px 22px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+}
+
+/* Three steps joined by a line: done, in progress, to come. */
+.steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 18px;
+}
+
+.step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    align-items: center;
+    gap: 14px;
+    color: var(--ink-soft);
+}
+
+.step + .step::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: -18px;
+    height: 18px;
+    width: 2px;
+    background: var(--line);
+}
+
+.step[data-state='done'] + .step::before {
+    background: var(--accent);
+}
+
+.step[data-state='done'],
+.step[data-state='active'] {
+    color: var(--ink);
+}
+
+.step[data-state='active'] {
+    font-weight: 600;
+}
+
+.mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--paper);
+}
+
+/* Done: a filled circle with a tick. */
+.step[data-state='done'] .mark {
+    border-color: var(--accent);
+    background: var(--accent)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / 14px no-repeat;
+}
+
+/* In progress: the ring turns. */
+.step[data-state='active'] .mark {
+    border-color: rgb(44 92 78 / 20%);
+    border-top-color: var(--accent);
+    animation: turn 0.9s linear infinite;
+}
+
+@keyframes turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.note {
+    font-weight: 400;
+    color: var(--ink-soft);
+}
+
+/* Two lines in one place: after 12 seconds the second takes over. */
+.hints {
+    display: grid;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.hints > p {
+    grid-area: 1 / 1;
+}
+
+.now {
+    animation: hide 0s 12s forwards;
+}
+
+.later {
+    visibility: hidden;
+    animation: show 0s 12s forwards;
+}
+
+@keyframes hide {
+    to {
+        visibility: hidden;
+    }
+}
+
+@keyframes show {
+    to {
+        visibility: visible;
+    }
+}
+
+/* Without motion, the ring still shows which step is in progress. */
+@media (prefers-reduced-motion: reduce) {
+    .step[data-state='active'] .mark {
+        border-color: var(--accent);
+        border-style: dashed;
+    }
+}
