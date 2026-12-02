@@ -1,0 +1,7 @@
+.message {
+    max-width: 520px;
+    margin: 64px auto;
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+}

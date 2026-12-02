@@ -1,0 +1,5 @@
+---
+'@onseason/distribution-api-sdk': minor
+---
+
+The first release of the OnSeason Distribution API SDK: every route of the Distribution API with typed requests and answers, paging, retries for calls that are safe to repeat, typed errors, `verifyWebhook()`, and zod schemas.

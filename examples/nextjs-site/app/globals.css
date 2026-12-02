@@ -1,0 +1,171 @@
+/*
+ * The whole look in a few tokens: change these to make the site yours.
+ * Fonts come from next/font in layout.tsx (--font-display, --font-body, --font-mono).
+ */
+:root {
+    --paper: #ffffff;
+    --mist: #f2f5f3;
+    --line: #dde3df;
+    --ink: #17201c;
+    --ink-soft: #56625c;
+    --accent: #2c5c4e;
+    --accent-strong: #1f463b;
+    --accent-ink: #ffffff;
+    --sun: #e6a93a;
+    --danger: #b42318;
+
+    --display: var(--font-display), Georgia, serif;
+    --body: var(--font-body), system-ui, sans-serif;
+    --mono: var(--font-mono), ui-monospace, monospace;
+
+    --radius: 14px;
+    --radius-small: 8px;
+    --shadow: 0 1px 2px rgb(23 32 28 / 6%), 0 10px 28px rgb(23 32 28 / 7%);
+    --page: min(1160px, 100% - 32px);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 16px/1.55 var(--body);
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: inherit;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 0;
+}
+
+h1 {
+    font-size: clamp(1.9rem, 1.2rem + 2.4vw, 2.9rem);
+}
+
+h2 {
+    font-size: 1.35rem;
+}
+
+p {
+    margin: 0;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Form controls */
+label {
+    display: grid;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink-soft);
+}
+
+input,
+select {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-small);
+    padding: 10px 12px;
+    min-width: 0;
+    width: 100%;
+}
+
+input:focus-visible,
+select:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(44 92 78 / 18%);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font: inherit;
+    font-weight: 600;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+.button:hover {
+    background: var(--accent-strong);
+}
+
+.button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.button.quiet {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line);
+}
+
+.button.quiet:hover {
+    background: var(--mist);
+}
+
+.button.danger {
+    background: var(--danger);
+}
+
+.muted {
+    color: var(--ink-soft);
+}
+
+.error {
+    color: var(--danger);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

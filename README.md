@@ -1,0 +1,199 @@
+# OnSeason Distribution API SDK
+
+TypeScript SDK for the **OnSeason Distribution API**: list the stays you can sell, price them, check guests out and manage your bookings, as an OnSeason distribution partner.
+
+- Every route, with types made from the API's OpenAPI spec.
+- Paging, retries for calls that are safe to repeat, and typed errors.
+- `verifyWebhook()` to check that a delivery is OnSeason's.
+- Zod schemas for checking your own forms and stored events.
+
+Runs on your server: Node 22+, Bun, Deno, or edge runtimes with `fetch`.
+
+> Status: pre-release (0.x). The API may still change before 1.0.
+
+## Install
+
+```sh
+npm install @onseason/distribution-api-sdk
+```
+
+## Quick start
+
+```ts
+import { OnSeason } from '@onseason/distribution-api-sdk';
+
+const onseason = new OnSeason({
+    apiKey: process.env.ONSEASON_API_KEY!,
+    environment: 'PRODUCTION', // or 'STAGING' (the default) while you build
+});
+
+const { data: listings } = await onseason.listings.list({ limit: 20 });
+
+const quote = await onseason.quotes.create({
+    listingID: listings[0]!.id,
+    checkInDate: '2027-04-01',
+    checkOutDate: '2027-04-04',
+    guests: 2,
+});
+console.log(quote.totalPrice, quote.currency);
+```
+
+Keep the key on your server. It can book stays and manage your keys, so the SDK refuses to run in a browser.
+
+## Setting up
+
+Before going live: your webhook and the events it receives, its secret, your commission, and a test delivery. The SDK comes with a guided setup:
+
+```sh
+npx @onseason/distribution-api-sdk setup              # asks about each step; Enter keeps what you have
+npx @onseason/distribution-api-sdk check              # the go-live check: key, webhook, listings
+```
+
+- **Your key** comes from `ONSEASON_API_KEY`, then your env file, or the setup asks for it (hidden). It calls STAGING unless you pass `--environment PRODUCTION`.
+- **Your env file** (`.env.local` if you have one, else `.env`): the setup offers to save your key, the environment and a new webhook secret there, and warns if git doesn't ignore the file. A secret you don't save is shown once.
+- **Run it again any time.** Each step shows what is set now, and Enter keeps it: nothing changes unless you change it. Your webhook secret is replaced only if you say so.
+- **In CI**, pass what to change as flags: `setup --webhook-url https://… --events all --commission 10 --dotenv .env --test --no-input`. `check` exits with 2 when you're not ready yet.
+
+The same calls are in the SDK: `onseason.webhooks.create()`, `onseason.webhooks.update()`, `onseason.partner.update()`, `onseason.webhooks.sendTest()`, `onseason.partner.setup()`.
+
+## Booking a stay
+
+Start a checkout and send the guest to its payment page. The stay is booked a few seconds after the guest has paid:
+
+```ts
+const checkout = await onseason.checkouts.create({
+    quoteToken: quote.quoteToken,
+    guest: { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com' },
+    reference: 'your-order-123', // sending it again returns the same checkout
+    returnURL: 'https://your-site.example/booking',
+});
+
+if (checkout.payment.url) redirect(checkout.payment.url); // absent once the checkout has ended
+```
+
+The guest comes back to `returnURL` with `?checkout=<id>`, and `&paid=1` if they paid. Read the result with `onseason.checkouts.get(id)`, or wait for the `channel.checkout.completed` webhook. A guest who comes back without paying left the payment page: release the dates with `onseason.checkouts.abandon(id)`.
+
+## Webhooks
+
+Verify every delivery against the **raw** request body before you trust it:
+
+```ts
+import { verifyWebhook, WEBHOOK_SIGNATURE_HEADER } from '@onseason/distribution-api-sdk';
+
+export async function POST(request: Request) {
+    const event = await verifyWebhook({
+        body: await request.text(),
+        signature: request.headers.get(WEBHOOK_SIGNATURE_HEADER),
+        secret: process.env.ONSEASON_WEBHOOK_SECRET!,
+    });
+
+    switch (event.type) {
+        case 'channel.checkout.completed':
+            // event.data is typed for this event
+            console.log('booked', event.data.reservations);
+            break;
+        case 'channel.booking.cancelled':
+            console.log('cancelled', event.data.reservationID);
+            break;
+    }
+    return new Response(null, { status: 204 });
+}
+```
+
+`verifyWebhook` throws `WebhookVerificationError` for a missing, wrong or old signature: answer such a request with 400. A delivery can arrive more than once, so handle each event `id` once.
+
+## Paging
+
+`list()` returns one page. `iterate()` goes through every page for you:
+
+```ts
+for await (const reservation of onseason.reservations.iterate({ status: 'CONFIRMED' })) {
+    console.log(reservation.id);
+}
+```
+
+## Errors
+
+Every error extends `OnSeasonError`, with the HTTP `status`, the API's `errorCode` and validation `details`:
+
+| Error | When |
+| --- | --- |
+| `BadRequestError` | 400: the API refused the request; see `details` |
+| `AuthenticationError` | 401: the key is missing, wrong or expired |
+| `PermissionError` | 403: the key may not do this |
+| `NotFoundError` | 404 |
+| `ConflictError` | 409 |
+| `RateLimitError` | 429 |
+| `ServerError` | 5xx |
+| `ConnectionError` | no answer, or the timeout passed |
+| `RequestValidationError` | the SDK refused a request that doesn't match the spec; nothing was sent |
+
+Calls that are safe to repeat (reads, cancelling a reservation, creating a checkout) are retried after a network failure, a 429 or a 5xx, twice by default (`maxRetries`).
+
+## Options
+
+| Option | Default | |
+| --- | --- | --- |
+| `apiKey` | required | Your API key. Each environment has its own keys |
+| `environment` | `'STAGING'` | `'STAGING'` or `'PRODUCTION'`, exactly |
+| `baseUrl` | | Another API address instead of an environment's, with or without `/api/v1`. Pass this or `environment`, not both |
+| `timeoutMs` | `60000` | Per attempt |
+| `maxRetries` | `2` | For calls that are safe to repeat |
+| `validateRequests` | `true` | Check request bodies against the spec before sending |
+| `fetch` | global `fetch` | A fetch to use instead |
+
+Each method also takes `{ signal, timeoutMs }` as its last argument.
+
+## Zod schemas
+
+```ts
+import { QuoteRequestSchema, WebhookEventSchema } from '@onseason/distribution-api-sdk/schemas';
+
+const result = QuoteRequestSchema.safeParse(formValues);
+```
+
+They are [Zod Mini](https://zod.dev/packages/mini) schemas: use `.parse()` and `.safeParse()`. Your bundler keeps only the ones you import.
+
+Zod Mini has no messages of its own. For zod's English ones, pass its English locale:
+
+```ts
+import { en } from 'zod/locales';
+
+QuoteRequestSchema.safeParse(formValues, { error: en().localeError }); // "Invalid ISO date", not "Invalid input"
+```
+
+## Examples
+
+- [`examples/headless`](examples/headless): your booking backend in Hono, for a site, an app, a booking bot or an AI agent: search, quote, book with a payment link, cancel, webhooks, with your own orders kept in step.
+- [`examples/nextjs-site`](examples/nextjs-site): a booking site in Next.js, rendered on the server so search engines read it: search, a stay and its price, the payment page, the booking page the guest comes back to.
+
+Each runs on its own key: copy its `.env.example` to `.env` (the site: `.env.local`). Run both with `pnpm examples` (the backend on :8787, the site on :3000).
+
+## Development
+
+The types and route functions in `src/generated` are made from `spec/openapi.json` by [orval](https://orval.dev). Don't edit them by hand.
+
+```sh
+pnpm install
+pnpm spec:pull <url-or-path>   # fetch the Distribution API spec (or set ONSEASON_SPEC_URL)
+pnpm generate      # regenerate src/generated
+pnpm type-check
+pnpm test          # unit tests, no network
+pnpm build
+pnpm check:package  # the package as published: exports and types for ESM and CommonJS
+pnpm smoke         # real calls with a partner key (see .env.example)
+```
+
+## Releasing
+
+Versions come from [Changesets](https://changesets.dev):
+
+1. With a change partners should know about, run `pnpm changeset`: pick patch or minor, and describe the change for SDK users.
+2. On `main`, the Release workflow gathers the changesets into a "Version Packages" pull request: the new version, CHANGELOG.md, and `VERSION` in the code.
+3. Merging that pull request publishes to npm, with provenance, through npm trusted publishing (no npm token stored).
+
+The first release is 0.1.0.
+
+## License
+
+MIT

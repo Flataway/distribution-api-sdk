@@ -1,0 +1,32 @@
+name: Smoke
+
+# Real calls to the API through the built SDK, every night and on demand:
+# catches the API and the SDK drifting apart. Books nothing.
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Smoke run against staging
+        run: pnpm smoke
+        env:
+          # A staging partner key, in the repository's secrets.
+          ONSEASON_API_KEY: ${{ secrets.ONSEASON_STAGING_API_KEY }}
+          ONSEASON_ENVIRONMENT: STAGING
+          # Set as a repository variable only while staging is reached by another address.
+          ONSEASON_BASE_URL: ${{ vars.ONSEASON_STAGING_BASE_URL }}

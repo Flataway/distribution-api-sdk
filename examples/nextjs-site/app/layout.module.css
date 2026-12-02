@@ -1,0 +1,28 @@
+.header {
+    width: var(--page);
+    margin: 0 auto;
+    padding: 22px 0;
+    display: flex;
+    align-items: center;
+}
+
+.brand {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    text-decoration: none;
+}
+
+.main {
+    width: var(--page);
+    margin: 0 auto;
+    padding-bottom: 80px;
+    min-height: 70vh;
+}
+
+.footer {
+    width: var(--page);
+    margin: 0 auto;
+    padding: 28px 0 40px;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+}

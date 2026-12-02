@@ -1,0 +1,4 @@
+# Generated from the spec by `pnpm generate`: collapsed in GitHub diffs.
+src/generated/** linguist-generated=true
+spec/openapi.json linguist-generated=true
+pnpm-lock.yaml linguist-generated=true

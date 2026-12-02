@@ -1,0 +1,11 @@
+packages:
+  # The SDK itself, at the root, so Changesets versions it; and the examples.
+  - .
+  - examples/*
+
+allowBuilds:
+  esbuild: true
+
+# One vite for vitest and the React example, old enough for pnpm's minimum release age.
+overrides:
+  vite: 8.3.8

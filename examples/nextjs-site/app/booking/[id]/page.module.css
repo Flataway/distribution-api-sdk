@@ -1,0 +1,95 @@
+.booking {
+    max-width: 640px;
+    margin: 24px auto 0;
+    display: grid;
+    gap: 16px;
+}
+
+.place {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+}
+
+/* The booking code, set like a key tag. */
+.code {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    padding: 18px 20px;
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius);
+}
+
+.code span {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+
+.code strong {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 1.7rem;
+    letter-spacing: 0.06em;
+}
+
+/* The code still to come: the slot it will fill, shimmering. */
+.pending strong {
+    width: 9ch;
+    height: 1.7rem;
+    border-radius: var(--radius-small);
+    background: linear-gradient(90deg, var(--mist), #e2e9e5, var(--mist));
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* What was booked: label, value. */
+.facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 10px 24px;
+    margin: 0;
+}
+
+.facts dt {
+    color: var(--ink-soft);
+}
+
+.facts dd {
+    margin: 0;
+}
+
+.facts strong {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.body {
+    display: grid;
+    gap: 18px;
+    margin-top: 4px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.confirm {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-small);
+    background: var(--mist);
+}

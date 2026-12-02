@@ -1,0 +1,22 @@
+{
+  "name": "@onseason-examples/headless",
+  "private": true,
+  "description": "A partner's booking backend on the Distribution API, in Hono: search, quote, book by payment link or directly, webhooks",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "start": "tsx --env-file-if-exists=.env src/index.ts",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@onseason/distribution-api-sdk": "workspace:*",
+    "hono": "4.13.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3"
+  }
+}

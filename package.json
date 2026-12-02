@@ -1,0 +1,94 @@
+{
+  "name": "@onseason/distribution-api-sdk",
+  "version": "0.0.0",
+  "description": "TypeScript SDK for the OnSeason Distribution API",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flataway/distribution-api-sdk.git"
+  },
+  "homepage": "https://github.com/Flataway/distribution-api-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/Flataway/distribution-api-sdk/issues"
+  },
+  "author": "OnSeason",
+  "keywords": [
+    "onseason",
+    "distribution-api",
+    "vacation-rentals",
+    "booking",
+    "sdk",
+    "typescript"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./schemas": {
+      "import": {
+        "types": "./dist/schemas.d.ts",
+        "default": "./dist/schemas.js"
+      },
+      "require": {
+        "types": "./dist/schemas.d.cts",
+        "default": "./dist/schemas.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "onseason-distribution-api": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.5.1",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "spec:pull": "node scripts/pull-spec.mjs",
+    "generate": "orval --config orval.config.ts",
+    "build": "rm -rf dist && tsup",
+    "type-check": "tsc --noEmit -p tsconfig.test.json",
+    "check:generated": "pnpm generate && test -z \"$(git status --porcelain -- src/generated)\"",
+    "smoke": "tsx --env-file-if-exists=.env scripts/smoke.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "examples": "pnpm --parallel --filter './examples/*' dev",
+    "check:package": "publint && attw --pack . --profile node16",
+    "changeset": "changeset",
+    "version-packages": "changeset version && node scripts/sync-version.mjs",
+    "release": "pnpm build && changeset publish"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@changesets/cli": "3.1.0",
+    "@types/node": "^22.20.7",
+    "orval": "8.51.0",
+    "publint": "0.3.25",
+    "tsup": "8.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

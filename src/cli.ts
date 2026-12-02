@@ -1,0 +1,199 @@
+/**
+ * The OnSeason command line, shipped with the SDK:
+ *
+ *     npx @onseason/distribution-api-sdk setup     # guided one-time setup, then the go-live check
+ *     npx @onseason/distribution-api-sdk check     # the go-live check
+ *
+ * Node only; the library itself never loads it.
+ */
+import { existsSync } from 'node:fs';
+import { createInterface } from 'node:readline/promises';
+import { parseArgs } from 'node:util';
+
+import { type Environment, OnSeason } from './client';
+import { OnSeasonError } from './core/errors';
+import { VERSION } from './core/version';
+import { envFile } from './cli/env_file';
+import { type Io, parseEvents, runCheck, runSetup, WEBHOOK_EVENTS } from './cli/setup';
+
+const HELP = `OnSeason Distribution API, ${VERSION}
+
+Usage
+  npx @onseason/distribution-api-sdk setup [options]   Guided setup: webhook and its events, secret, saving to .env,
+                                                       commission, a test delivery; then the go-live check
+  npx @onseason/distribution-api-sdk check [options]   The go-live check: key, webhook, listings
+
+Run setup again any time: each step shows what is set now, and Enter keeps it.
+
+Options
+  --environment STAGING|PRODUCTION   Which API (default: ONSEASON_ENVIRONMENT, or STAGING)
+  --base-url <url>                   Another API address instead
+  --webhook-url <url>                Set your webhook URL (creates the webhook if you have none)
+  --events <list>                    What your webhook receives: "all", or event types, comma-separated:
+                                     ${Object.values(WEBHOOK_EVENTS).map(({ type }) => type.replace('channel.', '')).join(', ')}
+  --commission <percent>             Set your commission
+  --rotate-secret                    Replace your webhook secret
+  --dotenv <path>                    Save your key, environment and any new webhook secret there
+                                     (asked in a terminal; default .env.local if there is one, else .env)
+  --test                             Send a signed test delivery to your webhook
+  --no-input                         Ask nothing: apply the options above only (the default when not in a terminal)
+  -h, --help                         This help
+
+Your API key comes from ONSEASON_API_KEY, then the env file, or the setup asks for it.`;
+
+/** Ctrl-C or Ctrl-D in a question: stop, having changed only what was already confirmed. */
+class Cancelled extends Error {}
+
+function terminalIo(): Io & { close(): void } {
+    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    let closed = false;
+    rl.on('close', () => {
+        closed = true;
+    });
+    // Ctrl-C ends the questions the same way as Ctrl-D.
+    rl.on('SIGINT', () => rl.close());
+    const prompt = async (text: string): Promise<string> => {
+        if (closed) throw new Cancelled();
+        try {
+            return await rl.question(text);
+        } catch (error) {
+            if (closed) throw new Cancelled();
+            throw error;
+        }
+    };
+    return {
+        print: (line = '') => console.log(line),
+        async ask(question, fallback) {
+            const answer = (await prompt(fallback ? `${question} [${fallback}]: ` : `${question}: `)).trim();
+            return answer || fallback || '';
+        },
+        async confirm(question, fallback) {
+            const answer = (await prompt(`${question} ${fallback ? '[Y/n]' : '[y/N]'}: `)).trim().toLowerCase();
+            return answer ? answer.startsWith('y') : fallback;
+        },
+        close: () => rl.close(),
+    };
+}
+
+/** Reads a line without showing it: each character shows as a star. */
+function readHidden(question: string): Promise<string> {
+    const { stdin, stdout } = process;
+    stdout.write(`${question}: `);
+    stdin.setRawMode(true);
+    stdin.setEncoding('utf8');
+    stdin.resume();
+    let value = '';
+    return new Promise((resolve, reject) => {
+        const finish = (outcome: () => void) => {
+            stdin.off('data', onData);
+            stdin.setRawMode(false);
+            stdin.pause();
+            stdout.write('\n');
+            outcome();
+        };
+        const onData = (chunk: string) => {
+            for (const character of chunk) {
+                if (character === '\r' || character === '\n') return finish(() => resolve(value.trim()));
+                // Ctrl-C, Ctrl-D
+                if (character === '\u0003' || character === '\u0004') return finish(() => reject(new Cancelled()));
+                if (character === '\u007f' || character === '\b') {
+                    if (value) {
+                        value = value.slice(0, -1);
+                        stdout.write('\b \b');
+                    }
+                    continue;
+                }
+                value += character;
+                stdout.write('*');
+            }
+        };
+        stdin.on('data', onData);
+    });
+}
+
+const plainIo: Io = {
+    print: (line = '') => console.log(line),
+    ask: async (_question, fallback) => fallback ?? '',
+    confirm: async (_question, fallback) => fallback,
+};
+
+async function main(): Promise<number> {
+    const { values, positionals } = parseArgs({
+        allowPositionals: true,
+        options: {
+            environment: { type: 'string' },
+            'base-url': { type: 'string' },
+            'webhook-url': { type: 'string' },
+            events: { type: 'string' },
+            commission: { type: 'string' },
+            dotenv: { type: 'string' },
+            'rotate-secret': { type: 'boolean' },
+            test: { type: 'boolean' },
+            'no-input': { type: 'boolean' },
+            help: { type: 'boolean', short: 'h' },
+        },
+    });
+    const command = positionals[0];
+    if (values.help || (command !== 'setup' && command !== 'check')) {
+        console.log(HELP);
+        return values.help ? 0 : 1;
+    }
+
+    let events;
+    try {
+        events = values.events === undefined ? undefined : parseEvents(values.events);
+    } catch (error) {
+        console.error((error as Error).message);
+        return 1;
+    }
+
+    const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY && !values['no-input']);
+    let terminal: ReturnType<typeof terminalIo> | undefined;
+    try {
+        // Read for your key on a second run; saved to only when asked (or --dotenv).
+        // Not --env-file: Node takes that one as its own, even after the script name.
+        const env = envFile(values.dotenv ?? (existsSync('.env.local') ? '.env.local' : '.env'));
+        const saved = await env.read();
+        let apiKey = process.env.ONSEASON_API_KEY ?? saved.ONSEASON_API_KEY;
+        // Before the questions start: the hidden read has the terminal to itself.
+        if (!apiKey && interactive) apiKey = await readHidden('Your API key');
+        terminal = interactive ? terminalIo() : undefined;
+        if (!apiKey) {
+            console.error('Set ONSEASON_API_KEY, or run this in a terminal to be asked for it.');
+            return 1;
+        }
+        const baseUrl = values['base-url'] ?? process.env.ONSEASON_BASE_URL ?? saved.ONSEASON_BASE_URL;
+        const environment = (values.environment ?? process.env.ONSEASON_ENVIRONMENT ?? saved.ONSEASON_ENVIRONMENT ?? 'STAGING') as Environment;
+        const onseason = new OnSeason({ apiKey, ...(baseUrl ? { baseUrl } : { environment }) });
+        console.log(`OnSeason Distribution API: ${baseUrl ?? environment}\n`);
+
+        const ready = command === 'check'
+            ? await runCheck(onseason, plainIo)
+            : await runSetup(onseason, terminal ?? plainIo, {
+                  interactive,
+                  flags: {
+                      ...(values['webhook-url'] && { webhookUrl: values['webhook-url'] }),
+                      ...(events && { events }),
+                      ...(values.commission !== undefined && { commission: Number(values.commission) }),
+                      rotateSecret: values['rotate-secret'] ?? false,
+                      test: values.test ?? false,
+                      saveEnv: values.dotenv !== undefined,
+                  },
+                  // Without a terminal, only an env file you name is written to.
+                  ...((interactive || values.dotenv !== undefined) && { env }),
+                  connection: { ONSEASON_API_KEY: apiKey, ...(baseUrl ? { ONSEASON_BASE_URL: baseUrl } : { ONSEASON_ENVIRONMENT: environment }) },
+              });
+        return command === 'check' && !ready ? 2 : 0;
+    } catch (error) {
+        if (error instanceof Cancelled) {
+            console.log('\nStopped. Nothing else was changed.');
+            return 1;
+        }
+        console.error(error instanceof OnSeasonError ? `${error.name}: ${error.message}` : error);
+        return 1;
+    } finally {
+        terminal?.close();
+    }
+}
+
+process.exitCode = await main();

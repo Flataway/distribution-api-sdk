@@ -1,0 +1,109 @@
+/**
+ * The one place every API call goes through. The generated functions
+ * (src/generated/endpoints) call onseasonFetch with their path and request;
+ * the client (src/client.ts) passes its settings along as `context`.
+ *
+ * It adds the base URL and the key, enforces the timeout, and retries a call
+ * that is safe to repeat (`idempotent`) after a network failure, a 429 or a
+ * 5xx. It never throws for an answer: it returns { data, status, headers },
+ * the shape the generated types describe, and the client turns an error
+ * status into an error.
+ */
+import { ConnectionError } from './errors';
+import { VERSION } from './version';
+
+export interface RequestContext {
+    baseUrl: string;
+    apiKey: string;
+    timeoutMs: number;
+    maxRetries: number;
+    fetch: typeof globalThis.fetch;
+    /** Safe to send twice: GETs, and cancelling a reservation. */
+    idempotent?: boolean;
+}
+
+export type RequestOptions = RequestInit & { context?: RequestContext };
+
+/** Retried when the call is safe to repeat. */
+const RETRY_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+const MAX_RETRY_DELAY_MS = 30_000;
+
+export async function onseasonFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    const { context, ...init } = options;
+    if (!context) {
+        throw new TypeError('onseasonFetch needs a context: call the API through new OnSeason()');
+    }
+    const url = `${context.baseUrl}${path}`;
+    const headers = new Headers(init.headers);
+    headers.set('x-calry-api-key', context.apiKey);
+    headers.set('accept', 'application/json');
+    headers.set('user-agent', `onseason-distribution-api-sdk/${VERSION}`);
+
+    for (let attempt = 0; ; attempt++) {
+        const timeout = AbortSignal.timeout(context.timeoutMs);
+        const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+        let response: Response;
+        try {
+            response = await context.fetch(url, { ...init, headers, signal });
+        } catch (error) {
+            // The caller's own abort is not ours to retry.
+            if (init.signal?.aborted) throw error;
+            if (context.idempotent && attempt < context.maxRetries) {
+                await sleep(backoff(attempt));
+                continue;
+            }
+            const timedOut = timeout.aborted;
+            throw new ConnectionError(
+                timedOut
+                    ? `No answer from ${url} within ${context.timeoutMs} ms`
+                    : `Could not reach ${url}`,
+                { cause: error },
+            );
+        }
+        if (
+            context.idempotent &&
+            RETRY_STATUSES.has(response.status) &&
+            attempt < context.maxRetries
+        ) {
+            // Drop the body without waiting: a cancel can wait on other readers of the stream.
+            response.body?.cancel().catch(() => undefined);
+            await sleep(retryAfter(response) ?? backoff(attempt));
+            continue;
+        }
+        return { data: await readBody(response), status: response.status, headers: response.headers } as T;
+    }
+}
+
+async function readBody(response: Response): Promise<unknown> {
+    if ([204, 205, 304].includes(response.status)) return undefined;
+    const text = await response.text();
+    if (!text) return undefined;
+    const type = response.headers.get('content-type') ?? '';
+    if (type.includes('json')) {
+        try {
+            return JSON.parse(text);
+        } catch {
+            return text;
+        }
+    }
+    return text;
+}
+
+/** 0.5 s, 1 s, 2 s, ... with jitter, at most 8 s. */
+function backoff(attempt: number): number {
+    const base = Math.min(500 * 2 ** attempt, 8_000);
+    return base / 2 + Math.random() * (base / 2);
+}
+
+/** What the API's Retry-After asks for, in ms, when it sends one. */
+function retryAfter(response: Response): number | undefined {
+    const value = response.headers.get('retry-after');
+    if (!value) return undefined;
+    const seconds = Number(value);
+    const ms = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(value) - Date.now();
+    return Number.isFinite(ms) && ms >= 0 ? Math.min(ms, MAX_RETRY_DELAY_MS) : undefined;
+}
+
+function sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}

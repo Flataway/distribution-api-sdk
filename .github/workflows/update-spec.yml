@@ -1,0 +1,50 @@
+name: Update spec
+
+# Fetches the Distribution API's published spec (production's, so the SDK
+# never offers what production doesn't have yet), regenerates the code, and
+# opens a pull request when anything changed. CI then checks it.
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: update-spec
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Pull and regenerate
+        run: pnpm spec:pull && pnpm generate
+        env:
+          # The spec's public address, a repository variable.
+          ONSEASON_SPEC_URL: ${{ vars.ONSEASON_SPEC_URL }}
+      - name: Open a pull request when the spec changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- spec src/generated; then
+            echo "The spec hasn't changed."
+            exit 0
+          fi
+          branch="update-spec/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add spec src/generated
+          git commit -m "chore: update the spec from the Distribution API"
+          git push --force -u origin "$branch"
+          gh pr create --title "Update the spec from the Distribution API" \
+            --body "The published spec changed. Review src/generated, add a changeset for anything partners should know, and update src/types.ts for new types." \
+            || echo "A pull request for $branch is already open: it now has the latest spec."
