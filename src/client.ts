@@ -55,7 +55,7 @@ export interface OnSeasonOptions {
 /**
  * The OnSeason Distribution API.
  *
- *     const onseason = new OnSeason({ apiKey, environment: 'PRODUCTION' });
+ *     const onseason = new OnSeason({ apiKey, environment: 'STAGING' });
  *     const quote = await onseason.quotes.create({ listingID, checkInDate, checkOutDate, guests: 2 });
  */
 export class OnSeason {

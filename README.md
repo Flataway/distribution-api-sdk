@@ -9,6 +9,8 @@ TypeScript SDK for the **OnSeason Distribution API**: list the stays you can sel
 
 Runs on your server: Node 22+, Bun, Deno, or edge runtimes with `fetch`.
 
+The API's guides and reference: [developers.onseason.ai](https://developers.onseason.ai).
+
 > Status: pre-release (0.x). The API may still change before 1.0.
 
 ## Install
@@ -34,7 +36,7 @@ import { OnSeason } from '@onseason/distribution-api-sdk';
 
 const onseason = new OnSeason({
     apiKey: process.env.ONSEASON_API_KEY!,
-    environment: 'PRODUCTION', // or 'STAGING' (the default) while you build
+    environment: 'STAGING', // the default; 'PRODUCTION' once you go live, with a production key
 });
 
 const { data: listings } = await onseason.listings.list({ limit: 20 });
@@ -126,7 +128,7 @@ for await (const reservation of onseason.reservations.iterate({ status: 'CONFIRM
 
 ## Errors
 
-Every error extends `OnSeasonError`, with the HTTP `status`, the API's `errorCode` and validation `details`:
+Every error from a call extends `OnSeasonError`, with the HTTP `status`, validation `details`, and the API's `errorCode` when it sends one (most refusals have none: branch on the class):
 
 | Error | When |
 | --- | --- |
@@ -139,6 +141,8 @@ Every error extends `OnSeasonError`, with the HTTP `status`, the API's `errorCod
 | `ServerError` | 5xx |
 | `ConnectionError` | no answer, or the timeout passed |
 | `RequestValidationError` | the SDK refused a request that doesn't match the spec; nothing was sent |
+
+A mistake in the client's own options, such as a missing `apiKey`, throws a `TypeError` from `new OnSeason()`, before any call.
 
 Calls that are safe to repeat (reads, cancelling a reservation, creating a checkout) are retried after a network failure, a timeout, or a 408, 429, 500, 502, 503 or 504, twice by default (`maxRetries`). The timeout (`timeoutMs`) covers reading the answer too.
 
@@ -168,14 +172,14 @@ They are [Zod](https://zod.dev) 4 schemas, with zod's English messages: use `.pa
 
 ## Examples
 
-- [`examples/headless`](examples/headless): your booking backend in Hono, for a site, an app, a booking bot or an AI agent: search, quote, book with a payment link, cancel, webhooks, with your own orders kept in step.
-- [`examples/nextjs-site`](examples/nextjs-site): a booking site in Next.js, rendered on the server so search engines read it: search, a stay and its price, the payment page, the booking page the guest comes back to.
+- [`examples/headless`](https://github.com/Flataway/distribution-api-sdk/tree/main/examples/headless): your booking backend in Hono, for a site, an app, a booking bot or an AI agent: search, quote, book with a payment link, cancel, webhooks, with your own orders kept in step.
+- [`examples/nextjs-site`](https://github.com/Flataway/distribution-api-sdk/tree/main/examples/nextjs-site): a booking site in Next.js, rendered on the server so search engines read it: search, a stay and its price, the payment page, the booking page the guest comes back to.
 
 Each runs on its own key: copy its `.env.example` to `.env` (the site: `.env.local`). Run both with `pnpm examples` (the backend on :8787, the site on :3000).
 
 ## Coding agents
 
-The SDK comes with an [agent skill](skills/onseason-distribution-api/SKILL.md): the booking flow and the rules agents most often get wrong, such as where the key may live, when a stay is really booked, money in cents and webhook signatures. Add it to your agent:
+The SDK comes with an [agent skill](https://github.com/Flataway/distribution-api-sdk/blob/main/skills/onseason-distribution-api/SKILL.md): the booking flow and the rules agents most often get wrong, such as where the key may live, when a stay is really booked, money in cents and webhook signatures. Add it to your agent:
 
 ```sh
 npx skills add Flataway/distribution-api-sdk
