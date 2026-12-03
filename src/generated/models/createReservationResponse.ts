@@ -19,14 +19,14 @@ export interface CreateReservationResponse {
      * OnSeason’s booking code, for the guest and for support. Null for a booking made before codes, or one OnSeason did not make.
      * @nullable
      */
-  code?: string | null;
+  code: string | null;
   /** ID of the listing being reserved */
   listingID: string;
   /**
      * ID of the unit that was booked, if applicable
      * @nullable
      */
-  unitID?: string | null;
+  unitID: string | null;
   /** Check-in date (YYYY-MM-DD) */
   checkInDate: string;
   /** Check-out date (YYYY-MM-DD) */
@@ -35,20 +35,38 @@ export interface CreateReservationResponse {
   guests: number;
   /** Guest information */
   guest: CreateReservationResponseGuest;
-  /** Number of adult guests */
-  adults?: number;
-  /** Number of children */
-  children?: number;
-  /** Number of infants */
-  infants?: number;
-  /** Number of pets */
-  pets?: number;
+  /**
+     * Number of adult guests
+     * @nullable
+     */
+  adults: number | null;
+  /**
+     * Number of children
+     * @nullable
+     */
+  children: number | null;
+  /**
+     * Number of infants
+     * @nullable
+     */
+  infants: number | null;
+  /**
+     * Number of pets
+     * @nullable
+     */
+  pets: number | null;
   /** Status of the reservation */
   status: CreateReservationResponseStatus;
-  /** Source of the reservation */
-  source: string;
-  /** Additional notes for the reservation */
-  notes: string;
+  /**
+     * Source of the reservation
+     * @nullable
+     */
+  source: string | null;
+  /**
+     * Additional notes for the reservation
+     * @nullable
+     */
+  notes: string | null;
   /** Original currency of the reservation (ISO 4217) */
   originalCurrency: string;
   /** Display currency of the reservation (ISO 4217) */
@@ -61,39 +79,39 @@ export interface CreateReservationResponse {
      * Creation date of the reservation (ISO 8601, UTC)
      * @nullable
      */
-  createdAt?: string | null;
+  createdAt: string | null;
   /**
      * Last update date of the reservation (ISO 8601, UTC)
      * @nullable
      */
-  updatedAt?: string | null;
+  updatedAt: string | null;
   /**
      * Cancellation date of the reservation (ISO 8601, UTC; null unless cancelled)
      * @nullable
      */
-  cancelledAt?: string | null;
+  cancelledAt: string | null;
   /**
      * Confirmation date of the reservation (ISO 8601, UTC)
      * @nullable
      */
-  confirmedAt?: string | null;
+  confirmedAt: string | null;
   /**
      * How the stay was sold: direct, network, ai_agent or a partner’s name (lowercase)
      * @nullable
      */
-  salesChannel?: string | null;
+  salesChannel: string | null;
   /**
      * totalPrice in minor units of currency: cents for EUR, yen for JPY.
      * @nullable
      */
-  totalCents?: number | null;
+  totalCents: number | null;
   /** The cancellation terms fixed when the stay was quoted, with amounts for the booked total */
-  cancellationPolicy?: QuotedCancellationPolicyResponse | null;
+  cancellationPolicy: QuotedCancellationPolicyResponse | null;
   /**
      * Who cancelled: CHANNEL (you), GUEST, HOST or SYSTEM; null unless cancelled, or when it was cancelled at the PMS without saying who asked.
      * @nullable
      */
-  cancelledBy?: CreateReservationResponseCancelledBy;
+  cancelledBy: CreateReservationResponseCancelledBy;
   /** What the booked terms charged for the cancellation. Null unless the guest or a partner cancelled a reservation that has terms. */
-  cancellationCharge?: CancellationChargeResponse | null;
+  cancellationCharge: CancellationChargeResponse | null;
 }

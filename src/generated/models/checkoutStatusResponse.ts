@@ -19,8 +19,11 @@ export interface CheckoutStatusResponse {
      * @deprecated
      */
   paymentMethod: CheckoutStatusResponsePaymentMethod;
-  /** The reference the checkout was started with */
-  reference?: string;
+  /**
+     * The reference the checkout was started with
+     * @nullable
+     */
+  reference: string | null;
   status: CheckoutStatusResponseStatus;
   /** How the guest pays. Its fields depend on method. A card form’s clientSecret is only in the answer to POST /checkout. */
   payment: LinkCheckoutPayment;
@@ -34,5 +37,9 @@ export interface CheckoutStatusResponse {
   expiresAt: string;
   progress?: CheckoutStatusResponseProgress;
   reservations: CheckoutReservationResponse[];
-  failureReason?: string;
+  /**
+     * Why it failed, expired or was cancelled. The guest was not charged.
+     * @nullable
+     */
+  failureReason: string | null;
 }

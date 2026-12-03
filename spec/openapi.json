@@ -3482,7 +3482,7 @@
         "properties": {
           "quoteToken": {
             "type": "string",
-            "description": "A single stay: the quote token from POST /quote. A partner checks out a single stay only."
+            "description": "The quote token from POST /quote. It fixes the stay, the price and the cancellation terms."
           },
           "guest": {
             "$ref": "#/components/schemas/CheckoutGuestInput"
@@ -3522,12 +3522,14 @@
           },
           "returnURL": {
             "type": "string",
-            "description": "Required. Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.",
+            "description": "Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.",
             "example": "https://stays.example.com/guest/bookings"
           }
         },
         "required": [
-          "guest"
+          "guest",
+          "quoteToken",
+          "returnURL"
         ]
       },
       "LinkCheckoutPayment": {
@@ -3574,7 +3576,8 @@
           },
           "reference": {
             "type": "string",
-            "description": "The reference the checkout was started with"
+            "description": "The reference the checkout was started with",
+            "nullable": true
           },
           "currency": {
             "type": "string",
@@ -3635,7 +3638,8 @@
           "balanceCents",
           "expiresAt",
           "payment",
-          "paymentMethod"
+          "paymentMethod",
+          "reference"
         ]
       },
       "CheckoutReservationResponse": {
@@ -3649,7 +3653,8 @@
             "example": "OS-DB-7XM42P-1"
           },
           "unitID": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "status": {
             "type": "string",
@@ -3659,7 +3664,8 @@
         "required": [
           "id",
           "code",
-          "status"
+          "status",
+          "unitID"
         ]
       },
       "CheckoutStatusResponse": {
@@ -3682,7 +3688,8 @@
           },
           "reference": {
             "type": "string",
-            "description": "The reference the checkout was started with"
+            "description": "The reference the checkout was started with",
+            "nullable": true
           },
           "status": {
             "type": "string",
@@ -3750,7 +3757,9 @@
             }
           },
           "failureReason": {
-            "type": "string"
+            "type": "string",
+            "description": "Why it failed, expired or was cancelled. The guest was not charged.",
+            "nullable": true
           }
         },
         "required": [
@@ -3761,7 +3770,9 @@
           "payment",
           "canCancel",
           "expiresAt",
-          "reservations"
+          "reservations",
+          "reference",
+          "failureReason"
         ]
       },
       "AbandonCheckoutInput": {
@@ -6524,22 +6535,26 @@
             }
           },
           "adults": {
-            "type": "number",
+            "type": "integer",
+            "nullable": true,
             "description": "Number of adult guests",
             "example": 2
           },
           "children": {
-            "type": "number",
+            "type": "integer",
+            "nullable": true,
             "description": "Number of children",
             "example": 1
           },
           "infants": {
-            "type": "number",
+            "type": "integer",
+            "nullable": true,
             "description": "Number of infants",
             "example": 0
           },
           "pets": {
-            "type": "number",
+            "type": "integer",
+            "nullable": true,
             "description": "Number of pets",
             "example": 0
           },
@@ -6564,11 +6579,13 @@
           },
           "source": {
             "type": "string",
+            "nullable": true,
             "description": "Source of the reservation",
             "example": "website"
           },
           "notes": {
             "type": "string",
+            "nullable": true,
             "description": "Additional notes for the reservation",
             "example": "Guest requested early check-in if possible"
           },
@@ -6678,7 +6695,22 @@
           "originalCurrency",
           "currency",
           "totalPrice",
-          "components"
+          "components",
+          "code",
+          "unitID",
+          "adults",
+          "children",
+          "infants",
+          "pets",
+          "createdAt",
+          "updatedAt",
+          "cancelledAt",
+          "confirmedAt",
+          "salesChannel",
+          "totalCents",
+          "cancellationPolicy",
+          "cancelledBy",
+          "cancellationCharge"
         ]
       },
       "CancelReservationResponse": {

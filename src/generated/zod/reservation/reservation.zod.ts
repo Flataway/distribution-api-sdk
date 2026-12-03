@@ -58,9 +58,9 @@ export const CreateReservationBody = zod.object({
 
 export const CreateReservationResponse = zod.object({
   "id": zod.string().describe('Unique identifier for the reservation'),
-  "code": zod.string().nullish().describe('OnSeason’s booking code, for the guest and for support. Null for a booking made before codes, or one OnSeason did not make.'),
+  "code": zod.string().nullable().describe('OnSeason’s booking code, for the guest and for support. Null for a booking made before codes, or one OnSeason did not make.'),
   "listingID": zod.string().describe('ID of the listing being reserved'),
-  "unitID": zod.string().nullish().describe('ID of the unit that was booked, if applicable'),
+  "unitID": zod.string().nullable().describe('ID of the unit that was booked, if applicable'),
   "checkInDate": zod.string().describe('Check-in date (YYYY-MM-DD)'),
   "checkOutDate": zod.string().describe('Check-out date (YYYY-MM-DD)'),
   "guests": zod.number().describe('Total number of guests'),
@@ -72,13 +72,13 @@ export const CreateReservationResponse = zod.object({
   "email": zod.string().nullish(),
   "phone": zod.string().nullish()
 }).describe('Guest information'),
-  "adults": zod.number().optional().describe('Number of adult guests'),
-  "children": zod.number().optional().describe('Number of children'),
-  "infants": zod.number().optional().describe('Number of infants'),
-  "pets": zod.number().optional().describe('Number of pets'),
+  "adults": zod.int().nullable().describe('Number of adult guests'),
+  "children": zod.int().nullable().describe('Number of children'),
+  "infants": zod.int().nullable().describe('Number of infants'),
+  "pets": zod.int().nullable().describe('Number of pets'),
   "status": zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED']).describe('Status of the reservation'),
-  "source": zod.string().describe('Source of the reservation'),
-  "notes": zod.string().describe('Additional notes for the reservation'),
+  "source": zod.string().nullable().describe('Source of the reservation'),
+  "notes": zod.string().nullable().describe('Additional notes for the reservation'),
   "originalCurrency": zod.string().describe('Original currency of the reservation (ISO 4217)'),
   "currency": zod.string().describe('Display currency of the reservation (ISO 4217)'),
   "totalPrice": zod.number().describe('Total price of the stay'),
@@ -128,12 +128,12 @@ export const CreateReservationResponse = zod.object({
   "description": zod.string().optional()
 }).optional()
 }).describe('Price components breakdown'),
-  "createdAt": zod.iso.datetime({"offset":true}).nullish().describe('Creation date of the reservation (ISO 8601, UTC)'),
-  "updatedAt": zod.iso.datetime({"offset":true}).nullish().describe('Last update date of the reservation (ISO 8601, UTC)'),
-  "cancelledAt": zod.iso.datetime({"offset":true}).nullish().describe('Cancellation date of the reservation (ISO 8601, UTC; null unless cancelled)'),
-  "confirmedAt": zod.iso.datetime({"offset":true}).nullish().describe('Confirmation date of the reservation (ISO 8601, UTC)'),
-  "salesChannel": zod.string().nullish().describe('How the stay was sold: direct, network, ai_agent or a partner’s name (lowercase)'),
-  "totalCents": zod.int().nullish().describe('totalPrice in minor units of currency: cents for EUR, yen for JPY.'),
+  "createdAt": zod.iso.datetime({"offset":true}).nullable().describe('Creation date of the reservation (ISO 8601, UTC)'),
+  "updatedAt": zod.iso.datetime({"offset":true}).nullable().describe('Last update date of the reservation (ISO 8601, UTC)'),
+  "cancelledAt": zod.iso.datetime({"offset":true}).nullable().describe('Cancellation date of the reservation (ISO 8601, UTC; null unless cancelled)'),
+  "confirmedAt": zod.iso.datetime({"offset":true}).nullable().describe('Confirmation date of the reservation (ISO 8601, UTC)'),
+  "salesChannel": zod.string().nullable().describe('How the stay was sold: direct, network, ai_agent or a partner’s name (lowercase)'),
+  "totalCents": zod.int().nullable().describe('totalPrice in minor units of currency: cents for EUR, yen for JPY.'),
   "cancellationPolicy": zod.union([zod.object({
   "policyID": zod.string().nullable().describe('Null: the built-in non-refundable default'),
   "name": zod.string(),
@@ -151,15 +151,15 @@ export const CreateReservationResponse = zod.object({
   "currency": zod.string()
 })).describe('What cancelling costs from each moment; the last step is always 100%'),
   "description": zod.string()
-}),zod.null()]).optional().describe('The cancellation terms fixed when the stay was quoted, with amounts for the booked total'),
-  "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullish().describe('Who cancelled: CHANNEL (you), GUEST, HOST or SYSTEM; null unless cancelled, or when it was cancelled at the PMS without saying who asked.'),
+}),zod.null()]).describe('The cancellation terms fixed when the stay was quoted, with amounts for the booked total'),
+  "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullable().describe('Who cancelled: CHANNEL (you), GUEST, HOST or SYSTEM; null unless cancelled, or when it was cancelled at the PMS without saying who asked.'),
   "cancellationCharge": zod.union([zod.object({
   "penaltyPercentage": zod.number(),
   "penaltyAmount": zod.number(),
   "refundPercentage": zod.number(),
   "refundAmount": zod.number(),
   "currency": zod.string()
-}),zod.null()]).optional().describe('What the booked terms charged for the cancellation. Null unless the guest or a partner cancelled a reservation that has terms.')
+}),zod.null()]).describe('What the booked terms charged for the cancellation. Null unless the guest or a partner cancelled a reservation that has terms.')
 })
 
 /**
@@ -190,9 +190,9 @@ export const ListReservationsQueryParams = zod.object({
 export const ListReservationsResponse = zod.object({
   "data": zod.array(zod.object({
   "id": zod.string().describe('Unique identifier for the reservation'),
-  "code": zod.string().nullish().describe('OnSeason’s booking code, for the guest and for support. Null for a booking made before codes, or one OnSeason did not make.'),
+  "code": zod.string().nullable().describe('OnSeason’s booking code, for the guest and for support. Null for a booking made before codes, or one OnSeason did not make.'),
   "listingID": zod.string().describe('ID of the listing being reserved'),
-  "unitID": zod.string().nullish().describe('ID of the unit that was booked, if applicable'),
+  "unitID": zod.string().nullable().describe('ID of the unit that was booked, if applicable'),
   "checkInDate": zod.string().describe('Check-in date (YYYY-MM-DD)'),
   "checkOutDate": zod.string().describe('Check-out date (YYYY-MM-DD)'),
   "guests": zod.number().describe('Total number of guests'),
@@ -204,13 +204,13 @@ export const ListReservationsResponse = zod.object({
   "email": zod.string().nullish(),
   "phone": zod.string().nullish()
 }).describe('Guest information'),
-  "adults": zod.number().optional().describe('Number of adult guests'),
-  "children": zod.number().optional().describe('Number of children'),
-  "infants": zod.number().optional().describe('Number of infants'),
-  "pets": zod.number().optional().describe('Number of pets'),
+  "adults": zod.int().nullable().describe('Number of adult guests'),
+  "children": zod.int().nullable().describe('Number of children'),
+  "infants": zod.int().nullable().describe('Number of infants'),
+  "pets": zod.int().nullable().describe('Number of pets'),
   "status": zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED']).describe('Status of the reservation'),
-  "source": zod.string().describe('Source of the reservation'),
-  "notes": zod.string().describe('Additional notes for the reservation'),
+  "source": zod.string().nullable().describe('Source of the reservation'),
+  "notes": zod.string().nullable().describe('Additional notes for the reservation'),
   "originalCurrency": zod.string().describe('Original currency of the reservation (ISO 4217)'),
   "currency": zod.string().describe('Display currency of the reservation (ISO 4217)'),
   "totalPrice": zod.number().describe('Total price of the stay'),
@@ -260,12 +260,12 @@ export const ListReservationsResponse = zod.object({
   "description": zod.string().optional()
 }).optional()
 }).describe('Price components breakdown'),
-  "createdAt": zod.iso.datetime({"offset":true}).nullish().describe('Creation date of the reservation (ISO 8601, UTC)'),
-  "updatedAt": zod.iso.datetime({"offset":true}).nullish().describe('Last update date of the reservation (ISO 8601, UTC)'),
-  "cancelledAt": zod.iso.datetime({"offset":true}).nullish().describe('Cancellation date of the reservation (ISO 8601, UTC; null unless cancelled)'),
-  "confirmedAt": zod.iso.datetime({"offset":true}).nullish().describe('Confirmation date of the reservation (ISO 8601, UTC)'),
-  "salesChannel": zod.string().nullish().describe('How the stay was sold: direct, network, ai_agent or a partner’s name (lowercase)'),
-  "totalCents": zod.int().nullish().describe('totalPrice in minor units of currency: cents for EUR, yen for JPY.'),
+  "createdAt": zod.iso.datetime({"offset":true}).nullable().describe('Creation date of the reservation (ISO 8601, UTC)'),
+  "updatedAt": zod.iso.datetime({"offset":true}).nullable().describe('Last update date of the reservation (ISO 8601, UTC)'),
+  "cancelledAt": zod.iso.datetime({"offset":true}).nullable().describe('Cancellation date of the reservation (ISO 8601, UTC; null unless cancelled)'),
+  "confirmedAt": zod.iso.datetime({"offset":true}).nullable().describe('Confirmation date of the reservation (ISO 8601, UTC)'),
+  "salesChannel": zod.string().nullable().describe('How the stay was sold: direct, network, ai_agent or a partner’s name (lowercase)'),
+  "totalCents": zod.int().nullable().describe('totalPrice in minor units of currency: cents for EUR, yen for JPY.'),
   "cancellationPolicy": zod.union([zod.object({
   "policyID": zod.string().nullable().describe('Null: the built-in non-refundable default'),
   "name": zod.string(),
@@ -283,15 +283,15 @@ export const ListReservationsResponse = zod.object({
   "currency": zod.string()
 })).describe('What cancelling costs from each moment; the last step is always 100%'),
   "description": zod.string()
-}),zod.null()]).optional().describe('The cancellation terms fixed when the stay was quoted, with amounts for the booked total'),
-  "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullish().describe('Who cancelled: CHANNEL (you), GUEST, HOST or SYSTEM; null unless cancelled, or when it was cancelled at the PMS without saying who asked.'),
+}),zod.null()]).describe('The cancellation terms fixed when the stay was quoted, with amounts for the booked total'),
+  "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullable().describe('Who cancelled: CHANNEL (you), GUEST, HOST or SYSTEM; null unless cancelled, or when it was cancelled at the PMS without saying who asked.'),
   "cancellationCharge": zod.union([zod.object({
   "penaltyPercentage": zod.number(),
   "penaltyAmount": zod.number(),
   "refundPercentage": zod.number(),
   "refundAmount": zod.number(),
   "currency": zod.string()
-}),zod.null()]).optional().describe('What the booked terms charged for the cancellation. Null unless the guest or a partner cancelled a reservation that has terms.')
+}),zod.null()]).describe('What the booked terms charged for the cancellation. Null unless the guest or a partner cancelled a reservation that has terms.')
 })),
   "meta": zod.object({
   "total": zod.number().describe('Total number of items available'),
@@ -351,9 +351,9 @@ export const GetReservationQueryParams = zod.object({
 
 export const GetReservationResponse = zod.object({
   "id": zod.string().describe('Unique identifier for the reservation'),
-  "code": zod.string().nullish().describe('OnSeason’s booking code, for the guest and for support. Null for a booking made before codes, or one OnSeason did not make.'),
+  "code": zod.string().nullable().describe('OnSeason’s booking code, for the guest and for support. Null for a booking made before codes, or one OnSeason did not make.'),
   "listingID": zod.string().describe('ID of the listing being reserved'),
-  "unitID": zod.string().nullish().describe('ID of the unit that was booked, if applicable'),
+  "unitID": zod.string().nullable().describe('ID of the unit that was booked, if applicable'),
   "checkInDate": zod.string().describe('Check-in date (YYYY-MM-DD)'),
   "checkOutDate": zod.string().describe('Check-out date (YYYY-MM-DD)'),
   "guests": zod.number().describe('Total number of guests'),
@@ -365,13 +365,13 @@ export const GetReservationResponse = zod.object({
   "email": zod.string().nullish(),
   "phone": zod.string().nullish()
 }).describe('Guest information'),
-  "adults": zod.number().optional().describe('Number of adult guests'),
-  "children": zod.number().optional().describe('Number of children'),
-  "infants": zod.number().optional().describe('Number of infants'),
-  "pets": zod.number().optional().describe('Number of pets'),
+  "adults": zod.int().nullable().describe('Number of adult guests'),
+  "children": zod.int().nullable().describe('Number of children'),
+  "infants": zod.int().nullable().describe('Number of infants'),
+  "pets": zod.int().nullable().describe('Number of pets'),
   "status": zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED']).describe('Status of the reservation'),
-  "source": zod.string().describe('Source of the reservation'),
-  "notes": zod.string().describe('Additional notes for the reservation'),
+  "source": zod.string().nullable().describe('Source of the reservation'),
+  "notes": zod.string().nullable().describe('Additional notes for the reservation'),
   "originalCurrency": zod.string().describe('Original currency of the reservation (ISO 4217)'),
   "currency": zod.string().describe('Display currency of the reservation (ISO 4217)'),
   "totalPrice": zod.number().describe('Total price of the stay'),
@@ -421,12 +421,12 @@ export const GetReservationResponse = zod.object({
   "description": zod.string().optional()
 }).optional()
 }).describe('Price components breakdown'),
-  "createdAt": zod.iso.datetime({"offset":true}).nullish().describe('Creation date of the reservation (ISO 8601, UTC)'),
-  "updatedAt": zod.iso.datetime({"offset":true}).nullish().describe('Last update date of the reservation (ISO 8601, UTC)'),
-  "cancelledAt": zod.iso.datetime({"offset":true}).nullish().describe('Cancellation date of the reservation (ISO 8601, UTC; null unless cancelled)'),
-  "confirmedAt": zod.iso.datetime({"offset":true}).nullish().describe('Confirmation date of the reservation (ISO 8601, UTC)'),
-  "salesChannel": zod.string().nullish().describe('How the stay was sold: direct, network, ai_agent or a partner’s name (lowercase)'),
-  "totalCents": zod.int().nullish().describe('totalPrice in minor units of currency: cents for EUR, yen for JPY.'),
+  "createdAt": zod.iso.datetime({"offset":true}).nullable().describe('Creation date of the reservation (ISO 8601, UTC)'),
+  "updatedAt": zod.iso.datetime({"offset":true}).nullable().describe('Last update date of the reservation (ISO 8601, UTC)'),
+  "cancelledAt": zod.iso.datetime({"offset":true}).nullable().describe('Cancellation date of the reservation (ISO 8601, UTC; null unless cancelled)'),
+  "confirmedAt": zod.iso.datetime({"offset":true}).nullable().describe('Confirmation date of the reservation (ISO 8601, UTC)'),
+  "salesChannel": zod.string().nullable().describe('How the stay was sold: direct, network, ai_agent or a partner’s name (lowercase)'),
+  "totalCents": zod.int().nullable().describe('totalPrice in minor units of currency: cents for EUR, yen for JPY.'),
   "cancellationPolicy": zod.union([zod.object({
   "policyID": zod.string().nullable().describe('Null: the built-in non-refundable default'),
   "name": zod.string(),
@@ -444,14 +444,14 @@ export const GetReservationResponse = zod.object({
   "currency": zod.string()
 })).describe('What cancelling costs from each moment; the last step is always 100%'),
   "description": zod.string()
-}),zod.null()]).optional().describe('The cancellation terms fixed when the stay was quoted, with amounts for the booked total'),
-  "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullish().describe('Who cancelled: CHANNEL (you), GUEST, HOST or SYSTEM; null unless cancelled, or when it was cancelled at the PMS without saying who asked.'),
+}),zod.null()]).describe('The cancellation terms fixed when the stay was quoted, with amounts for the booked total'),
+  "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullable().describe('Who cancelled: CHANNEL (you), GUEST, HOST or SYSTEM; null unless cancelled, or when it was cancelled at the PMS without saying who asked.'),
   "cancellationCharge": zod.union([zod.object({
   "penaltyPercentage": zod.number(),
   "penaltyAmount": zod.number(),
   "refundPercentage": zod.number(),
   "refundAmount": zod.number(),
   "currency": zod.string()
-}),zod.null()]).optional().describe('What the booked terms charged for the cancellation. Null unless the guest or a partner cancelled a reservation that has terms.')
+}),zod.null()]).describe('What the booked terms charged for the cancellation. Null unless the guest or a partner cancelled a reservation that has terms.')
 })
 

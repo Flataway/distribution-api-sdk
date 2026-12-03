@@ -121,7 +121,8 @@ export async function bookStay(_state: { error?: string }, form: FormData): Prom
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check your details' };
     const { quoteId, firstName, lastName, email, phone } = parsed.data;
     const saved = findQuote(quoteId);
-    if (!saved?.quote.quoteToken) return { error: 'That price has expired. Check the price again.' };
+    const quoteToken = saved?.quote.quoteToken;
+    if (!saved || !quoteToken) return { error: 'That price has expired. Check the price again.' };
     const { quote } = saved;
     const guest = { firstName, lastName, email, ...(phone && { phone }) };
 
@@ -147,7 +148,7 @@ export async function bookStay(_state: { error?: string }, form: FormData): Prom
         });
         // The order ID is the reference: a retry or a double click gets this same checkout.
         const checkout = await onseason().checkouts.create({
-            quoteToken: quote.quoteToken,
+            quoteToken,
             guest,
             reference: order.id,
             returnURL: `${process.env.SITE_URL ?? 'http://localhost:3000'}/booking/${order.id}`,

@@ -13,8 +13,11 @@ export interface CheckoutResponse {
   id: string;
   code: string;
   status: CheckoutResponseStatus;
-  /** The reference the checkout was started with */
-  reference?: string;
+  /**
+     * The reference the checkout was started with
+     * @nullable
+     */
+  reference: string | null;
   currency: string;
   /** The whole stay, minor units */
   totalCents: number;

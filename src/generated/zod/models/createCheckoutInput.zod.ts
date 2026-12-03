@@ -11,7 +11,7 @@ export const createCheckoutInputChildrenDefault = 0;
 export const createCheckoutInputInfantsDefault = 0;
 export const createCheckoutInputPetsDefault = 0;
 export const CreateCheckoutInput = zod.object({
-  "quoteToken": zod.string().optional().describe('A single stay: the quote token from POST /quote. A partner checks out a single stay only.'),
+  "quoteToken": zod.string().describe('The quote token from POST /quote. It fixes the stay, the price and the cancellation terms.'),
   "guest": zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -28,7 +28,7 @@ export const CreateCheckoutInput = zod.object({
   "method": zod.enum(['LINK']).optional().describe('The payment method. Left out: the one you were set up with, which is the only one you can use for now.')
 }).optional().describe('How the guest pays. Not needed today: left out, you get the payment method you were set up with.'),
   "reference": zod.string().optional().describe('Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked.'),
-  "returnURL": zod.string().optional().describe('Required. Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.')
+  "returnURL": zod.string().describe('Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.')
 })
 
 export type CreateCheckoutInput = zod.input<typeof CreateCheckoutInput>;

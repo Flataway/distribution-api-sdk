@@ -122,7 +122,7 @@ These values are the type `CheckoutStatus`; the whole answer of `checkouts.get()
 - **Never move an order backwards.** Deliveries can arrive late or out of order. Ignore an event for a checkout that isn't the order's latest, and an event that would undo a later state.
 - **Record, then answer.** Write the change to your database, then answer 2xx. Send emails and do other slow work after answering. Any other answer gets the delivery retried.
 - **Unknown event types:** answer 2xx and ignore them, because new types can be added. Switch on `event.type`; `event.data` is typed for each.
-- **Some fields are `null` in events** where the API's answers leave them out, such as `reference`, a reservation's `code` and `failureReason`.
+- **Empty fields are `null`** in events, as in the checkout and booking answers: `reference`, `failureReason`, a reservation's `code` and `unitID`. The types say which fields can be `null`.
 
 | Event | When | Use |
 | --- | --- | --- |

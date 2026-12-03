@@ -11,7 +11,7 @@ export const CheckoutResponse = zod.object({
   "id": zod.string(),
   "code": zod.string(),
   "status": zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
-  "reference": zod.string().optional().describe('The reference the checkout was started with'),
+  "reference": zod.string().nullable().describe('The reference the checkout was started with'),
   "currency": zod.string(),
   "totalCents": zod.number().describe('The whole stay, minor units'),
   "dueNowCents": zod.number().describe('Charged now (the deposit, or the whole stay), minor units. A partner’s checkout is paid in full.'),

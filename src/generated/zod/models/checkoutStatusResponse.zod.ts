@@ -11,7 +11,7 @@ export const CheckoutStatusResponse = zod.object({
   "id": zod.string(),
   "code": zod.string(),
   "paymentMethod": zod.enum(['LINK']).describe('Deprecated: use payment.method.'),
-  "reference": zod.string().optional().describe('The reference the checkout was started with'),
+  "reference": zod.string().nullable().describe('The reference the checkout was started with'),
   "status": zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
   "payment": zod.object({
   "method": zod.enum(['LINK']),
@@ -27,10 +27,10 @@ export const CheckoutStatusResponse = zod.object({
   "reservations": zod.array(zod.object({
   "id": zod.string(),
   "code": zod.string(),
-  "unitID": zod.string().optional(),
+  "unitID": zod.string().nullable(),
   "status": zod.string()
 })),
-  "failureReason": zod.string().optional()
+  "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')
 })
 
 export type CheckoutStatusResponse = zod.input<typeof CheckoutStatusResponse>;

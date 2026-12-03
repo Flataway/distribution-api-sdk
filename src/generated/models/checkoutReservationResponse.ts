@@ -9,6 +9,7 @@
 export interface CheckoutReservationResponse {
   id: string;
   code: string;
-  unitID?: string;
+  /** @nullable */
+  unitID: string | null;
   status: string;
 }

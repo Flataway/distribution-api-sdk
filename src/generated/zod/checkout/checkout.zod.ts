@@ -17,7 +17,7 @@ export const createCheckoutBodyInfantsDefault = 0;
 export const createCheckoutBodyPetsDefault = 0;
 
 export const CreateCheckoutBody = zod.object({
-  "quoteToken": zod.string().optional().describe('A single stay: the quote token from POST /quote. A partner checks out a single stay only.'),
+  "quoteToken": zod.string().describe('The quote token from POST /quote. It fixes the stay, the price and the cancellation terms.'),
   "guest": zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -34,14 +34,14 @@ export const CreateCheckoutBody = zod.object({
   "method": zod.enum(['LINK']).optional().describe('The payment method. Left out: the one you were set up with, which is the only one you can use for now.')
 }).optional().describe('How the guest pays. Not needed today: left out, you get the payment method you were set up with.'),
   "reference": zod.string().optional().describe('Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked.'),
-  "returnURL": zod.string().optional().describe('Required. Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.')
+  "returnURL": zod.string().describe('Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.')
 })
 
 export const CreateCheckoutResponse = zod.object({
   "id": zod.string(),
   "code": zod.string(),
   "status": zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
-  "reference": zod.string().optional().describe('The reference the checkout was started with'),
+  "reference": zod.string().nullable().describe('The reference the checkout was started with'),
   "currency": zod.string(),
   "totalCents": zod.number().describe('The whole stay, minor units'),
   "dueNowCents": zod.number().describe('Charged now (the deposit, or the whole stay), minor units. A partner’s checkout is paid in full.'),
@@ -67,7 +67,7 @@ export const GetCheckoutStatusResponse = zod.object({
   "id": zod.string(),
   "code": zod.string(),
   "paymentMethod": zod.enum(['LINK']).describe('Deprecated: use payment.method.'),
-  "reference": zod.string().optional().describe('The reference the checkout was started with'),
+  "reference": zod.string().nullable().describe('The reference the checkout was started with'),
   "status": zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
   "payment": zod.object({
   "method": zod.enum(['LINK']),
@@ -83,10 +83,10 @@ export const GetCheckoutStatusResponse = zod.object({
   "reservations": zod.array(zod.object({
   "id": zod.string(),
   "code": zod.string(),
-  "unitID": zod.string().optional(),
+  "unitID": zod.string().nullable(),
   "status": zod.string()
 })),
-  "failureReason": zod.string().optional()
+  "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')
 })
 
 /**
@@ -105,7 +105,7 @@ export const AbandonCheckoutResponse = zod.object({
   "id": zod.string(),
   "code": zod.string(),
   "paymentMethod": zod.enum(['LINK']).describe('Deprecated: use payment.method.'),
-  "reference": zod.string().optional().describe('The reference the checkout was started with'),
+  "reference": zod.string().nullable().describe('The reference the checkout was started with'),
   "status": zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
   "payment": zod.object({
   "method": zod.enum(['LINK']),
@@ -121,9 +121,9 @@ export const AbandonCheckoutResponse = zod.object({
   "reservations": zod.array(zod.object({
   "id": zod.string(),
   "code": zod.string(),
-  "unitID": zod.string().optional(),
+  "unitID": zod.string().nullable(),
   "status": zod.string()
 })),
-  "failureReason": zod.string().optional()
+  "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')
 })
 
