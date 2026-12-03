@@ -2,7 +2,7 @@
 '@onseason/distribution-api-sdk': patch
 ---
 
-Docs only, from a first partner's trial run:
+From a first partner's trial run:
 
 - The agent skill no longer tells agents to ignore the `EXTERNAL` payment method: it reads `paymentMethod` first, and books with `checkouts.create` for `LINK` and `reservations.create` for `EXTERNAL`.
 - Code examples start on `STAGING`.
