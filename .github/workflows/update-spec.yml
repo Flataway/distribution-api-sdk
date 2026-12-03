@@ -1,11 +1,12 @@
 name: Update spec
 
-# Fetches the Distribution API's published spec (developers.onseason.ai,
-# which follows Zepl's main branch), regenerates the code, and
-# opens a pull request when anything changed. CI then checks it.
+# Fetches the partner spec from Zepl's main branch, regenerates the code, and
+# opens a pull request when anything changed. CI then checks it. The docs'
+# own update reads the same file at the same time. Main runs ahead of
+# production: release a change once production has it.
 on:
   schedule:
-    - cron: '0 6 * * *'
+    - cron: '0 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,11 +26,16 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Pull and regenerate
-        run: pnpm spec:pull && pnpm generate
+      - name: Fetch the spec from Zepl
         env:
-          # The spec's public address, a repository variable.
-          ONSEASON_SPEC_URL: ${{ vars.ONSEASON_SPEC_URL }}
+          # A repository secret: a token that can read Flataway/zepl's contents.
+          GH_TOKEN: ${{ secrets.ZEPL_SPEC_TOKEN }}
+        run: |
+          gh api --method GET -H "Accept: application/vnd.github.raw+json" \
+            "repos/Flataway/zepl/contents/spec/openapi.channel.json?ref=main" \
+            > "$RUNNER_TEMP/openapi.channel.json"
+      - name: Pull and regenerate
+        run: pnpm spec:pull "$RUNNER_TEMP/openapi.channel.json" && pnpm generate
       - name: Open a pull request when the spec changed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,5 +52,5 @@ jobs:
           git commit -m "chore: update the spec from the Distribution API"
           git push --force -u origin "$branch"
           gh pr create --title "Update the spec from the Distribution API" \
-            --body "The published spec changed. Review src/generated, add a changeset for anything partners should know, and update src/types.ts for new types." \
+            --body "The partner spec on Zepl's main branch changed. Release once production has the change. Review src/generated, add a changeset for anything partners should know, and update src/types.ts for new types." \
             || echo "A pull request for $branch is already open: it now has the latest spec."
