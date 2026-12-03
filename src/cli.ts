@@ -176,8 +176,9 @@ async function main(): Promise<number> {
         const onseason = new OnSeason({ apiKey, ...where });
         console.log(`OnSeason Distribution API: ${baseUrl ?? environment}\n`);
 
+        const production = !baseUrl && environment === 'PRODUCTION';
         const ready = command === 'check'
-            ? await runCheck(onseason, plainIo)
+            ? await runCheck(onseason, plainIo, production)
             : await runSetup(onseason, terminal ?? plainIo, {
                   interactive,
                   flags: {
@@ -191,6 +192,7 @@ async function main(): Promise<number> {
                   // Without a terminal, only an env file you name is written to.
                   ...((interactive || values.dotenv !== undefined) && { env }),
                   connection: { ONSEASON_API_KEY: apiKey, ...(baseUrl ? { ONSEASON_BASE_URL: baseUrl } : { ONSEASON_ENVIRONMENT: environment }) },
+                  production,
               });
         return command === 'check' && !ready ? 2 : 0;
     } catch (error) {

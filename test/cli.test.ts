@@ -61,7 +61,7 @@ describe('setup from flags', () => {
         expect(done).toBe(true);
         expect(sent).toEqual([{ urls: ['https://new.example/hooks'] }, { channelCommissionPercentage: 10 }]);
         expect(calls).toContain('POST /outgoing-webhooks/test');
-        expect(printed.join('\n')).toMatch(/Ready to go live/);
+        expect(printed.join('\n')).toMatch(/Setup complete\. Next: test your integration on staging/);
     });
 
     it('changes nothing it was not asked to', async () => {

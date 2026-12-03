@@ -40,7 +40,12 @@ export interface SetupOptions {
     env?: EnvFile;
     /** What the setup was run with, to save: ONSEASON_API_KEY, and ONSEASON_ENVIRONMENT or ONSEASON_BASE_URL. */
     connection?: Record<string, string>;
+    /** Whether this is PRODUCTION: only there does a passing check mean ready to go live. */
+    production?: boolean;
 }
+
+/** Where a partner reads what going live takes beyond the check. */
+export const GO_LIVE_URL = 'https://developers.onseason.ai/docs/guides/go-live';
 
 export const mark = {
     ok: (text: string) => `✓ ${text}`,
@@ -251,16 +256,25 @@ export async function runSetup(onseason: OnSeason, io: Io, options: SetupOptions
     }
 
     io.print();
-    return runCheck(onseason, io);
+    return runCheck(onseason, io, options.production);
 }
 
-/** The go-live check. True when ready. */
-export async function runCheck(onseason: OnSeason, io: Io): Promise<boolean> {
+/**
+ * The go-live check. True when ready. It checks the settings only: on
+ * staging, testing and certification still come before going live.
+ */
+export async function runCheck(onseason: OnSeason, io: Io, production = false): Promise<boolean> {
     const setup = await onseason.partner.setup();
     for (const check of setup.checks) {
         io.print(check.ok ? mark.ok(`${check.name}: ${check.detail}`) : mark.bad(`${check.name}: ${check.detail}`));
     }
     io.print();
-    io.print(setup.ready ? 'Ready to go live.' : 'Not ready yet: fix the ✗ above.');
+    if (!setup.ready) {
+        io.print('Not ready yet: fix the ✗ above.');
+    } else if (production) {
+        io.print('Ready to go live.');
+    } else {
+        io.print(`Setup complete. Next: test your integration on staging, then get certified: ${GO_LIVE_URL}`);
+    }
     return setup.ready;
 }
