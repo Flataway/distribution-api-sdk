@@ -98,7 +98,7 @@ Your guests always pay on OnSeason's payment page: quote, then checkout, then pa
 | `expired` | The guest didn't pay in time |
 | `cancelled` | Abandoned before paying |
 
-The type `CheckoutStatus` is the whole answer of `checkouts.get()`; the status itself is `CheckoutStatus['status']`. Don't depend on the webhook alone: reading the checkout also works locally, where webhooks can't reach you.
+These values are the type `CheckoutStatus`; the whole answer of `checkouts.get()` is `CheckoutDetails`. Don't depend on the webhook alone: reading the checkout also works locally, where webhooks can't reach you.
 
 ### Booking codes
 
@@ -157,7 +157,7 @@ The type `CheckoutStatus` is the whole answer of `checkouts.get()`; the status i
 
 ### Names you will see
 
-- **Types and errors:** import them from the package root (`Quote`, `Checkout`, `CheckoutStatus`, `Listing`, `WebhookEvent`, ...). Never import from `dist/` or `generated` paths.
+- **Types and errors:** import them from the package root (`Quote`, `CancellationTerms`, `PayAtPropertyCharge`, `Checkout`, `CheckoutDetails`, `CheckoutStatus`, `Listing`, `WebhookEvent`, ...). Never import from `dist/` or `generated` paths.
 - **"Channel" is the API's wire name** for a distribution partner:
   - `channelID` is your partner ID;
   - the `/channels` routes are your settings;

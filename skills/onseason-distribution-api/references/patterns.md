@@ -64,7 +64,7 @@ const STEP: Record<OrderStatus, number> = {
     cancelled: 4,
 };
 
-function statusOf(checkout: CheckoutStatus['status']): OrderStatus {
+function statusOf(checkout: CheckoutStatus): OrderStatus {
     switch (checkout) {
         case 'completed':
             return 'booked';
@@ -84,7 +84,7 @@ function statusOf(checkout: CheckoutStatus['status']): OrderStatus {
 async function applyCheckout(
     order: Order,
     checkout: {
-        status: CheckoutStatus['status'];
+        status: CheckoutStatus;
         reservations: { id: string }[];
         failureReason?: string | null;
     },

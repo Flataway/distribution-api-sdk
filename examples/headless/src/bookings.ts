@@ -10,7 +10,7 @@ import {
 } from './store';
 
 /** An order's status for a checkout's. */
-export function statusOf(checkout: CheckoutStatus['status']): OrderStatus {
+export function statusOf(checkout: CheckoutStatus): OrderStatus {
     switch (checkout) {
         case 'completed':
             return 'booked';
