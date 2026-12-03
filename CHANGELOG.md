@@ -1,5 +1,11 @@
 # @onseason/distribution-api-sdk
 
+## 0.1.1
+
+### Patch Changes
+
+- cc89012: Published from GitHub Actions through npm trusted publishing, with a provenance statement that ties the package to this repository's release workflow. No code changes from 0.1.0.
+
 ## 0.1.0
 
 ### Minor Changes
