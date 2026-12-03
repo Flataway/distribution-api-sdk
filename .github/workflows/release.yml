@@ -25,7 +25,9 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          registry-url: https://registry.npmjs.org
+          # No registry-url: it writes an .npmrc whose auth token (a
+          # placeholder without NODE_AUTH_TOKEN) would stand in for the
+          # trusted publisher's own sign-in.
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install -g npm@11
       - run: pnpm install --frozen-lockfile
@@ -36,9 +38,9 @@ jobs:
           publish-script: pnpm release
           create-github-releases: true
         env:
-          # Only for the first publish: npm can't trust a publisher for a
-          # package that doesn't exist yet. Once 0.1.0 is out, add this
-          # repository as the package's trusted publisher on npmjs.com and
-          # delete the NPM_TOKEN secret: publishing then uses this
-          # workflow's own identity (id-token above).
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # No npm token: this repository is the package's trusted publisher
+          # on npmjs.com (Flataway/distribution-api-sdk, release.yml), so
+          # pnpm publishes with this workflow's own identity (id-token
+          # above) and signs a provenance statement. The package refuses
+          # tokens that bypass 2FA.
+          NPM_CONFIG_PROVENANCE: 'true'
