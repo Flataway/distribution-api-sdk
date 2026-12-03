@@ -29,8 +29,6 @@ export const listListingsParamsLimitMax = 100;
 
 export const ListListingsParams = zod.object({
   "displayCurrency": zod.string().optional(),
-  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional(),
-  "listingType": zod.enum(['imported', 'self']).optional(),
   "sort": zod.enum(['rank', 'name']).optional(),
   "search": zod.string().max(listListingsParamsSearchMax).optional(),
   "guests": zod.number().min(listListingsParamsGuestsMin).max(listListingsParamsGuestsMax).optional(),

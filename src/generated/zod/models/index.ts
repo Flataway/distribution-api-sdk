@@ -102,7 +102,6 @@ export * from './searchListingsParams.zod';
 export * from './searchLocationBoundsResponse.zod';
 export * from './searchLocationResponse.zod';
 export * from './searchResponse.zod';
-export * from './status.zod';
 export * from './testEvent.zod';
 export * from './testEventData.zod';
 export * from './unitResponse.zod';

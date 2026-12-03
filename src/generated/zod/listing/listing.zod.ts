@@ -35,8 +35,6 @@ export const listListingsQueryLimitMax = 100;
 
 export const ListListingsQueryParams = zod.object({
   "displayCurrency": zod.string().optional().describe('Currency code for displaying pricing (ISO 4217)'),
-  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional().describe('Filter listings by status'),
-  "listingType": zod.enum(['imported', 'self']).optional().describe('Filter by listing source'),
   "sort": zod.enum(['rank', 'name']).optional().describe('Ordering of the result. \'name\' orders alphabetically by listing name. Omitted: the default recently-updated-first order.'),
   "search": zod.string().max(listListingsQuerySearchMax).optional().describe('Case-insensitive text search over the listing name and internal name. Whitespace-separated words must all match, in any order ("comfort double studio" matches "Studio Modern Comfort Double"). Applied before pagination, so `meta.total` counts matches.'),
   "guests": zod.number().min(listListingsQueryGuestsMin).max(listListingsQueryGuestsMax).optional().describe('Minimum number of guests the listing can accommodate'),

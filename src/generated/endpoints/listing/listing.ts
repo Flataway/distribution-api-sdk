@@ -24,6 +24,11 @@ export type listListingsResponse200 = {
   status: 200
 }
 
+export type listListingsResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
 export type listListingsResponse401 = {
   data: ErrorResponse
   status: 401
@@ -32,7 +37,7 @@ export type listListingsResponse401 = {
 export type listListingsResponseSuccess = (listListingsResponse200) & {
   headers: Headers;
 };
-export type listListingsResponseError = (listListingsResponse401) & {
+export type listListingsResponseError = (listListingsResponse400 | listListingsResponse401) & {
   headers: Headers;
 };
 
@@ -82,6 +87,11 @@ export type listListingLocationsResponse200 = {
   status: 200
 }
 
+export type listListingLocationsResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
 export type listListingLocationsResponse401 = {
   data: ErrorResponse
   status: 401
@@ -90,7 +100,7 @@ export type listListingLocationsResponse401 = {
 export type listListingLocationsResponseSuccess = (listListingLocationsResponse200) & {
   headers: Headers;
 };
-export type listListingLocationsResponseError = (listListingLocationsResponse401) & {
+export type listListingLocationsResponseError = (listListingLocationsResponse400 | listListingLocationsResponse401) & {
   headers: Headers;
 };
 
@@ -132,6 +142,11 @@ export type getListingResponse200 = {
   status: 200
 }
 
+export type getListingResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
 export type getListingResponse401 = {
   data: ErrorResponse
   status: 401
@@ -150,7 +165,7 @@ export type getListingResponse404 = {
 export type getListingResponseSuccess = (getListingResponse200) & {
   headers: Headers;
 };
-export type getListingResponseError = (getListingResponse401 | getListingResponse403 | getListingResponse404) & {
+export type getListingResponseError = (getListingResponse400 | getListingResponse401 | getListingResponse403 | getListingResponse404) & {
   headers: Headers;
 };
 
@@ -194,6 +209,11 @@ export type listListingUnitsResponse200 = {
   status: 200
 }
 
+export type listListingUnitsResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
 export type listListingUnitsResponse401 = {
   data: ErrorResponse
   status: 401
@@ -212,7 +232,7 @@ export type listListingUnitsResponse404 = {
 export type listListingUnitsResponseSuccess = (listListingUnitsResponse200) & {
   headers: Headers;
 };
-export type listListingUnitsResponseError = (listListingUnitsResponse401 | listListingUnitsResponse403 | listListingUnitsResponse404) & {
+export type listListingUnitsResponseError = (listListingUnitsResponse400 | listListingUnitsResponse401 | listListingUnitsResponse403 | listListingUnitsResponse404) & {
   headers: Headers;
 };
 

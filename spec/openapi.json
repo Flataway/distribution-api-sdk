@@ -303,7 +303,7 @@
             }
           },
           "403": {
-            "description": "The listing exists, but isn’t enabled for you: drop it from your catalogue",
+            "description": "The listing exists, but isn’t active or isn’t enabled for you: drop it from your catalogue",
             "content": {
               "application/json": {
                 "schema": {
@@ -405,7 +405,7 @@
             }
           },
           "403": {
-            "description": "The listing exists, but isn’t enabled for you: drop it from your catalogue",
+            "description": "The listing exists, but isn’t active or isn’t enabled for you: drop it from your catalogue",
             "content": {
               "application/json": {
                 "schema": {
@@ -708,7 +708,7 @@
             }
           },
           "403": {
-            "description": "A partner that collects the money itself (EXTERNAL): it books with POST /api/v1/reservation",
+            "description": "A partner that collects the money itself (EXTERNAL): it books with POST /api/v1/reservation. Or the listing stopped being active, or enabled for you, since the quote",
             "content": {
               "application/json": {
                 "schema": {
@@ -859,28 +859,6 @@
             "description": "Currency code for displaying pricing (ISO 4217)",
             "schema": {
               "example": "USD",
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "description": "Filter listings by status",
-            "schema": {
-              "$ref": "#/components/schemas/Status"
-            }
-          },
-          {
-            "name": "listingType",
-            "required": false,
-            "in": "query",
-            "description": "Filter by listing source",
-            "schema": {
-              "enum": [
-                "imported",
-                "self"
-              ],
               "type": "string"
             }
           },
@@ -1054,6 +1032,16 @@
               }
             }
           },
+          "400": {
+            "description": "A query parameter this route doesn’t take, a bad value such as a currency that isn’t ISO 4217, or a page past the last",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -1104,6 +1092,16 @@
                   "items": {
                     "$ref": "#/components/schemas/SearchLocationResponse"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A query parameter this route doesn’t take, or a limit out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1168,6 +1166,16 @@
               }
             }
           },
+          "400": {
+            "description": "The ID isn’t a UUID, a query parameter this route doesn’t take, or a currency that isn’t ISO 4217",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -1179,7 +1187,7 @@
             }
           },
           "403": {
-            "description": "The listing exists, but isn’t enabled for you: drop it from your catalogue",
+            "description": "The listing exists, but isn’t active or isn’t enabled for you: drop it from your catalogue",
             "content": {
               "application/json": {
                 "schema": {
@@ -1251,6 +1259,16 @@
               }
             }
           },
+          "400": {
+            "description": "The ID isn’t a UUID, a query parameter this route doesn’t take, or a currency that isn’t ISO 4217",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -1262,7 +1280,7 @@
             }
           },
           "403": {
-            "description": "The listing exists, but isn’t enabled for you: drop it from your catalogue",
+            "description": "The listing exists, but isn’t active or isn’t enabled for you: drop it from your catalogue",
             "content": {
               "application/json": {
                 "schema": {
@@ -1657,7 +1675,7 @@
             }
           },
           "403": {
-            "description": "The listing exists, but isn’t enabled for you: drop it from your catalogue",
+            "description": "The listing exists, but isn’t active or isn’t enabled for you: drop it from your catalogue",
             "content": {
               "application/json": {
                 "schema": {
@@ -1757,7 +1775,7 @@
             }
           },
           "403": {
-            "description": "The listing is not enabled for the partner, or the partner is not EXTERNAL: its guests pay OnSeason, so it books with POST /api/v1/checkout",
+            "description": "The listing isn’t active or isn’t enabled for the partner, or the partner is not EXTERNAL: its guests pay OnSeason, so it books with POST /api/v1/checkout",
             "content": {
               "application/json": {
                 "schema": {
@@ -2216,7 +2234,7 @@
             }
           },
           "403": {
-            "description": "A partner key: the listing is not enabled for it",
+            "description": "A partner key: the listing isn’t active or isn’t enabled for it",
             "content": {
               "application/json": {
                 "schema": {
@@ -3744,13 +3762,6 @@
             "example": "The guest left the payment page"
           }
         }
-      },
-      "Status": {
-        "type": "string",
-        "enum": [
-          "ACTIVE",
-          "INACTIVE"
-        ]
       },
       "RefundSummary": {
         "type": "object",

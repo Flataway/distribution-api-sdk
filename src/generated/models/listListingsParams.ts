@@ -5,17 +5,11 @@
  * The API for a distribution partner: everything its own key (x-calry-api-key) can call.
  * OpenAPI spec version: 1.0
  */
-import type { ListListingsListingType } from './listListingsListingType';
 import type { ListListingsSort } from './listListingsSort';
-import type { Status } from './status';
 
 export type ListListingsParams = {
   /** Currency code for displaying pricing (ISO 4217) */
   displayCurrency?: string;
-  /** Filter listings by status */
-  status?: Status;
-  /** Filter by listing source */
-  listingType?: ListListingsListingType;
   /** Ordering of the result. 'name' orders alphabetically by listing name. Omitted: the default recently-updated-first order. */
   sort?: ListListingsSort;
   /**
