@@ -60,4 +60,4 @@ The Update spec workflow pulls the partner spec from Zepl's main branch every da
 ## Changesets and releases
 
 - Every change partners can notice gets a changeset: run `pnpm changeset`, pick patch or minor (0.x: minor for anything that breaks), and describe the change for partners.
-- Never edit `CHANGELOG.md`, the version in `package.json` or `src/core/version.ts` by hand. The Release workflow does all three in its "Version Packages" pull request, and merging that pull request publishes to npm.
+- Never edit `CHANGELOG.md`, the version in `package.json` or `src/core/version.ts` by hand. The Release workflow does all three in its release pull request ("Release @onseason/distribution-api-sdk <version>"), and merging that pull request publishes to npm.

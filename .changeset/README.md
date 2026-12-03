@@ -8,9 +8,9 @@ for the people using the SDK. Add one with:
 pnpm changeset
 ```
 
-On `main`, the release workflow gathers them into a "Version Packages" pull
-request (the new version and CHANGELOG.md). Merging that pull request
-publishes to npm.
+On `main`, the release workflow gathers them into a release pull request,
+"Release @onseason/distribution-api-sdk <version>" (the new version and
+CHANGELOG.md). Merging that pull request publishes to npm.
 
 - **patch**: a fix, nothing changes for callers.
 - **minor**: something new, or (before 1.0) a change callers must follow.

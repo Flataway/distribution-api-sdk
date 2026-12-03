@@ -32,11 +32,21 @@ jobs:
       - run: npm install -g npm@11
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      # The version the pending changesets release, for the pull request's
+      # title. Empty when none are pending: the step below then publishes.
+      - id: next
+        run: |
+          pnpm changeset status --output=changeset-status.json > /dev/null || true
+          version=$(node -p "try { require('./changeset-status.json').releases.find((r) => r.name === '@onseason/distribution-api-sdk')?.newVersion ?? '' } catch { '' }")
+          rm -f changeset-status.json
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: changesets/action@v2
         with:
           version-script: pnpm version-packages
           publish-script: pnpm release
           create-github-releases: true
+          pr-title: ${{ steps.next.outputs.version && format('Release @onseason/distribution-api-sdk {0}', steps.next.outputs.version) || 'Version Packages' }}
+          commit-message: ${{ steps.next.outputs.version && format('Release @onseason/distribution-api-sdk {0}', steps.next.outputs.version) || 'Version Packages' }}
         env:
           # No npm token: this repository is the package's trusted publisher
           # on npmjs.com (Flataway/distribution-api-sdk, release.yml), so

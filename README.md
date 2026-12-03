@@ -205,7 +205,7 @@ pnpm smoke         # real calls with a partner key (see .env.example)
 Versions come from [Changesets](https://changesets.dev):
 
 1. With a change partners should know about, run `pnpm changeset`: pick patch or minor, and describe the change for SDK users.
-2. On `main`, the Release workflow gathers the changesets into a "Version Packages" pull request: the new version, CHANGELOG.md, and `VERSION` in the code.
+2. On `main`, the Release workflow gathers the changesets into a release pull request, "Release @onseason/distribution-api-sdk <version>": the new version, CHANGELOG.md, and `VERSION` in the code.
 3. Merging that pull request publishes to npm, with provenance, through npm trusted publishing (no npm token stored).
 
 The first release is 0.1.0.
