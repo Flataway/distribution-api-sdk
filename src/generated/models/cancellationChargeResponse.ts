@@ -7,9 +7,14 @@
  */
 
 export interface CancellationChargeResponse {
+  /** The share of the booked total the cancellation terms keep, in percent */
   penaltyPercentage: number;
+  /** What the terms keep, in currency */
   penaltyAmount: number;
+  /** The share that goes back to the guest: 100 less penaltyPercentage */
   refundPercentage: number;
+  /** What goes back to the guest, in currency */
   refundAmount: number;
+  /** The reservation’s currency */
   currency: string;
 }

@@ -45,6 +45,11 @@ export type createCheckoutResponse400 = {
   status: 400
 }
 
+export type createCheckoutResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type createCheckoutResponse403 = {
   data: ErrorResponse
   status: 403
@@ -58,7 +63,7 @@ export type createCheckoutResponse429 = {
 export type createCheckoutResponseSuccess = (createCheckoutResponse201) & {
   headers: Headers;
 };
-export type createCheckoutResponseError = (createCheckoutResponse400 | createCheckoutResponse403 | createCheckoutResponse429) & {
+export type createCheckoutResponseError = (createCheckoutResponse400 | createCheckoutResponse401 | createCheckoutResponse403 | createCheckoutResponse429) & {
   headers: Headers;
 };
 
@@ -74,7 +79,7 @@ export const getCreateCheckoutUrl = () => {
 
 /**
  * Checks the dates live at the PMS and holds them for 30 minutes, then starts the payment with your payment method. LINK: send the guest to payment.url; the stay is booked once they pay. Calling it again with the same reference, or the same quote and guest, returns the same checkout.
- * @summary Start paying for a quote
+ * @summary Create a checkout
  */
 export const createCheckout = async (createCheckoutInput: CreateCheckoutInput, options?: Parameters<typeof onseasonFetch>[1]): Promise<createCheckoutResponse> => {
 
@@ -93,12 +98,19 @@ export type getCheckoutStatusResponse200 = {
   status: 200
 }
 
+export type getCheckoutStatusResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type getCheckoutStatusResponseSuccess = (getCheckoutStatusResponse200) & {
   headers: Headers;
 };
-;
+export type getCheckoutStatusResponseError = (getCheckoutStatusResponse401) & {
+  headers: Headers;
+};
 
-export type getCheckoutStatusResponse = (getCheckoutStatusResponseSuccess)
+export type getCheckoutStatusResponse = (getCheckoutStatusResponseSuccess | getCheckoutStatusResponseError)
 
 export const getGetCheckoutStatusUrl = (id: string,) => {
 
@@ -110,7 +122,7 @@ export const getGetCheckoutStatusUrl = (id: string,) => {
 
 /**
  * Where your checkout is. Poll it after the guest paid, until it is completed or failed.
- * @summary Where a checkout is
+ * @summary Get a checkout
  */
 export const getCheckoutStatus = async (id: string, options?: Parameters<typeof onseasonFetch>[1]): Promise<getCheckoutStatusResponse> => {
 
@@ -129,12 +141,19 @@ export type abandonCheckoutResponse200 = {
   status: 200
 }
 
+export type abandonCheckoutResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type abandonCheckoutResponseSuccess = (abandonCheckoutResponse200) & {
   headers: Headers;
 };
-;
+export type abandonCheckoutResponseError = (abandonCheckoutResponse401) & {
+  headers: Headers;
+};
 
-export type abandonCheckoutResponse = (abandonCheckoutResponseSuccess)
+export type abandonCheckoutResponse = (abandonCheckoutResponseSuccess | abandonCheckoutResponseError)
 
 export const getAbandonCheckoutUrl = (id: string,) => {
 
@@ -146,7 +165,7 @@ export const getAbandonCheckoutUrl = (id: string,) => {
 
 /**
  * The guest left before paying: gives the dates back and closes the payment page.
- * @summary The guest left before paying
+ * @summary Abandon a checkout
  */
 export const abandonCheckout = async (id: string,
     abandonCheckoutInput: AbandonCheckoutInput, options?: Parameters<typeof onseasonFetch>[1]): Promise<abandonCheckoutResponse> => {

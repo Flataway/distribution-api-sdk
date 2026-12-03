@@ -10,9 +10,9 @@ import * as zod from 'zod';
 export const CreateQuoteResponse = zod.object({
   "quoteId": zod.string().optional().describe('Opaque ID of the persisted quote.'),
   "quoteExpiresAt": zod.string().optional().describe('ISO-8601 expiry of the stored quote.'),
-  "listingID": zod.string().describe('ID of the listing the quote is for'),
-  "checkInDate": zod.string().describe('Check-in date'),
-  "checkOutDate": zod.string().describe('Check-out date'),
+  "listingID": zod.uuid().describe('ID of the listing the quote is for'),
+  "checkInDate": zod.iso.date().describe('Check-in date'),
+  "checkOutDate": zod.iso.date().describe('Check-out date'),
   "guests": zod.number().describe('Number of guests'),
   "currency": zod.string().describe('Currency code (ISO 4217)'),
   "totalPrice": zod.number().describe('Total price after all modifications'),
@@ -21,42 +21,42 @@ export const CreateQuoteResponse = zod.object({
   "basePrice": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }),
   "fees": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }).optional(),
   "taxes": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }).optional(),
   "discounts": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }).optional()
 }).describe('Price component breakdown'),
   "priceModifications": zod.object({
@@ -88,17 +88,17 @@ export const CreateQuoteResponse = zod.object({
   "originalBasePrice": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }).describe('Original base price component before modifications'),
   "promotionID": zod.string().optional().describe('ID of the applied promotion, if any'),
   "promotionName": zod.string().optional().describe('Name of the applied promotion, if any'),
-  "quoteToken": zod.string().optional().describe('The token that books this quote: with POST /checkout, or POST /reservation when you collect the money yourself. It fixes the price and terms, books once, and expires at quoteTokenExpiresAt (30 minutes).'),
-  "quoteTokenExpiresAt": zod.string().optional().describe('ISO-8601 expiry of the quoteToken.'),
+  "quoteToken": zod.string().describe('The token that books this quote: with POST /checkout, or POST /reservation when you collect the money yourself. It fixes the price and terms, books once, and expires at quoteTokenExpiresAt (30 minutes).'),
+  "quoteTokenExpiresAt": zod.string().describe('ISO-8601 expiry of the quoteToken.'),
   "cancellationPolicy": zod.object({
   "policyID": zod.string().nullable().describe('Null: the built-in non-refundable default'),
   "name": zod.string(),

@@ -25,7 +25,7 @@ export interface CheckoutStatusResponse {
      */
   reference: string | null;
   status: CheckoutStatusResponseStatus;
-  /** How the guest pays. Its fields depend on method. A card form’s clientSecret is only in the answer to POST /checkout. */
+  /** How the guest pays. Its fields depend on method. */
   payment: LinkCheckoutPayment;
   /** Whether abandon can be called now */
   canCancel: boolean;

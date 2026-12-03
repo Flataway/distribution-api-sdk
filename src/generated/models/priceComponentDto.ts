@@ -10,6 +10,6 @@ import type { PriceComponentDtoBreakdownItem } from './priceComponentDtoBreakdow
 export interface PriceComponentDto {
   /** Total amount for this price component */
   amount: number;
-  /** Breakdown of individual prices that make up this component */
+  /** The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line. */
   breakdown: PriceComponentDtoBreakdownItem[];
 }

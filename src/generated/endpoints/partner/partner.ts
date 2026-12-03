@@ -41,12 +41,19 @@ export type getPartnerResponse200 = {
   status: 200
 }
 
+export type getPartnerResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type getPartnerResponseSuccess = (getPartnerResponse200) & {
   headers: Headers;
 };
-;
+export type getPartnerResponseError = (getPartnerResponse401) & {
+  headers: Headers;
+};
 
-export type getPartnerResponse = (getPartnerResponseSuccess)
+export type getPartnerResponse = (getPartnerResponseSuccess | getPartnerResponseError)
 
 export const getGetPartnerUrl = () => {
 
@@ -58,7 +65,7 @@ export const getGetPartnerUrl = () => {
 
 /**
  * Your settings as a distribution partner: your payment method, your commission and the most you may set. A list of one.
- * @summary Your partner settings
+ * @summary Get your partner settings
  */
 export const getPartner = async ( options?: Parameters<typeof onseasonFetch>[1]): Promise<getPartnerResponse> => {
 
@@ -82,6 +89,11 @@ export type updatePartnerResponse400 = {
   status: 400
 }
 
+export type updatePartnerResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type updatePartnerResponse403 = {
   data: ErrorResponse
   status: 403
@@ -90,7 +102,7 @@ export type updatePartnerResponse403 = {
 export type updatePartnerResponseSuccess = (updatePartnerResponse200) & {
   headers: Headers;
 };
-export type updatePartnerResponseError = (updatePartnerResponse400 | updatePartnerResponse403) & {
+export type updatePartnerResponseError = (updatePartnerResponse400 | updatePartnerResponse401 | updatePartnerResponse403) & {
   headers: Headers;
 };
 
@@ -106,7 +118,7 @@ export const getUpdatePartnerUrl = () => {
 
 /**
  * For a partner’s own key: what a partner may set on itself, which is its commission. The commission is a percentage of what the guest pays less taxes, taken off the host’s payout. Quotes made from now on use it; a quote already made keeps the one it was made with. Answers with the partner’s settings, as GET /channels does for the same key.
- * @summary Change your commission
+ * @summary Set your commission
  */
 export const updatePartner = async (updatePartnerInput: UpdatePartnerInput, options?: Parameters<typeof onseasonFetch>[1]): Promise<updatePartnerResponse> => {
 
@@ -125,6 +137,11 @@ export type getPartnerSetupResponse200 = {
   status: 200
 }
 
+export type getPartnerSetupResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type getPartnerSetupResponse403 = {
   data: ErrorResponse
   status: 403
@@ -133,7 +150,7 @@ export type getPartnerSetupResponse403 = {
 export type getPartnerSetupResponseSuccess = (getPartnerSetupResponse200) & {
   headers: Headers;
 };
-export type getPartnerSetupResponseError = (getPartnerSetupResponse403) & {
+export type getPartnerSetupResponseError = (getPartnerSetupResponse401 | getPartnerSetupResponse403) & {
   headers: Headers;
 };
 
@@ -149,7 +166,7 @@ export const getGetPartnerSetupUrl = () => {
 
 /**
  * Checks your key’s expiry, your webhook, the listings you can sell and your payment method. It only reports: it blocks no other call.
- * @summary Whether your setup is ready to go live
+ * @summary Check your setup
  */
 export const getPartnerSetup = async ( options?: Parameters<typeof onseasonFetch>[1]): Promise<getPartnerSetupResponse> => {
 
@@ -168,6 +185,11 @@ export type getPartnerLedgerResponse200 = {
   status: 200
 }
 
+export type getPartnerLedgerResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type getPartnerLedgerResponse403 = {
   data: ErrorResponse
   status: 403
@@ -176,7 +198,7 @@ export type getPartnerLedgerResponse403 = {
 export type getPartnerLedgerResponseSuccess = (getPartnerLedgerResponse200) & {
   headers: Headers;
 };
-export type getPartnerLedgerResponseError = (getPartnerLedgerResponse403) & {
+export type getPartnerLedgerResponseError = (getPartnerLedgerResponse401 | getPartnerLedgerResponse403) & {
   headers: Headers;
 };
 
@@ -199,7 +221,7 @@ export const getGetPartnerLedgerUrl = (params?: GetPartnerLedgerParams,) => {
 
 /**
  * For a partner’s own key: its commission on each booking and what refunds took back, newest first, with what it is owed per currency.
- * @summary Your commission ledger
+ * @summary Get your commission ledger
  */
 export const getPartnerLedger = async (params?: GetPartnerLedgerParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<getPartnerLedgerResponse> => {
 

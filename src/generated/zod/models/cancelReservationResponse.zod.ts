@@ -8,19 +8,19 @@
 import * as zod from 'zod';
 
 export const CancelReservationResponse = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "status": zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'CANCELLATION_PENDING', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED']),
   "cancelledAt": zod.iso.datetime({"offset":true}).nullable(),
   "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullable().describe('CHANNEL: you cancelled it.'),
   "cancellationCharge": zod.union([zod.object({
-  "penaltyPercentage": zod.number(),
-  "penaltyAmount": zod.number(),
-  "refundPercentage": zod.number(),
-  "refundAmount": zod.number(),
-  "currency": zod.string()
+  "penaltyPercentage": zod.number().describe('The share of the booked total the cancellation terms keep, in percent'),
+  "penaltyAmount": zod.number().describe('What the terms keep, in currency'),
+  "refundPercentage": zod.number().describe('The share that goes back to the guest: 100 less penaltyPercentage'),
+  "refundAmount": zod.number().describe('What goes back to the guest, in currency'),
+  "currency": zod.string().describe('The reservation’s currency')
 }),zod.null()]).describe('What the booked terms charge for this cancellation, at the moment it was requested. Null unless the guest or a partner cancelled a reservation that has terms.'),
   "refund": zod.object({
-  "amountCents": zod.number().describe('Given back, minor units'),
+  "amountCents": zod.int().describe('Given back, minor units'),
   "amount": zod.number().describe('Given back, major units'),
   "currency": zod.string(),
   "status": zod.enum(['succeeded', 'pending', 'none']).describe('succeeded: the refund is on its way to the guest. pending: the payment provider refused it for now, and OnSeason retries. none: nothing to give back.')

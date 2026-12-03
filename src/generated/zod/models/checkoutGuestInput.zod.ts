@@ -7,11 +7,22 @@
  */
 import * as zod from 'zod';
 
+export const checkoutGuestInputFirstNameMin = 1;
+export const checkoutGuestInputFirstNameMax = 100;
+
+export const checkoutGuestInputLastNameMin = 1;
+export const checkoutGuestInputLastNameMax = 100;
+
+export const checkoutGuestInputEmailMax = 255;
+
+export const checkoutGuestInputPhoneMax = 40;
+
+
 export const CheckoutGuestInput = zod.object({
-  "firstName": zod.string(),
-  "lastName": zod.string(),
-  "email": zod.string(),
-  "phone": zod.string().optional(),
+  "firstName": zod.string().min(checkoutGuestInputFirstNameMin).max(checkoutGuestInputFirstNameMax),
+  "lastName": zod.string().min(checkoutGuestInputLastNameMin).max(checkoutGuestInputLastNameMax),
+  "email": zod.string().max(checkoutGuestInputEmailMax),
+  "phone": zod.string().max(checkoutGuestInputPhoneMax).optional(),
   "address": zod.record(zod.string(), zod.string()).optional().describe('The guest address as the site collects it (line1, city, postalCode, country)')
 })
 

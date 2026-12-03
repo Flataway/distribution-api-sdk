@@ -64,10 +64,15 @@ export type createReservationResponse409 = {
   status: 409
 }
 
+export type createReservationResponse422 = {
+  data: ErrorResponse
+  status: 422
+}
+
 export type createReservationResponseSuccess = (createReservationResponse201) & {
   headers: Headers;
 };
-export type createReservationResponseError = (createReservationResponse400 | createReservationResponse401 | createReservationResponse403 | createReservationResponse409) & {
+export type createReservationResponseError = (createReservationResponse400 | createReservationResponse401 | createReservationResponse403 | createReservationResponse409 | createReservationResponse422) & {
   headers: Headers;
 };
 
@@ -90,7 +95,7 @@ export const getCreateReservationUrl = (params?: CreateReservationParams,) => {
 
 /**
  * Books a stay from your quote, when you collect the money from the guest yourself (payment method EXTERNAL). No payment is taken here. If your guests pay OnSeason (LINK), book with POST /api/v1/checkout instead: this answers 403.
- * @summary Create a new reservation
+ * @summary Create a reservation
  */
 export const createReservation = async (createReservationRequest: CreateReservationRequest,
     params?: CreateReservationParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<createReservationResponse> => {
@@ -146,7 +151,7 @@ export const getListReservationsUrl = (params?: ListReservationsParams,) => {
 
 /**
  * The bookings you made, newest first, a page at a time, with optional filters for listing, status, and check-in/check-out dates.
- * @summary Get all reservations
+ * @summary List reservations
  */
 export const listReservations = async (params?: ListReservationsParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<listReservationsResponse> => {
 
@@ -269,7 +274,7 @@ export const getGetReservationUrl = (id: string,
 
 /**
  * Retrieves a reservation by ID.
- * @summary Get a reservation by ID
+ * @summary Get a reservation
  */
 export const getReservation = async (id: string,
     params?: GetReservationParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<getReservationResponse> => {

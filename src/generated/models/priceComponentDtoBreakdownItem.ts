@@ -7,9 +7,14 @@
  */
 
 export type PriceComponentDtoBreakdownItem = {
+  /** What the line is */
   name?: string;
+  /** More about the line, such as the night it covers */
   description?: string;
+  /** The line’s amount, in the quote’s currency. Negative on a discount line. */
   price?: number;
+  /** The PMS’s ID for the line */
   id?: string;
+  /** The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax */
   type?: string;
 };

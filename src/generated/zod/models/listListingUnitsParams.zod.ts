@@ -7,43 +7,8 @@
  */
 import * as zod from 'zod';
 
-export const listListingUnitsParamsSearchMax = 100;
-
-export const listListingUnitsParamsGuestsMin = 1;
-export const listListingUnitsParamsGuestsMax = 100;
-
-export const listListingUnitsParamsBedroomCountMin = 0;
-export const listListingUnitsParamsBedroomCountMax = 20;
-
-export const listListingUnitsParamsBathroomCountMin = 0;
-export const listListingUnitsParamsBathroomCountMax = 20;
-
-export const listListingUnitsParamsRadiusMin = 0.1;
-export const listListingUnitsParamsRadiusMax = 100;
-
-export const listListingUnitsParamsPageMin = 1;
-
-export const listListingUnitsParamsLimitMin = 1;
-export const listListingUnitsParamsLimitMax = 100;
-
-
 export const ListListingUnitsParams = zod.object({
-  "displayCurrency": zod.string().optional(),
-  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional(),
-  "listingType": zod.enum(['imported', 'self']).optional(),
-  "sort": zod.enum(['rank', 'name']).optional(),
-  "search": zod.string().max(listListingUnitsParamsSearchMax).optional(),
-  "guests": zod.number().min(listListingUnitsParamsGuestsMin).max(listListingUnitsParamsGuestsMax).optional(),
-  "bedroomCount": zod.number().min(listListingUnitsParamsBedroomCountMin).max(listListingUnitsParamsBedroomCountMax).optional(),
-  "bathroomCount": zod.number().min(listListingUnitsParamsBathroomCountMin).max(listListingUnitsParamsBathroomCountMax).optional(),
-  "amenities": zod.array(zod.string()).optional(),
-  "petFriendly": zod.boolean().optional(),
-  "propertyType": zod.array(zod.string()).optional(),
-  "tags": zod.array(zod.string()).optional(),
-  "location": zod.string().optional(),
-  "radius": zod.number().min(listListingUnitsParamsRadiusMin).max(listListingUnitsParamsRadiusMax).optional(),
-  "page": zod.number().min(listListingUnitsParamsPageMin).optional(),
-  "limit": zod.number().min(listListingUnitsParamsLimitMin).max(listListingUnitsParamsLimitMax).optional()
+  "displayCurrency": zod.string().optional()
 })
 
 export type ListListingUnitsParams = zod.input<typeof ListListingUnitsParams>;

@@ -12,17 +12,29 @@ export interface CreateCheckoutInput {
   /** The quote token from POST /quote. It fixes the stay, the price and the cancellation terms. */
   quoteToken: string;
   guest: CheckoutGuestInput;
-  /** A single stay: adults (default: all the quoted guests) */
+  /**
+     * A single stay: adults (default: all the quoted guests)
+     * @minimum 1
+     */
   adults?: number;
   children?: number;
   infants?: number;
   pets?: number;
-  /** The guest’s comments, passed to the PMS */
+  /**
+     * The guest’s comments, passed to the PMS
+     * @maxLength 2000
+     */
   notes?: string;
   /** How the guest pays. Not needed today: left out, you get the payment method you were set up with. */
   payment?: CheckoutPaymentInput;
-  /** Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked. */
+  /**
+     * Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked.
+     * @maxLength 255
+     */
   reference?: string;
-  /** Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost. */
+  /**
+     * Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.
+     * @maxLength 2000
+     */
   returnURL: string;
 }

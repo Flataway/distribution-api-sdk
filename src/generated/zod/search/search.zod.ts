@@ -10,7 +10,7 @@ import * as zod from 'zod';
 
 /**
  * Searches available listings using booking criteria such as dates, guest count, location, and amenities.
- * @summary Search for listings
+ * @summary Search listings
  */
 export const searchListingsQueryRadiusMin = 0;
 
@@ -57,15 +57,15 @@ export const SearchListingsQueryParams = zod.object({
 })
 
 export const SearchListingsResponse = zod.object({
-  "checkInDate": zod.string().optional().describe('Check-in date for the search. Missing when the search gave no dates.'),
-  "checkOutDate": zod.string().optional().describe('Check-out date for the search. Missing when the search gave no dates.'),
+  "checkInDate": zod.iso.date().optional().describe('Check-in date for the search. Missing when the search gave no dates.'),
+  "checkOutDate": zod.iso.date().optional().describe('Check-out date for the search. Missing when the search gave no dates.'),
   "location": zod.string().optional().describe('Location coordinates used in the search'),
   "radius": zod.number().optional().describe('Search radius in kilometers'),
   "guests": zod.number().optional().describe('Number of guests specified in the search'),
   "amenities": zod.array(zod.string()).optional().describe('Amenities specified in the search'),
   "promotionID": zod.string().optional().describe('Promotion ID used in the search'),
   "listings": zod.array(zod.object({
-  "id": zod.string().describe('Unique identifier for the listing'),
+  "id": zod.uuid().describe('Unique identifier for the listing'),
   "name": zod.string().describe('Name of the listing'),
   "description": zod.string().optional().describe('Description of the listing'),
   "address": zod.object({
@@ -167,7 +167,7 @@ export const SearchListingsResponse = zod.object({
 
 /**
  * Searches available listings by providing a list of listing IDs, along with optional booking criteria such as dates, guest count, and currency.
- * @summary Search for listings by IDs
+ * @summary Search listings by ID
  */
 export const searchListingsByIdsBodyGuestsOneMin = 1;
 
@@ -185,7 +185,7 @@ export const searchListingsByIdsBodyLimitMax = 100;
 
 
 export const SearchListingsByIdsBody = zod.object({
-  "listingIDs": zod.array(zod.string()).describe('Array of listing IDs to search'),
+  "listingIDs": zod.array(zod.uuid()).describe('Array of listing IDs to search'),
   "checkInDate": zod.iso.date().optional().describe('Check-in date for the stay'),
   "checkOutDate": zod.iso.date().optional().describe('Check-out date for the stay'),
   "guests": zod.union([zod.int().min(searchListingsByIdsBodyGuestsOneMin),zod.object({
@@ -198,15 +198,15 @@ export const SearchListingsByIdsBody = zod.object({
 })
 
 export const SearchListingsByIdsResponse = zod.object({
-  "checkInDate": zod.string().optional().describe('Check-in date for the search. Missing when the search gave no dates.'),
-  "checkOutDate": zod.string().optional().describe('Check-out date for the search. Missing when the search gave no dates.'),
+  "checkInDate": zod.iso.date().optional().describe('Check-in date for the search. Missing when the search gave no dates.'),
+  "checkOutDate": zod.iso.date().optional().describe('Check-out date for the search. Missing when the search gave no dates.'),
   "location": zod.string().optional().describe('Location coordinates used in the search'),
   "radius": zod.number().optional().describe('Search radius in kilometers'),
   "guests": zod.number().optional().describe('Number of guests specified in the search'),
   "amenities": zod.array(zod.string()).optional().describe('Amenities specified in the search'),
   "promotionID": zod.string().optional().describe('Promotion ID used in the search'),
   "listings": zod.array(zod.object({
-  "id": zod.string().describe('Unique identifier for the listing'),
+  "id": zod.uuid().describe('Unique identifier for the listing'),
   "name": zod.string().describe('Name of the listing'),
   "description": zod.string().optional().describe('Description of the listing'),
   "address": zod.object({

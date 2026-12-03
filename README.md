@@ -74,7 +74,7 @@ Start a checkout and send the guest to its payment page. The stay is booked a fe
 
 ```ts
 const checkout = await onseason.checkouts.create({
-    quoteToken: quote.quoteToken!, // every quote has one: a quote that can't be booked fails instead
+    quoteToken: quote.quoteToken,
     guest: { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com' },
     reference: 'your-order-123', // sending it again returns the same checkout
     returnURL: 'https://your-site.example/booking',

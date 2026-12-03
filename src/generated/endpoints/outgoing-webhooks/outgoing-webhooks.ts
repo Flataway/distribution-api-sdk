@@ -70,7 +70,7 @@ export const getCreateOutgoingWebhookAppUrl = () => {
 
 /**
  * Creates your webhook app: one https URL and the events it receives. The answer shows its signing secret once: store it. You have one app.
- * @summary Create outgoing webhook app
+ * @summary Create your webhook
  */
 export const createOutgoingWebhookApp = async (createOutgoingWebhookAppDto: CreateOutgoingWebhookAppDto, options?: Parameters<typeof onseasonFetch>[1]): Promise<createOutgoingWebhookAppResponse> => {
 
@@ -118,7 +118,7 @@ export const getGetOutgoingWebhookAppUrl = () => {
 
 /**
  * Retrieves your webhook app.
- * @summary Get outgoing webhook app
+ * @summary Get your webhook
  */
 export const getOutgoingWebhookApp = async ( options?: Parameters<typeof onseasonFetch>[1]): Promise<getOutgoingWebhookAppResponse> => {
 
@@ -166,7 +166,7 @@ export const getUpdateOutgoingWebhookAppUrl = () => {
 
 /**
  * Updates your webhook app: its URL and events. Its signing secret stays the same.
- * @summary Update outgoing webhook app
+ * @summary Update your webhook
  */
 export const updateOutgoingWebhookApp = async (updateOutgoingWebhookAppDto: UpdateOutgoingWebhookAppDto, options?: Parameters<typeof onseasonFetch>[1]): Promise<updateOutgoingWebhookAppResponse> => {
 
@@ -214,7 +214,7 @@ export const getDeleteOutgoingWebhookAppUrl = () => {
 
 /**
  * Deletes your webhook app and stops its deliveries. Events not delivered yet are dropped.
- * @summary Delete outgoing webhook app
+ * @summary Delete your webhook
  */
 export const deleteOutgoingWebhookApp = async ( options?: Parameters<typeof onseasonFetch>[1]): Promise<deleteOutgoingWebhookAppResponse> => {
 
@@ -238,6 +238,11 @@ export type rotateOutgoingWebhookSecretResponse400 = {
   status: 400
 }
 
+export type rotateOutgoingWebhookSecretResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type rotateOutgoingWebhookSecretResponse404 = {
   data: ErrorResponse
   status: 404
@@ -246,7 +251,7 @@ export type rotateOutgoingWebhookSecretResponse404 = {
 export type rotateOutgoingWebhookSecretResponseSuccess = (rotateOutgoingWebhookSecretResponse200) & {
   headers: Headers;
 };
-export type rotateOutgoingWebhookSecretResponseError = (rotateOutgoingWebhookSecretResponse400 | rotateOutgoingWebhookSecretResponse404) & {
+export type rotateOutgoingWebhookSecretResponseError = (rotateOutgoingWebhookSecretResponse400 | rotateOutgoingWebhookSecretResponse401 | rotateOutgoingWebhookSecretResponse404) & {
   headers: Headers;
 };
 
@@ -262,7 +267,7 @@ export const getRotateOutgoingWebhookSecretUrl = () => {
 
 /**
  * For a secret that leaked or was lost. The old one stops working at once.
- * @summary Replace a partner app’s signing secret
+ * @summary Replace your webhook secret
  */
 export const rotateOutgoingWebhookSecret = async ( options?: Parameters<typeof onseasonFetch>[1]): Promise<rotateOutgoingWebhookSecretResponse> => {
 
@@ -286,10 +291,15 @@ export type sendOutgoingWebhookTestResponse400 = {
   status: 400
 }
 
+export type sendOutgoingWebhookTestResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type sendOutgoingWebhookTestResponseSuccess = (sendOutgoingWebhookTestResponse202) & {
   headers: Headers;
 };
-export type sendOutgoingWebhookTestResponseError = (sendOutgoingWebhookTestResponse400) & {
+export type sendOutgoingWebhookTestResponseError = (sendOutgoingWebhookTestResponse400 | sendOutgoingWebhookTestResponse401) & {
   headers: Headers;
 };
 
@@ -305,7 +315,7 @@ export const getSendOutgoingWebhookTestUrl = () => {
 
 /**
  * Sends a channel.test event to your webhook URL, the way every event goes and signed the same way, whatever events your app lists. Use it to check your signature code before going live. The answer comes at once; the delivery follows, retried like any other.
- * @summary Send a test event to your webhook
+ * @summary Send a test delivery
  */
 export const sendOutgoingWebhookTest = async ( options?: Parameters<typeof onseasonFetch>[1]): Promise<sendOutgoingWebhookTestResponse> => {
 

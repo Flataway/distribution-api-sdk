@@ -9,8 +9,8 @@ import * as zod from 'zod';
 
 export const PaginatedAvailabilityResponse = zod.object({
   "data": zod.array(zod.object({
-  "id": zod.string().describe('Unique identifier of the availability record'),
-  "date": zod.string().describe('Date of availability (YYYY-MM-DD format)'),
+  "id": zod.uuid().describe('Unique identifier of the availability record'),
+  "date": zod.iso.date().describe('Date of availability (YYYY-MM-DD format)'),
   "status": zod.enum(['AVAILABLE', 'NOT_AVAILABLE']).describe('Status of availability for this date'),
   "price": zod.number().describe('Price for this date after any modifications'),
   "minimumNights": zod.number().describe('Minimum number of nights required for a stay starting on this date'),
@@ -36,7 +36,7 @@ export const PaginatedAvailabilityResponse = zod.object({
   "id": zod.string().optional(),
   "providerUnitID": zod.string().optional(),
   "name": zod.string().optional()
-}).describe('Unit information for this availability')
+}).optional().describe('The unit this date is for. Absent with aggregate, where a date stands for all the units.')
 })).describe('Availability Records'),
   "meta": zod.object({
   "total": zod.number().describe('Total number of items available'),

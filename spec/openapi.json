@@ -27,6 +27,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Not enough permission",
             "content": {
@@ -43,7 +53,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Create API Key",
+        "summary": "Create an API key",
         "tags": [
           "API Key"
         ]
@@ -65,6 +75,16 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -72,7 +92,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "List API Keys",
+        "summary": "List your API keys",
         "tags": [
           "API Key"
         ]
@@ -87,7 +107,9 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "description": "The API key’s ID",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -95,6 +117,16 @@
         "responses": {
           "200": {
             "description": "No body: the API key was deleted."
+          },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "403": {
             "description": "Not enough permission",
@@ -112,7 +144,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Delete API Key",
+        "summary": "Delete an API key",
         "tags": [
           "API Key"
         ]
@@ -129,6 +161,7 @@
             "in": "path",
             "description": "Unique identifier of the listing",
             "schema": {
+              "format": "uuid",
               "example": "123e4567-e89b-12d3-a456-426614174000",
               "type": "string"
             }
@@ -137,7 +170,7 @@
             "name": "startDate",
             "required": false,
             "in": "query",
-            "description": "Start date for availability period (ISO format)",
+            "description": "The first date to include, YYYY-MM-DD. Send it with endDate.",
             "schema": {
               "format": "date",
               "example": "2025-04-01",
@@ -148,7 +181,7 @@
             "name": "endDate",
             "required": false,
             "in": "query",
-            "description": "End date for availability period (ISO format)",
+            "description": "The last date to include, YYYY-MM-DD: a stay of 10–13 August is startDate 2025-08-10 and endDate 2025-08-12, its last night. Send it with startDate: one without the other is refused with 400.",
             "schema": {
               "format": "date",
               "example": "2025-12-31",
@@ -224,6 +257,18 @@
               "example": true,
               "type": "boolean"
             }
+          },
+          {
+            "name": "unitIds",
+            "required": false,
+            "in": "query",
+            "description": "With aggregate: count only these units, for a calendar of one room type. Repeat the parameter for several: unitIds=…&unitIds=….",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         ],
         "responses": {
@@ -257,8 +302,18 @@
               }
             }
           },
+          "403": {
+            "description": "The listing exists, but isn’t enabled for you: drop it from your catalogue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "Listing not found",
+            "description": "No listing with this ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -273,7 +328,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Get availability for a listing",
+        "summary": "Get a listing’s availability",
         "tags": [
           "Availability"
         ]
@@ -290,6 +345,7 @@
             "in": "path",
             "description": "Unique identifier of the listing",
             "schema": {
+              "format": "uuid",
               "example": "123e4567-e89b-12d3-a456-426614174000",
               "type": "string"
             }
@@ -348,8 +404,18 @@
               }
             }
           },
+          "403": {
+            "description": "The listing exists, but isn’t enabled for you: drop it from your catalogue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "Listing not found",
+            "description": "No listing with this ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -364,7 +430,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Get units free for a whole date range, grouped by room type",
+        "summary": "List units free for a stay",
         "tags": [
           "Availability"
         ]
@@ -388,6 +454,16 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -395,7 +471,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Your partner settings",
+        "summary": "Get your partner settings",
         "tags": [
           "Partner"
         ]
@@ -416,7 +492,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "Your partner settings, with the new commission",
             "content": {
               "application/json": {
                 "schema": {
@@ -435,40 +511,12 @@
               }
             }
           },
-          "403": {
-            "description": "Not a partner’s key",
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "x-calry-api-key": []
-          }
-        ],
-        "summary": "Change your commission",
-        "tags": [
-          "Partner"
-        ]
-      }
-    },
-    "/api/v1/channels/setup": {
-      "get": {
-        "description": "Checks your key’s expiry, your webhook, the listings you can sell and your payment method. It only reports: it blocks no other call.",
-        "operationId": "getPartnerSetup",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PartnerSetupResponse"
                 }
               }
             }
@@ -489,7 +537,55 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Whether your setup is ready to go live",
+        "summary": "Set your commission",
+        "tags": [
+          "Partner"
+        ]
+      }
+    },
+    "/api/v1/channels/setup": {
+      "get": {
+        "description": "Checks your key’s expiry, your webhook, the listings you can sell and your payment method. It only reports: it blocks no other call.",
+        "operationId": "getPartnerSetup",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Each check, and whether you’re ready to go live",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerSetupResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a partner’s key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-calry-api-key": []
+          }
+        ],
+        "summary": "Check your setup",
         "tags": [
           "Partner"
         ]
@@ -513,7 +609,10 @@
             "name": "limit",
             "required": false,
             "in": "query",
+            "description": "Entries per page",
             "schema": {
+              "minimum": 1,
+              "maximum": 500,
               "default": 100,
               "type": "number"
             }
@@ -521,11 +620,21 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "One page of your commission ledger",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PartnerLedgerPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -546,7 +655,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Your commission ledger",
+        "summary": "Get your commission ledger",
         "tags": [
           "Partner"
         ]
@@ -588,6 +697,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "403": {
             "description": "A partner that collects the money itself (EXTERNAL): it books with POST /api/v1/reservation",
             "content": {
@@ -614,7 +733,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Start paying for a quote",
+        "summary": "Create a checkout",
         "tags": [
           "Checkout"
         ]
@@ -629,18 +748,30 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "description": "The checkout’s ID",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Where the checkout stands, and its bookings once completed",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CheckoutStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -651,7 +782,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Where a checkout is",
+        "summary": "Get a checkout",
         "tags": [
           "Checkout"
         ]
@@ -666,7 +797,9 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "description": "The checkout’s ID",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -683,11 +816,21 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "The checkout, now cancelled. One already cancelled answers as it is",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CheckoutStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -698,7 +841,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "The guest left before paying",
+        "summary": "Abandon a checkout",
         "tags": [
           "Checkout"
         ]
@@ -927,7 +1070,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "List the listings you can sell",
+        "summary": "List listings",
         "tags": [
           "Listing"
         ]
@@ -981,7 +1124,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "List every destination city across the portfolio",
+        "summary": "List listing locations",
         "tags": [
           "Listing"
         ]
@@ -998,6 +1141,7 @@
             "in": "path",
             "description": "Unique identifier of the listing",
             "schema": {
+              "format": "uuid",
               "example": "123e4567-e89b-12d3-a456-426614174000",
               "type": "string"
             }
@@ -1010,180 +1154,6 @@
             "schema": {
               "example": "USD",
               "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "description": "Filter listings by status",
-            "schema": {
-              "example": "ACTIVE",
-              "type": "string",
-              "enum": [
-                "ACTIVE",
-                "INACTIVE"
-              ]
-            }
-          },
-          {
-            "name": "listingType",
-            "required": false,
-            "in": "query",
-            "description": "Filter by listing source",
-            "schema": {
-              "example": "imported",
-              "type": "string",
-              "enum": [
-                "imported",
-                "self"
-              ]
-            }
-          },
-          {
-            "name": "sort",
-            "required": false,
-            "in": "query",
-            "description": "Ordering of the result. 'name' orders alphabetically by listing name. Omitted: the default recently-updated-first order.",
-            "schema": {
-              "example": "rank",
-              "type": "string",
-              "enum": [
-                "rank",
-                "name"
-              ]
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "description": "Case-insensitive text search over the listing name and internal name. Whitespace-separated words must all match, in any order (\"comfort double studio\" matches \"Studio Modern Comfort Double\"). Applied before pagination, so `meta.total` counts matches.",
-            "schema": {
-              "maxLength": 100,
-              "example": "comfort double",
-              "type": "string"
-            }
-          },
-          {
-            "name": "guests",
-            "required": false,
-            "in": "query",
-            "description": "Minimum number of guests the listing can accommodate",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "type": "number"
-            }
-          },
-          {
-            "name": "bedroomCount",
-            "required": false,
-            "in": "query",
-            "description": "Number of bedrooms",
-            "schema": {
-              "minimum": 0,
-              "maximum": 20,
-              "type": "number"
-            }
-          },
-          {
-            "name": "bathroomCount",
-            "required": false,
-            "in": "query",
-            "description": "Number of bathrooms",
-            "schema": {
-              "minimum": 0,
-              "maximum": 20,
-              "type": "number"
-            }
-          },
-          {
-            "name": "amenities",
-            "required": false,
-            "in": "query",
-            "description": "Array of amenity IDs to filter by",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "petFriendly",
-            "required": false,
-            "in": "query",
-            "description": "Filter for pet-friendly listings",
-            "schema": {
-              "example": true,
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "propertyType",
-            "required": false,
-            "in": "query",
-            "description": "Filter by listing property type values such as Villa, Apartment, or House",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "tags",
-            "required": false,
-            "in": "query",
-            "description": "Filter by tag IDs",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "location",
-            "required": false,
-            "in": "query",
-            "description": "Location coordinates in format \"latitude,longitude\"",
-            "schema": {
-              "example": "37.7749,-122.4194",
-              "type": "string"
-            }
-          },
-          {
-            "name": "radius",
-            "required": false,
-            "in": "query",
-            "description": "Search radius in kilometers",
-            "schema": {
-              "minimum": 0.1,
-              "maximum": 100,
-              "type": "number"
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Page number for pagination",
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "Number of items per page",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "type": "number"
             }
           }
         ],
@@ -1208,8 +1178,18 @@
               }
             }
           },
+          "403": {
+            "description": "The listing exists, but isn’t enabled for you: drop it from your catalogue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "Listing not found",
+            "description": "No listing with this ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -1224,7 +1204,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Get listing by ID",
+        "summary": "Get a listing",
         "tags": [
           "Listing"
         ]
@@ -1241,6 +1221,7 @@
             "in": "path",
             "description": "Unique identifier of the listing",
             "schema": {
+              "format": "uuid",
               "example": "123e4567-e89b-12d3-a456-426614174000",
               "type": "string"
             }
@@ -1253,180 +1234,6 @@
             "schema": {
               "example": "USD",
               "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "description": "Filter listings by status",
-            "schema": {
-              "example": "ACTIVE",
-              "type": "string",
-              "enum": [
-                "ACTIVE",
-                "INACTIVE"
-              ]
-            }
-          },
-          {
-            "name": "listingType",
-            "required": false,
-            "in": "query",
-            "description": "Filter by listing source",
-            "schema": {
-              "example": "imported",
-              "type": "string",
-              "enum": [
-                "imported",
-                "self"
-              ]
-            }
-          },
-          {
-            "name": "sort",
-            "required": false,
-            "in": "query",
-            "description": "Ordering of the result. 'name' orders alphabetically by listing name. Omitted: the default recently-updated-first order.",
-            "schema": {
-              "example": "rank",
-              "type": "string",
-              "enum": [
-                "rank",
-                "name"
-              ]
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "description": "Case-insensitive text search over the listing name and internal name. Whitespace-separated words must all match, in any order (\"comfort double studio\" matches \"Studio Modern Comfort Double\"). Applied before pagination, so `meta.total` counts matches.",
-            "schema": {
-              "maxLength": 100,
-              "example": "comfort double",
-              "type": "string"
-            }
-          },
-          {
-            "name": "guests",
-            "required": false,
-            "in": "query",
-            "description": "Minimum number of guests the listing can accommodate",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "type": "number"
-            }
-          },
-          {
-            "name": "bedroomCount",
-            "required": false,
-            "in": "query",
-            "description": "Number of bedrooms",
-            "schema": {
-              "minimum": 0,
-              "maximum": 20,
-              "type": "number"
-            }
-          },
-          {
-            "name": "bathroomCount",
-            "required": false,
-            "in": "query",
-            "description": "Number of bathrooms",
-            "schema": {
-              "minimum": 0,
-              "maximum": 20,
-              "type": "number"
-            }
-          },
-          {
-            "name": "amenities",
-            "required": false,
-            "in": "query",
-            "description": "Array of amenity IDs to filter by",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "petFriendly",
-            "required": false,
-            "in": "query",
-            "description": "Filter for pet-friendly listings",
-            "schema": {
-              "example": true,
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "propertyType",
-            "required": false,
-            "in": "query",
-            "description": "Filter by listing property type values such as Villa, Apartment, or House",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "tags",
-            "required": false,
-            "in": "query",
-            "description": "Filter by tag IDs",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "location",
-            "required": false,
-            "in": "query",
-            "description": "Location coordinates in format \"latitude,longitude\"",
-            "schema": {
-              "example": "37.7749,-122.4194",
-              "type": "string"
-            }
-          },
-          {
-            "name": "radius",
-            "required": false,
-            "in": "query",
-            "description": "Search radius in kilometers",
-            "schema": {
-              "minimum": 0.1,
-              "maximum": 100,
-              "type": "number"
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Page number for pagination",
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "Number of items per page",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "type": "number"
             }
           }
         ],
@@ -1454,8 +1261,18 @@
               }
             }
           },
+          "403": {
+            "description": "The listing exists, but isn’t enabled for you: drop it from your catalogue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "Listing not found",
+            "description": "No listing with this ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -1470,7 +1287,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Get units for a listing",
+        "summary": "List a listing’s units",
         "tags": [
           "Listing"
         ]
@@ -1528,7 +1345,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Create outgoing webhook app",
+        "summary": "Create your webhook",
         "tags": [
           "Outgoing Webhooks"
         ]
@@ -1574,7 +1391,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Get outgoing webhook app",
+        "summary": "Get your webhook",
         "tags": [
           "Outgoing Webhooks"
         ]
@@ -1630,7 +1447,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Update outgoing webhook app",
+        "summary": "Update your webhook",
         "tags": [
           "Outgoing Webhooks"
         ]
@@ -1669,7 +1486,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Delete outgoing webhook app",
+        "summary": "Delete your webhook",
         "tags": [
           "Outgoing Webhooks"
         ]
@@ -1682,7 +1499,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "The new signing secret, shown once: store it now",
             "content": {
               "application/json": {
                 "schema": {
@@ -1693,6 +1510,16 @@
           },
           "400": {
             "description": "The app has no signing secret of its own",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
             "content": {
               "application/json": {
                 "schema": {
@@ -1717,7 +1544,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Replace a partner app’s signing secret",
+        "summary": "Replace your webhook secret",
         "tags": [
           "Outgoing Webhooks"
         ]
@@ -1730,7 +1557,7 @@
         "parameters": [],
         "responses": {
           "202": {
-            "description": "",
+            "description": "The test event, on its way to your webhook",
             "content": {
               "application/json": {
                 "schema": {
@@ -1748,6 +1575,16 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthorized: the key is missing, wrong or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1755,7 +1592,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Send a test event to your webhook",
+        "summary": "Send a test delivery",
         "tags": [
           "Outgoing Webhooks"
         ]
@@ -1819,8 +1656,18 @@
               }
             }
           },
+          "403": {
+            "description": "The listing exists, but isn’t enabled for you: drop it from your catalogue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "Listing not found",
+            "description": "No listing with this ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -1830,7 +1677,7 @@
             }
           },
           "409": {
-            "description": "errorCode OFFER_NOT_AVAILABLE: the PMS no longer sells the offer named by offerID. Quote again without it and let the guest choose. With no errorCode: the property can’t be booked right now, so no price is offered for it.",
+            "description": "The property can’t be booked right now, so no price is offered for it. Offer the guest other dates or properties.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1928,6 +1775,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Your reservation may have been created: the PMS accepted the booking, but OnSeason couldn’t finish recording it. Don’t book again: send the reference in the message to OnSeason support.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1935,7 +1792,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Create a new reservation",
+        "summary": "Create a reservation",
         "tags": [
           "Reservation"
         ]
@@ -1960,6 +1817,7 @@
             "in": "query",
             "description": "Filter by listing ID",
             "schema": {
+              "format": "uuid",
               "example": "123e4567-e89b-12d3-a456-426614174000",
               "type": "string"
             }
@@ -2093,7 +1951,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Get all reservations",
+        "summary": "List reservations",
         "tags": [
           "Reservation"
         ]
@@ -2110,6 +1968,7 @@
             "in": "path",
             "description": "ID of the reservation to cancel",
             "schema": {
+              "format": "uuid",
               "example": "123e4567-e89b-12d3-a456-426614174000",
               "type": "string"
             }
@@ -2204,6 +2063,7 @@
             "in": "path",
             "description": "ID of the reservation to retrieve",
             "schema": {
+              "format": "uuid",
               "example": "123e4567-e89b-12d3-a456-426614174000",
               "type": "string"
             }
@@ -2266,7 +2126,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Get a reservation by ID",
+        "summary": "Get a reservation",
         "tags": [
           "Reservation"
         ]
@@ -2283,6 +2143,7 @@
             "in": "path",
             "description": "Listing ID from database",
             "schema": {
+              "format": "uuid",
               "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
               "type": "string"
             }
@@ -2380,7 +2241,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Get reviews for a specific listing",
+        "summary": "List a listing’s reviews",
         "tags": [
           "Reviews"
         ]
@@ -2745,7 +2606,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Search for listings",
+        "summary": "Search listings",
         "tags": [
           "Search"
         ]
@@ -2803,7 +2664,7 @@
             "x-calry-api-key": []
           }
         ],
-        "summary": "Search for listings by IDs",
+        "summary": "Search listings by ID",
         "tags": [
           "Search"
         ]
@@ -2819,27 +2680,43 @@
   "tags": [
     {
       "name": "Listing",
-      "description": "Listing endpoints"
+      "description": "The listings you can sell: their content, units, and locations"
     },
     {
       "name": "Availability",
-      "description": "Availability endpoints"
+      "description": "Day-by-day availability and prices, and the units free for a stay"
     },
     {
       "name": "Search",
-      "description": "Search endpoints"
+      "description": "Stays free for given dates, with their prices"
     },
     {
       "name": "Quote",
-      "description": "Quote endpoints"
+      "description": "The current price of a stay, its cancellation terms, and the token that books it"
+    },
+    {
+      "name": "Checkout",
+      "description": "Hold the dates, take the guest’s payment on OnSeason’s payment page, and book the stay"
     },
     {
       "name": "Reservation",
-      "description": "Reservation endpoints"
+      "description": "Bookings: make, read, list, and cancel them"
     },
     {
       "name": "Reviews",
-      "description": "Reviews endpoints"
+      "description": "Guests’ reviews of a listing"
+    },
+    {
+      "name": "Partner",
+      "description": "Your partner settings, commission, go-live check, and commission ledger"
+    },
+    {
+      "name": "Outgoing Webhooks",
+      "description": "Your webhook: where OnSeason sends events about your checkouts and bookings"
+    },
+    {
+      "name": "API Key",
+      "description": "Your API keys"
     }
   ],
   "servers": [],
@@ -2852,6 +2729,65 @@
       }
     },
     "schemas": {
+      "ValidationErrorDetail": {
+        "type": "object",
+        "properties": {
+          "property": {
+            "type": "string",
+            "example": "checkInDate"
+          },
+          "messages": {
+            "example": [
+              "checkInDate must be a valid ISO 8601 date string"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "property",
+          "messages"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "What went wrong, for a person to read. \"Validation Failed\" when the request did not pass validation.",
+            "example": "Listing not found"
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "A machine-readable reason, for refusals your own copy can explain. None of your calls sends one yet. New codes can be added: treat an unknown one like no code."
+          },
+          "details": {
+            "description": "The fields that failed validation; empty for any other error.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationErrorDetail"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-02T11:45:49.631Z"
+          },
+          "path": {
+            "type": "string",
+            "description": "The path that was called",
+            "example": "/api/v1/listing/abc"
+          }
+        },
+        "required": [
+          "message",
+          "details",
+          "timestamp",
+          "path"
+        ]
+      },
       "CreateApiKeyInput": {
         "type": "object",
         "properties": {
@@ -2908,6 +2844,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "format": "uuid",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
           "name": {
@@ -2946,6 +2883,7 @@
           },
           "channelID": {
             "type": "string",
+            "format": "uuid",
             "nullable": true,
             "description": "Your partner ID"
           }
@@ -3019,11 +2957,13 @@
         "properties": {
           "id": {
             "type": "string",
+            "format": "uuid",
             "description": "Unique identifier of the availability record",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
           "date": {
             "type": "string",
+            "format": "date",
             "description": "Date of availability (YYYY-MM-DD format)",
             "example": "2025-12-15"
           },
@@ -3076,7 +3016,7 @@
           },
           "unit": {
             "type": "object",
-            "description": "Unit information for this availability",
+            "description": "The unit this date is for. Absent with aggregate, where a date stands for all the units.",
             "properties": {
               "id": {
                 "type": "string",
@@ -3103,8 +3043,7 @@
           "checkInAllowed",
           "currency",
           "originalPrice",
-          "priceModifications",
-          "unit"
+          "priceModifications"
         ]
       },
       "PaginationMeta": {
@@ -3232,7 +3171,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string",
@@ -3338,31 +3278,36 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "type": {
             "type": "string",
             "enum": [
               "COMMISSION",
               "COMMISSION_REVERSAL"
-            ]
+            ],
+            "description": "COMMISSION: your commission on a booking. COMMISSION_REVERSAL: the share a refund took back. Entries are never changed or deleted; a commission of 0 adds none."
           },
           "currency": {
             "type": "string",
             "example": "EUR"
           },
           "amountCents": {
-            "type": "number",
+            "type": "integer",
             "description": "Signed minor units: + the partner is owed more"
           },
           "balanceAfterCents": {
-            "type": "number"
+            "type": "integer",
+            "description": "Your balance in this currency after this entry, in minor units"
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "description": "What the entry is for, with the booking code"
           },
           "reservationID": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "createdAt": {
             "format": "date-time",
@@ -3387,7 +3332,7 @@
             "example": "EUR"
           },
           "balanceCents": {
-            "type": "number",
+            "type": "integer",
             "description": "What OnSeason owes the partner in commission, minor units"
           },
           "balance": {
@@ -3431,19 +3376,25 @@
         "properties": {
           "firstName": {
             "type": "string",
-            "example": "Ana"
+            "example": "Ana",
+            "minLength": 1,
+            "maxLength": 100
           },
           "lastName": {
             "type": "string",
-            "example": "Petrova"
+            "example": "Petrova",
+            "minLength": 1,
+            "maxLength": 100
           },
           "email": {
             "type": "string",
-            "example": "ana@example.com"
+            "example": "ana@example.com",
+            "maxLength": 255
           },
           "phone": {
             "type": "string",
-            "example": "+359888123456"
+            "example": "+359888123456",
+            "maxLength": 40
           },
           "address": {
             "type": "object",
@@ -3489,7 +3440,8 @@
           },
           "adults": {
             "type": "number",
-            "description": "A single stay: adults (default: all the quoted guests)"
+            "description": "A single stay: adults (default: all the quoted guests)",
+            "minimum": 1
           },
           "children": {
             "type": "number",
@@ -3505,7 +3457,8 @@
           },
           "notes": {
             "type": "string",
-            "description": "The guest’s comments, passed to the PMS"
+            "description": "The guest’s comments, passed to the PMS",
+            "maxLength": 2000
           },
           "payment": {
             "description": "How the guest pays. Not needed today: left out, you get the payment method you were set up with.",
@@ -3518,12 +3471,14 @@
           "reference": {
             "type": "string",
             "description": "Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked.",
-            "example": "ORDER-123"
+            "example": "ORDER-123",
+            "maxLength": 255
           },
           "returnURL": {
             "type": "string",
             "description": "Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.",
-            "example": "https://stays.example.com/guest/bookings"
+            "example": "https://stays.example.com/guest/bookings",
+            "maxLength": 2000
           }
         },
         "required": [
@@ -3556,7 +3511,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "code": {
             "type": "string",
@@ -3584,15 +3540,15 @@
             "example": "EUR"
           },
           "totalCents": {
-            "type": "number",
+            "type": "integer",
             "description": "The whole stay, minor units"
           },
           "dueNowCents": {
-            "type": "number",
+            "type": "integer",
             "description": "Charged now (the deposit, or the whole stay), minor units. A partner’s checkout is paid in full."
           },
           "balanceCents": {
-            "type": "number",
+            "type": "integer",
             "description": "Charged later on the saved card, minor units. 0 when paid in full."
           },
           "expiresAt": {
@@ -3646,7 +3602,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "code": {
             "type": "string",
@@ -3654,6 +3611,7 @@
           },
           "unitID": {
             "type": "string",
+            "format": "uuid",
             "nullable": true
           },
           "status": {
@@ -3672,7 +3630,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "code": {
             "type": "string"
@@ -3704,7 +3663,7 @@
             ]
           },
           "payment": {
-            "description": "How the guest pays. Its fields depend on method. A card form’s clientSecret is only in the answer to POST /checkout.",
+            "description": "How the guest pays. Its fields depend on method.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/LinkCheckoutPayment"
@@ -3779,7 +3738,10 @@
         "type": "object",
         "properties": {
           "reason": {
-            "type": "string"
+            "type": "string",
+            "description": "Why the checkout was given up, for your records. Kept as its failureReason. Left out: \"Cancelled by the Distribution Partner\".",
+            "maxLength": 500,
+            "example": "The guest left the payment page"
           }
         }
       },
@@ -3790,71 +3752,11 @@
           "INACTIVE"
         ]
       },
-      "ValidationErrorDetail": {
-        "type": "object",
-        "properties": {
-          "property": {
-            "type": "string",
-            "example": "checkInDate"
-          },
-          "messages": {
-            "example": [
-              "checkInDate must be a valid ISO 8601 date string"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "property",
-          "messages"
-        ]
-      },
-      "ErrorResponse": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "description": "What went wrong, for a person to read. \"Validation Failed\" when the request did not pass validation.",
-            "example": "Listing not found"
-          },
-          "errorCode": {
-            "type": "string",
-            "description": "A machine-readable reason, only for refusals a client shows its own copy for (such as OFFER_NOT_AVAILABLE). New codes can be added: treat an unknown one like no code.",
-            "example": "OFFER_NOT_AVAILABLE"
-          },
-          "details": {
-            "description": "The fields that failed validation; empty for any other error.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ValidationErrorDetail"
-            }
-          },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-02T11:45:49.631Z"
-          },
-          "path": {
-            "type": "string",
-            "description": "The path that was called",
-            "example": "/api/v1/listing/abc"
-          }
-        },
-        "required": [
-          "message",
-          "details",
-          "timestamp",
-          "path"
-        ]
-      },
       "RefundSummary": {
         "type": "object",
         "properties": {
           "amountCents": {
-            "type": "number",
+            "type": "integer",
             "description": "Given back, minor units"
           },
           "amount": {
@@ -4006,6 +3908,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "format": "uuid",
             "description": "Unique identifier of the unit",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
@@ -4050,12 +3953,12 @@
           "basePrice": {
             "type": "number",
             "nullable": true,
-            "description": "Base price for this unit. Null when the PMS doesn’t give it.",
+            "description": "Base price for this unit, in currency: displayCurrency when you send one. Null when the PMS doesn’t give it. A guide only: quote the stay for its price.",
             "example": 200
           },
           "currency": {
             "type": "string",
-            "description": "Currency code",
+            "description": "The currency of basePrice (ISO 4217): displayCurrency when you send one",
             "example": "USD"
           },
           "isAutoGenerated": {
@@ -4142,6 +4045,7 @@
           },
           "listingId": {
             "type": "string",
+            "format": "uuid",
             "description": "The listing the unit belongs to"
           },
           "minimumNights": {
@@ -4189,6 +4093,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "format": "uuid",
             "description": "Unique identifier of the listing",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
@@ -4837,7 +4742,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "code": {
             "type": "string",
@@ -4846,6 +4752,7 @@
           },
           "unitID": {
             "type": "string",
+            "format": "uuid",
             "nullable": true
           },
           "status": {
@@ -4864,7 +4771,8 @@
         "type": "object",
         "properties": {
           "checkoutID": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "code": {
             "type": "string",
@@ -4898,23 +4806,26 @@
             "example": "EUR"
           },
           "totalCents": {
-            "type": "number",
+            "type": "integer",
             "description": "The whole stay, minor units"
           },
           "commissionCents": {
-            "type": "number",
+            "type": "integer",
             "nullable": true,
             "description": "Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed."
           },
           "listingID": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "checkInDate": {
             "type": "string",
+            "format": "date",
             "example": "2027-01-01"
           },
           "checkOutDate": {
             "type": "string",
+            "format": "date",
             "example": "2027-01-04"
           },
           "reservations": {
@@ -5092,23 +5003,28 @@
         "properties": {
           "penaltyPercentage": {
             "type": "number",
-            "example": 50
+            "example": 50,
+            "description": "The share of the booked total the cancellation terms keep, in percent"
           },
           "penaltyAmount": {
             "type": "number",
-            "example": 117
+            "example": 117,
+            "description": "What the terms keep, in currency"
           },
           "refundPercentage": {
             "type": "number",
-            "example": 50
+            "example": 50,
+            "description": "The share that goes back to the guest: 100 less penaltyPercentage"
           },
           "refundAmount": {
             "type": "number",
-            "example": 117
+            "example": 117,
+            "description": "What goes back to the guest, in currency"
           },
           "currency": {
             "type": "string",
-            "example": "EUR"
+            "example": "EUR",
+            "description": "The reservation’s currency"
           }
         },
         "required": [
@@ -5123,7 +5039,7 @@
         "type": "object",
         "properties": {
           "amountCents": {
-            "type": "number",
+            "type": "integer",
             "description": "Minor units"
           },
           "currency": {
@@ -5163,7 +5079,8 @@
         "type": "object",
         "properties": {
           "reservationID": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "code": {
             "type": "string",
@@ -5172,6 +5089,7 @@
           },
           "checkoutID": {
             "type": "string",
+            "format": "uuid",
             "nullable": true,
             "description": "The checkout that paid for it; null for a booking made through POST /reservation"
           },
@@ -5184,18 +5102,22 @@
             "example": "CANCELLED"
           },
           "listingID": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "unitID": {
             "type": "string",
+            "format": "uuid",
             "nullable": true
           },
           "checkInDate": {
             "type": "string",
+            "format": "date",
             "example": "2027-01-01"
           },
           "checkOutDate": {
             "type": "string",
+            "format": "date",
             "example": "2027-01-04"
           },
           "cancelledAt": {
@@ -5288,7 +5210,8 @@
         "type": "object",
         "properties": {
           "checkoutID": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "reference": {
             "type": "string",
@@ -5296,6 +5219,7 @@
           },
           "reservationID": {
             "type": "string",
+            "format": "uuid",
             "nullable": true
           },
           "code": {
@@ -5308,20 +5232,21 @@
             "example": "EUR"
           },
           "amountCents": {
-            "type": "number",
+            "type": "integer",
             "description": "This refund, minor units"
           },
           "refundedCents": {
-            "type": "number",
+            "type": "integer",
             "description": "Everything refunded so far for this booking"
           },
           "paidCents": {
-            "type": "number",
+            "type": "integer",
             "description": "What the guest paid for this booking"
           },
           "reason": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Why the refund was made, when OnSeason knows"
           }
         },
         "required": [
@@ -5332,7 +5257,8 @@
           "currency",
           "amountCents",
           "refundedCents",
-          "paidCents"
+          "paidCents",
+          "reason"
         ]
       },
       "PaymentRefundedEvent": {
@@ -5441,8 +5367,7 @@
           "urls": {
             "description": "The URL that receives your events: exactly one, https.",
             "example": [
-              "https://example.com/webhook",
-              "https://api.example.com/notifications"
+              "https://api.example.com/webhooks/onseason"
             ],
             "type": "array",
             "items": {
@@ -5506,11 +5431,13 @@
         "properties": {
           "id": {
             "type": "string",
+            "format": "uuid",
             "description": "Unique identifier of the webhook app",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
           "channelID": {
             "type": "string",
+            "format": "uuid",
             "description": "Your partner ID"
           },
           "events": {
@@ -5534,8 +5461,7 @@
           "urls": {
             "description": "List of URLs that will receive webhook notifications",
             "example": [
-              "https://example.com/webhook",
-              "https://api.example.com/notifications"
+              "https://api.example.com/webhooks/onseason"
             ],
             "type": "array",
             "items": {
@@ -5595,8 +5521,7 @@
           "urls": {
             "description": "The URL that receives your events: exactly one, https.",
             "example": [
-              "https://example.com/webhook",
-              "https://api.example.com/notifications"
+              "https://api.example.com/webhooks/onseason"
             ],
             "type": "array",
             "items": {
@@ -5647,6 +5572,7 @@
         "properties": {
           "listingID": {
             "type": "string",
+            "format": "uuid",
             "description": "ID of the listing to create a quote for",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
@@ -5698,7 +5624,8 @@
           },
           "unitID": {
             "type": "string",
-            "description": "ID of the unit to create a quote for. Required for multi-unit properties.",
+            "format": "uuid",
+            "description": "The unit to quote, for a listing with several units (MULTI_UNIT or COMPLEX). Left out, OnSeason picks a unit free for the stay: of roomType, when you send one.",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
           "roomType": {
@@ -5724,29 +5651,34 @@
           },
           "breakdown": {
             "type": "array",
-            "description": "Breakdown of individual prices that make up this component",
+            "description": "The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.",
             "items": {
               "type": "object",
               "properties": {
                 "name": {
                   "type": "string",
-                  "example": "Nightly Rate"
+                  "example": "Nightly Rate",
+                  "description": "What the line is"
                 },
                 "description": {
                   "type": "string",
-                  "example": "Price per night"
+                  "example": "Price per night",
+                  "description": "More about the line, such as the night it covers"
                 },
                 "price": {
                   "type": "number",
-                  "example": 100
+                  "example": 100,
+                  "description": "The line’s amount, in the quote’s currency. Negative on a discount line."
                 },
                 "id": {
                   "type": "string",
-                  "example": "nightly-rate"
+                  "example": "nightly-rate",
+                  "description": "The PMS’s ID for the line"
                 },
                 "type": {
                   "type": "string",
-                  "example": "rate"
+                  "example": "rate",
+                  "description": "The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax"
                 }
               }
             },
@@ -6075,16 +6007,19 @@
           },
           "listingID": {
             "type": "string",
+            "format": "uuid",
             "description": "ID of the listing the quote is for",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
           "checkInDate": {
             "type": "string",
+            "format": "date",
             "description": "Check-in date",
             "example": "2025-12-15"
           },
           "checkOutDate": {
             "type": "string",
+            "format": "date",
             "description": "Check-out date",
             "example": "2025-12-20"
           },
@@ -6277,7 +6212,9 @@
           "components",
           "priceModifications",
           "originalTotalPrice",
-          "originalBasePrice"
+          "originalBasePrice",
+          "quoteToken",
+          "quoteTokenExpiresAt"
         ]
       },
       "CreateReservationRequest": {
@@ -6289,6 +6226,7 @@
           },
           "listingID": {
             "type": "string",
+            "format": "uuid",
             "description": "ID of the listing being reserved",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
@@ -6402,7 +6340,8 @@
           },
           "unitID": {
             "type": "string",
-            "description": "ID of the unit to create a reservation for. Required for multi-unit properties.",
+            "format": "uuid",
+            "description": "The unit you quoted. With a quote token, the unit comes from the token, and one you send must match it.",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
           "roomType": {
@@ -6417,7 +6356,8 @@
           "checkOutDate",
           "guest",
           "guests",
-          "adults"
+          "adults",
+          "quoteToken"
         ]
       },
       "ReservationCommissionComponent": {
@@ -6463,6 +6403,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "format": "uuid",
             "description": "Unique identifier for the reservation",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
@@ -6474,22 +6415,26 @@
           },
           "listingID": {
             "type": "string",
+            "format": "uuid",
             "description": "ID of the listing being reserved",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
           "unitID": {
             "type": "string",
+            "format": "uuid",
             "description": "ID of the unit that was booked, if applicable",
             "example": "123e4567-e89b-12d3-a456-426614174000",
             "nullable": true
           },
           "checkInDate": {
             "type": "string",
+            "format": "date",
             "description": "Check-in date (YYYY-MM-DD)",
             "example": "2025-06-15"
           },
           "checkOutDate": {
             "type": "string",
+            "format": "date",
             "description": "Check-out date (YYYY-MM-DD)",
             "example": "2025-06-22"
           },
@@ -6560,7 +6505,7 @@
           },
           "status": {
             "type": "string",
-            "description": "Status of the reservation",
+            "description": "Status of the reservation. CANCELLATION_PENDING: cancelled with OnSeason, but the PMS has no cancellation API, so someone cancels it there; it moves to CANCELLED once the PMS confirms. Other statuses can come from the PMS: handle the ones you need, and treat any other as one to look at.",
             "enum": [
               "INQUIRY",
               "PENDING",
@@ -6568,6 +6513,7 @@
               "MODIFIED",
               "MOVED",
               "CANCELLED",
+              "CANCELLATION_PENDING",
               "EXPIRED",
               "NO_SHOW",
               "STAYING",
@@ -6718,6 +6664,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "format": "uuid",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
           "status": {
@@ -7054,6 +7001,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "format": "uuid",
             "description": "Unique identifier for the listing",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
@@ -7358,11 +7306,13 @@
         "properties": {
           "checkInDate": {
             "type": "string",
+            "format": "date",
             "description": "Check-in date for the search. Missing when the search gave no dates.",
             "example": "2025-06-15"
           },
           "checkOutDate": {
             "type": "string",
+            "format": "date",
             "description": "Check-out date for the search. Missing when the search gave no dates.",
             "example": "2025-06-22"
           },
@@ -7429,7 +7379,8 @@
             ],
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             }
           },
           "checkInDate": {

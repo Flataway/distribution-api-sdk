@@ -83,7 +83,7 @@ export const getSearchListingsUrl = (params?: SearchListingsParams,) => {
 
 /**
  * Searches available listings using booking criteria such as dates, guest count, location, and amenities.
- * @summary Search for listings
+ * @summary Search listings
  */
 export const searchListings = async (params?: SearchListingsParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<searchListingsResponse> => {
 
@@ -131,7 +131,7 @@ export const getSearchListingsByIdsUrl = () => {
 
 /**
  * Searches available listings by providing a list of listing IDs, along with optional booking criteria such as dates, guest count, and currency.
- * @summary Search for listings by IDs
+ * @summary Search listings by ID
  */
 export const searchListingsByIds = async (searchByIdsBody: SearchByIdsBody, options?: Parameters<typeof onseasonFetch>[1]): Promise<searchListingsByIdsResponse> => {
 

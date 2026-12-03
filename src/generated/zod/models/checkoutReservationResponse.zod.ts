@@ -8,9 +8,9 @@
 import * as zod from 'zod';
 
 export const CheckoutReservationResponse = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "code": zod.string(),
-  "unitID": zod.string().nullable(),
+  "unitID": zod.uuid().nullable(),
   "status": zod.string()
 })
 

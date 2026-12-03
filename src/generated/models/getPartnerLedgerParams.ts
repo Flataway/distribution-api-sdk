@@ -8,5 +8,10 @@
 
 export type GetPartnerLedgerParams = {
   page?: number;
+  /**
+   * Entries per page
+   * @minimum 1
+   * @maximum 500
+   */
   limit?: number;
 };

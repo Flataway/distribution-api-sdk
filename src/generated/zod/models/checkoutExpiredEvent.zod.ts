@@ -13,7 +13,7 @@ export const CheckoutExpiredEvent = zod.object({
   "channelID": zod.string().describe('Your partner ID'),
   "type": zod.enum(['channel.checkout.expired']).describe('Also in the x-zepl-event-type header'),
   "data": zod.object({
-  "checkoutID": zod.string(),
+  "checkoutID": zod.uuid(),
   "code": zod.string(),
   "reference": zod.string().nullable().describe('The reference the checkout was started with'),
   "status": zod.enum(['completed', 'failed', 'expired', 'cancelled']),
@@ -22,15 +22,15 @@ export const CheckoutExpiredEvent = zod.object({
 }),
   "paymentMethod": zod.string().describe('Deprecated: use payment.method.'),
   "currency": zod.string(),
-  "totalCents": zod.number().describe('The whole stay, minor units'),
-  "commissionCents": zod.number().nullable().describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.'),
-  "listingID": zod.string(),
-  "checkInDate": zod.string(),
-  "checkOutDate": zod.string(),
+  "totalCents": zod.int().describe('The whole stay, minor units'),
+  "commissionCents": zod.int().nullable().describe('Your own commission on a completed checkout, minor units, worked out with the percentage the quote was made with. Owed to you; a refund takes its part back. null unless completed.'),
+  "listingID": zod.uuid(),
+  "checkInDate": zod.iso.date(),
+  "checkOutDate": zod.iso.date(),
   "reservations": zod.array(zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "code": zod.string().nullable(),
-  "unitID": zod.string().nullable(),
+  "unitID": zod.uuid().nullable(),
   "status": zod.string()
 })).describe('The bookings made: one for a completed checkout, none otherwise'),
   "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')

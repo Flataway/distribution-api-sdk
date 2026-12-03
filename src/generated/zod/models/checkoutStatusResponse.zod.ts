@@ -8,7 +8,7 @@
 import * as zod from 'zod';
 
 export const CheckoutStatusResponse = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "code": zod.string(),
   "paymentMethod": zod.enum(['LINK']).describe('Deprecated: use payment.method.'),
   "reference": zod.string().nullable().describe('The reference the checkout was started with'),
@@ -16,7 +16,7 @@ export const CheckoutStatusResponse = zod.object({
   "payment": zod.object({
   "method": zod.enum(['LINK']),
   "url": zod.string().optional().describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.')
-}).describe('How the guest pays. Its fields depend on method. A card form’s clientSecret is only in the answer to POST /checkout.'),
+}).describe('How the guest pays. Its fields depend on method.'),
   "canCancel": zod.boolean().describe('Whether abandon can be called now'),
   "paymentURL": zod.string().optional().describe('Deprecated: use payment.url.'),
   "expiresAt": zod.string(),
@@ -25,9 +25,9 @@ export const CheckoutStatusResponse = zod.object({
   "booked": zod.int().describe('Rooms booked so far')
 }).optional(),
   "reservations": zod.array(zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "code": zod.string(),
-  "unitID": zod.string().nullable(),
+  "unitID": zod.uuid().nullable(),
   "status": zod.string()
 })),
   "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')

@@ -8,15 +8,15 @@
 import * as zod from 'zod';
 
 export const SearchResponse = zod.object({
-  "checkInDate": zod.string().optional().describe('Check-in date for the search. Missing when the search gave no dates.'),
-  "checkOutDate": zod.string().optional().describe('Check-out date for the search. Missing when the search gave no dates.'),
+  "checkInDate": zod.iso.date().optional().describe('Check-in date for the search. Missing when the search gave no dates.'),
+  "checkOutDate": zod.iso.date().optional().describe('Check-out date for the search. Missing when the search gave no dates.'),
   "location": zod.string().optional().describe('Location coordinates used in the search'),
   "radius": zod.number().optional().describe('Search radius in kilometers'),
   "guests": zod.number().optional().describe('Number of guests specified in the search'),
   "amenities": zod.array(zod.string()).optional().describe('Amenities specified in the search'),
   "promotionID": zod.string().optional().describe('Promotion ID used in the search'),
   "listings": zod.array(zod.object({
-  "id": zod.string().describe('Unique identifier for the listing'),
+  "id": zod.uuid().describe('Unique identifier for the listing'),
   "name": zod.string().describe('Name of the listing'),
   "description": zod.string().optional().describe('Description of the listing'),
   "address": zod.object({

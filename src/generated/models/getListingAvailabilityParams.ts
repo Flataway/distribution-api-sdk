@@ -8,9 +8,9 @@
 import type { GetListingAvailabilityStatus } from './getListingAvailabilityStatus';
 
 export type GetListingAvailabilityParams = {
-  /** Start date for availability period (ISO format) */
+  /** The first date to include, YYYY-MM-DD. Send it with endDate. */
   startDate?: string;
-  /** End date for availability period (ISO format) */
+  /** The last date to include, YYYY-MM-DD: a stay of 10–13 August is startDate 2025-08-10 and endDate 2025-08-12, its last night. Send it with startDate: one without the other is refused with 400. */
   endDate?: string;
   /** Filter by availability status */
   status?: GetListingAvailabilityStatus;
@@ -31,4 +31,6 @@ export type GetListingAvailabilityParams = {
   includePrice?: boolean;
   /** Return one record per date (AVAILABLE if any unit is free) instead of one per unit per date. Ideal for calendar display on multi-unit listings. */
   aggregate?: boolean;
+  /** With aggregate: count only these units, for a calendar of one room type. Repeat the parameter for several: unitIds=…&unitIds=…. */
+  unitIds?: string[];
 };

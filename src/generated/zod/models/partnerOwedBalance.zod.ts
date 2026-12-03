@@ -9,7 +9,7 @@ import * as zod from 'zod';
 
 export const PartnerOwedBalance = zod.object({
   "currency": zod.string(),
-  "balanceCents": zod.number().describe('What OnSeason owes the partner in commission, minor units'),
+  "balanceCents": zod.int().describe('What OnSeason owes the partner in commission, minor units'),
   "balance": zod.number()
 })
 

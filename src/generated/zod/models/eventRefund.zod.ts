@@ -8,7 +8,7 @@
 import * as zod from 'zod';
 
 export const EventRefund = zod.object({
-  "amountCents": zod.number().describe('Minor units'),
+  "amountCents": zod.int().describe('Minor units'),
   "currency": zod.string(),
   "status": zod.enum(['pending', 'none']).describe('pending: on its way to the guest; channel.payment.refunded follows'),
   "type": zod.enum(['full', 'partial', 'none']),

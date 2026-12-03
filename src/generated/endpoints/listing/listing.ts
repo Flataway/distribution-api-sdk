@@ -63,7 +63,7 @@ export const getListListingsUrl = (params?: ListListingsParams,) => {
 
 /**
  * The listings you can sell, with pagination and filters. For what is free on given dates, use the search endpoints.
- * @summary List the listings you can sell
+ * @summary List listings
  */
 export const listListings = async (params?: ListListingsParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<listListingsResponse> => {
 
@@ -113,7 +113,7 @@ export const getListListingLocationsUrl = (params?: ListListingLocationsParams,)
 
 /**
  * Returns one entry per distinct city across all the listings you can sell, not just one page of search results. Each entry carries the centroid of that city's listings and the bounding box of those listings, so a client can center and frame a map on it (map zoom is derived client-side from the bounds). Ordered by listing count descending, capped by `limit`.
- * @summary List every destination city across the portfolio
+ * @summary List listing locations
  */
 export const listListingLocations = async (params?: ListListingLocationsParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<listListingLocationsResponse> => {
 
@@ -137,6 +137,11 @@ export type getListingResponse401 = {
   status: 401
 }
 
+export type getListingResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
 export type getListingResponse404 = {
   data: ErrorResponse
   status: 404
@@ -145,7 +150,7 @@ export type getListingResponse404 = {
 export type getListingResponseSuccess = (getListingResponse200) & {
   headers: Headers;
 };
-export type getListingResponseError = (getListingResponse401 | getListingResponse404) & {
+export type getListingResponseError = (getListingResponse401 | getListingResponse403 | getListingResponse404) & {
   headers: Headers;
 };
 
@@ -156,14 +161,6 @@ export const getGetListingUrl = (id: string,
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["amenities","propertyType","tags"];
-
-    if (Array.isArray(value) && explodeParameters.includes(key)) {
-      value.forEach((v) => {
-        normalizedParams.append(key, v === null ? 'null' : String(v));
-      });
-      return;
-    }
 
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
@@ -177,7 +174,7 @@ export const getGetListingUrl = (id: string,
 
 /**
  * Retrieves detailed information for a listing, including amenities, contact details, and metadata.
- * @summary Get listing by ID
+ * @summary Get a listing
  */
 export const getListing = async (id: string,
     params?: GetListingParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<getListingResponse> => {
@@ -202,6 +199,11 @@ export type listListingUnitsResponse401 = {
   status: 401
 }
 
+export type listListingUnitsResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
 export type listListingUnitsResponse404 = {
   data: ErrorResponse
   status: 404
@@ -210,7 +212,7 @@ export type listListingUnitsResponse404 = {
 export type listListingUnitsResponseSuccess = (listListingUnitsResponse200) & {
   headers: Headers;
 };
-export type listListingUnitsResponseError = (listListingUnitsResponse401 | listListingUnitsResponse404) & {
+export type listListingUnitsResponseError = (listListingUnitsResponse401 | listListingUnitsResponse403 | listListingUnitsResponse404) & {
   headers: Headers;
 };
 
@@ -221,14 +223,6 @@ export const getListListingUnitsUrl = (id: string,
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["amenities","propertyType","tags"];
-
-    if (Array.isArray(value) && explodeParameters.includes(key)) {
-      value.forEach((v) => {
-        normalizedParams.append(key, v === null ? 'null' : String(v));
-      });
-      return;
-    }
 
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
@@ -242,7 +236,7 @@ export const getListListingUnitsUrl = (id: string,
 
 /**
  * Retrieves the units associated with a listing, including auto-generated units for single-unit properties.
- * @summary Get units for a listing
+ * @summary List a listing’s units
  */
 export const listListingUnits = async (id: string,
     params?: ListListingUnitsParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<listListingUnitsResponse> => {

@@ -10,10 +10,10 @@ import * as zod from 'zod';
 
 /**
  * Your settings as a distribution partner: your payment method, your commission and the most you may set. A list of one.
- * @summary Your partner settings
+ * @summary Get your partner settings
  */
 export const GetPartnerResponseItem = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "paymentMethod": zod.enum(['LINK', 'EXTERNAL']).describe('How the partner’s guests pay. LINK: the guest pays OnSeason on a payment link, and the partner books with POST /api/v1/checkout only. EXTERNAL: the partner collects the money itself, and books with POST /api/v1/reservation only.'),
   "channelCommissionPercentage": zod.number().describe('The partner’s own commission, in percent of what the guest pays less taxes. The partner sets it with its own key.'),
@@ -24,7 +24,7 @@ export const GetPartnerResponse = zod.array(GetPartnerResponseItem)
 
 /**
  * For a partner’s own key: what a partner may set on itself, which is its commission. The commission is a percentage of what the guest pays less taxes, taken off the host’s payout. Quotes made from now on use it; a quote already made keeps the one it was made with. Answers with the partner’s settings, as GET /channels does for the same key.
- * @summary Change your commission
+ * @summary Set your commission
  */
 export const updatePartnerBodyChannelCommissionPercentageMin = 0;
 export const updatePartnerBodyChannelCommissionPercentageMax = 15;
@@ -36,7 +36,7 @@ export const UpdatePartnerBody = zod.object({
 })
 
 export const UpdatePartnerResponse = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "paymentMethod": zod.enum(['LINK', 'EXTERNAL']).describe('How the partner’s guests pay. LINK: the guest pays OnSeason on a payment link, and the partner books with POST /api/v1/checkout only. EXTERNAL: the partner collects the money itself, and books with POST /api/v1/reservation only.'),
   "channelCommissionPercentage": zod.number().describe('The partner’s own commission, in percent of what the guest pays less taxes. The partner sets it with its own key.'),
@@ -46,7 +46,7 @@ export const UpdatePartnerResponse = zod.object({
 
 /**
  * Checks your key’s expiry, your webhook, the listings you can sell and your payment method. It only reports: it blocks no other call.
- * @summary Whether your setup is ready to go live
+ * @summary Check your setup
  */
 export const GetPartnerSetupResponse = zod.object({
   "ready": zod.boolean().describe('True when every check passes'),
@@ -59,30 +59,34 @@ export const GetPartnerSetupResponse = zod.object({
 
 /**
  * For a partner’s own key: its commission on each booking and what refunds took back, newest first, with what it is owed per currency.
- * @summary Your commission ledger
+ * @summary Get your commission ledger
  */
 export const getPartnerLedgerQueryPageDefault = 1;
 export const getPartnerLedgerQueryLimitDefault = 100;
+export const getPartnerLedgerQueryLimitMin = 1;
+export const getPartnerLedgerQueryLimitMax = 500;
+
+
 
 export const GetPartnerLedgerQueryParams = zod.object({
   "page": zod.number().default(getPartnerLedgerQueryPageDefault),
-  "limit": zod.number().default(getPartnerLedgerQueryLimitDefault)
+  "limit": zod.number().min(getPartnerLedgerQueryLimitMin).max(getPartnerLedgerQueryLimitMax).default(getPartnerLedgerQueryLimitDefault).describe('Entries per page')
 })
 
 export const GetPartnerLedgerResponse = zod.object({
   "data": zod.array(zod.object({
-  "id": zod.string(),
-  "type": zod.enum(['COMMISSION', 'COMMISSION_REVERSAL']),
+  "id": zod.uuid(),
+  "type": zod.enum(['COMMISSION', 'COMMISSION_REVERSAL']).describe('COMMISSION: your commission on a booking. COMMISSION_REVERSAL: the share a refund took back. Entries are never changed or deleted; a commission of 0 adds none.'),
   "currency": zod.string(),
-  "amountCents": zod.number().describe('Signed minor units: + the partner is owed more'),
-  "balanceAfterCents": zod.number(),
-  "description": zod.string(),
-  "reservationID": zod.string().optional(),
+  "amountCents": zod.int().describe('Signed minor units: + the partner is owed more'),
+  "balanceAfterCents": zod.int().describe('Your balance in this currency after this entry, in minor units'),
+  "description": zod.string().describe('What the entry is for, with the booking code'),
+  "reservationID": zod.uuid().optional(),
   "createdAt": zod.iso.datetime({"offset":true})
 })),
   "balances": zod.array(zod.object({
   "currency": zod.string(),
-  "balanceCents": zod.number().describe('What OnSeason owes the partner in commission, minor units'),
+  "balanceCents": zod.int().describe('What OnSeason owes the partner in commission, minor units'),
   "balance": zod.number()
 })),
   "meta": zod.object({

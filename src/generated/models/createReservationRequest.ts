@@ -10,7 +10,7 @@ import type { CreateReservationRequestGuestCountInfo } from './createReservation
 
 export interface CreateReservationRequest {
   /** Signed quote token from POST /quote. Required for every booking (or cartQuoteToken for a room of a cart): the unit, price, currency, rate plan, discount code and cancellation terms come from it, and it books once. Sent again for the same guest while that booking is live (a retry), it answers with that booking. */
-  quoteToken?: string;
+  quoteToken: string;
   /** ID of the listing being reserved */
   listingID: string;
   /** Check-in date for the reservation */
@@ -50,7 +50,7 @@ export interface CreateReservationRequest {
   notes?: string;
   /** Source of the reservation (e.g., website, agent) */
   source?: string;
-  /** ID of the unit to create a reservation for. Required for multi-unit properties. */
+  /** The unit you quoted. With a quote token, the unit comes from the token, and one you send must match it. */
   unitID?: string;
   /** Room type for auto-assignment (COMPLEX/MULTI_UNIT only) */
   roomType?: string;

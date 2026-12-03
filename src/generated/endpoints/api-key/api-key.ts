@@ -39,6 +39,11 @@ export type createApiKeyResponse201 = {
   status: 201
 }
 
+export type createApiKeyResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type createApiKeyResponse403 = {
   data: ErrorResponse
   status: 403
@@ -47,7 +52,7 @@ export type createApiKeyResponse403 = {
 export type createApiKeyResponseSuccess = (createApiKeyResponse201) & {
   headers: Headers;
 };
-export type createApiKeyResponseError = (createApiKeyResponse403) & {
+export type createApiKeyResponseError = (createApiKeyResponse401 | createApiKeyResponse403) & {
   headers: Headers;
 };
 
@@ -63,7 +68,7 @@ export const getCreateApiKeyUrl = () => {
 
 /**
  * Creates a new API key for you. A key never creates a key with more permission than its own.
- * @summary Create API Key
+ * @summary Create an API key
  */
 export const createApiKey = async (createApiKeyInput: CreateApiKeyInput, options?: Parameters<typeof onseasonFetch>[1]): Promise<createApiKeyResponse> => {
 
@@ -82,12 +87,19 @@ export type listApiKeysResponse200 = {
   status: 200
 }
 
+export type listApiKeysResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type listApiKeysResponseSuccess = (listApiKeysResponse200) & {
   headers: Headers;
 };
-;
+export type listApiKeysResponseError = (listApiKeysResponse401) & {
+  headers: Headers;
+};
 
-export type listApiKeysResponse = (listApiKeysResponseSuccess)
+export type listApiKeysResponse = (listApiKeysResponseSuccess | listApiKeysResponseError)
 
 export const getListApiKeysUrl = () => {
 
@@ -99,7 +111,7 @@ export const getListApiKeysUrl = () => {
 
 /**
  * Lists your API keys, without their secret values.
- * @summary List API Keys
+ * @summary List your API keys
  */
 export const listApiKeys = async ( options?: Parameters<typeof onseasonFetch>[1]): Promise<listApiKeysResponse> => {
 
@@ -118,6 +130,11 @@ export type deleteApiKeyResponse200 = {
   status: 200
 }
 
+export type deleteApiKeyResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
 export type deleteApiKeyResponse403 = {
   data: ErrorResponse
   status: 403
@@ -126,7 +143,7 @@ export type deleteApiKeyResponse403 = {
 export type deleteApiKeyResponseSuccess = (deleteApiKeyResponse200) & {
   headers: Headers;
 };
-export type deleteApiKeyResponseError = (deleteApiKeyResponse403) & {
+export type deleteApiKeyResponseError = (deleteApiKeyResponse401 | deleteApiKeyResponse403) & {
   headers: Headers;
 };
 
@@ -142,7 +159,7 @@ export const getDeleteApiKeyUrl = (id: string,) => {
 
 /**
  * Deletes one of your API keys. The key used for the request cannot delete itself.
- * @summary Delete API Key
+ * @summary Delete an API key
  */
 export const deleteApiKey = async (id: string, options?: Parameters<typeof onseasonFetch>[1]): Promise<deleteApiKeyResponse> => {
 

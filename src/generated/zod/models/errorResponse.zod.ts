@@ -9,7 +9,7 @@ import * as zod from 'zod';
 
 export const ErrorResponse = zod.object({
   "message": zod.string().describe('What went wrong, for a person to read. "Validation Failed" when the request did not pass validation.'),
-  "errorCode": zod.string().optional().describe('A machine-readable reason, only for refusals a client shows its own copy for (such as OFFER_NOT_AVAILABLE). New codes can be added: treat an unknown one like no code.'),
+  "errorCode": zod.string().optional().describe('A machine-readable reason, for refusals your own copy can explain. None of your calls sends one yet. New codes can be added: treat an unknown one like no code.'),
   "details": zod.array(zod.object({
   "property": zod.string(),
   "messages": zod.array(zod.string())

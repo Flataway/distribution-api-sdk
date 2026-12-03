@@ -10,7 +10,7 @@ import type { ValidationErrorDetail } from './validationErrorDetail';
 export interface ErrorResponse {
   /** What went wrong, for a person to read. "Validation Failed" when the request did not pass validation. */
   message: string;
-  /** A machine-readable reason, only for refusals a client shows its own copy for (such as OFFER_NOT_AVAILABLE). New codes can be added: treat an unknown one like no code. */
+  /** A machine-readable reason, for refusals your own copy can explain. None of your calls sends one yet. New codes can be added: treat an unknown one like no code. */
   errorCode?: string;
   /** The fields that failed validation; empty for any other error. */
   details: ValidationErrorDetail[];

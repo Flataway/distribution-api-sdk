@@ -10,10 +10,10 @@ import * as zod from 'zod';
 
 /**
  * Retrieves reviews for a listing, sorted by provider creation date newest first.
- * @summary Get reviews for a specific listing
+ * @summary List a listing’s reviews
  */
 export const ListListingReviewsParams = zod.object({
-  "listingId": zod.string().describe('Listing ID from database')
+  "listingId": zod.uuid().describe('Listing ID from database')
 })
 
 export const listListingReviewsQueryLimitDefault = 20;

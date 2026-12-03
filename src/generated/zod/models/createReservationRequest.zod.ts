@@ -19,8 +19,8 @@ export const createReservationRequestPetsMin = 0;
 
 
 export const CreateReservationRequest = zod.object({
-  "quoteToken": zod.string().optional().describe('Signed quote token from POST /quote. Required for every booking (or cartQuoteToken for a room of a cart): the unit, price, currency, rate plan, discount code and cancellation terms come from it, and it books once. Sent again for the same guest while that booking is live (a retry), it answers with that booking.'),
-  "listingID": zod.string().describe('ID of the listing being reserved'),
+  "quoteToken": zod.string().describe('Signed quote token from POST /quote. Required for every booking (or cartQuoteToken for a room of a cart): the unit, price, currency, rate plan, discount code and cancellation terms come from it, and it books once. Sent again for the same guest while that booking is live (a retry), it answers with that booking.'),
+  "listingID": zod.uuid().describe('ID of the listing being reserved'),
   "checkInDate": zod.iso.date().describe('Check-in date for the reservation'),
   "checkOutDate": zod.iso.date().describe('Check-out date for the reservation'),
   "guest": zod.object({
@@ -42,7 +42,7 @@ export const CreateReservationRequest = zod.object({
 }).optional().describe('Guest count information'),
   "notes": zod.string().optional().describe('Additional notes for the reservation'),
   "source": zod.string().optional().describe('Source of the reservation (e.g., website, agent)'),
-  "unitID": zod.string().optional().describe('ID of the unit to create a reservation for. Required for multi-unit properties.'),
+  "unitID": zod.uuid().optional().describe('The unit you quoted. With a quote token, the unit comes from the token, and one you send must match it.'),
   "roomType": zod.string().optional().describe('Room type for auto-assignment (COMPLEX/MULTI_UNIT only)')
 })
 

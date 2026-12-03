@@ -8,7 +8,7 @@
 import * as zod from 'zod';
 
 export const PartnerResponse = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "paymentMethod": zod.enum(['LINK', 'EXTERNAL']).describe('How the partner’s guests pay. LINK: the guest pays OnSeason on a payment link, and the partner books with POST /api/v1/checkout only. EXTERNAL: the partner collects the money itself, and books with POST /api/v1/reservation only.'),
   "channelCommissionPercentage": zod.number().describe('The partner’s own commission, in percent of what the guest pays less taxes. The partner sets it with its own key.'),

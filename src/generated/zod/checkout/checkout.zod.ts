@@ -10,42 +10,61 @@ import * as zod from 'zod';
 
 /**
  * Checks the dates live at the PMS and holds them for 30 minutes, then starts the payment with your payment method. LINK: send the guest to payment.url; the stay is booked once they pay. Calling it again with the same reference, or the same quote and guest, returns the same checkout.
- * @summary Start paying for a quote
+ * @summary Create a checkout
  */
+export const createCheckoutBodyGuestFirstNameMin = 1;
+export const createCheckoutBodyGuestFirstNameMax = 100;
+
+export const createCheckoutBodyGuestLastNameMin = 1;
+export const createCheckoutBodyGuestLastNameMax = 100;
+
+export const createCheckoutBodyGuestEmailMax = 255;
+
+export const createCheckoutBodyGuestPhoneMax = 40;
+
+export const createCheckoutBodyAdultsMin = 1;
+
 export const createCheckoutBodyChildrenDefault = 0;
 export const createCheckoutBodyInfantsDefault = 0;
 export const createCheckoutBodyPetsDefault = 0;
+export const createCheckoutBodyNotesMax = 2000;
+
+export const createCheckoutBodyReferenceMax = 255;
+
+export const createCheckoutBodyReturnURLMax = 2000;
+
+
 
 export const CreateCheckoutBody = zod.object({
   "quoteToken": zod.string().describe('The quote token from POST /quote. It fixes the stay, the price and the cancellation terms.'),
   "guest": zod.object({
-  "firstName": zod.string(),
-  "lastName": zod.string(),
-  "email": zod.string(),
-  "phone": zod.string().optional(),
+  "firstName": zod.string().min(createCheckoutBodyGuestFirstNameMin).max(createCheckoutBodyGuestFirstNameMax),
+  "lastName": zod.string().min(createCheckoutBodyGuestLastNameMin).max(createCheckoutBodyGuestLastNameMax),
+  "email": zod.string().max(createCheckoutBodyGuestEmailMax),
+  "phone": zod.string().max(createCheckoutBodyGuestPhoneMax).optional(),
   "address": zod.record(zod.string(), zod.string()).optional().describe('The guest address as the site collects it (line1, city, postalCode, country)')
 }),
-  "adults": zod.number().optional().describe('A single stay: adults (default: all the quoted guests)'),
+  "adults": zod.number().min(createCheckoutBodyAdultsMin).optional().describe('A single stay: adults (default: all the quoted guests)'),
   "children": zod.number().default(createCheckoutBodyChildrenDefault),
   "infants": zod.number().default(createCheckoutBodyInfantsDefault),
   "pets": zod.number().default(createCheckoutBodyPetsDefault),
-  "notes": zod.string().optional().describe('The guest’s comments, passed to the PMS'),
+  "notes": zod.string().max(createCheckoutBodyNotesMax).optional().describe('The guest’s comments, passed to the PMS'),
   "payment": zod.object({
   "method": zod.enum(['LINK']).optional().describe('The payment method. Left out: the one you were set up with, which is the only one you can use for now.')
 }).optional().describe('How the guest pays. Not needed today: left out, you get the payment method you were set up with.'),
-  "reference": zod.string().optional().describe('Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked.'),
-  "returnURL": zod.string().describe('Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.')
+  "reference": zod.string().max(createCheckoutBodyReferenceMax).optional().describe('Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked.'),
+  "returnURL": zod.string().max(createCheckoutBodyReturnURLMax).describe('Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.')
 })
 
 export const CreateCheckoutResponse = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "code": zod.string(),
   "status": zod.enum(['pending', 'authorized', 'processing', 'completed', 'failed', 'cancelled', 'expired']),
   "reference": zod.string().nullable().describe('The reference the checkout was started with'),
   "currency": zod.string(),
-  "totalCents": zod.number().describe('The whole stay, minor units'),
-  "dueNowCents": zod.number().describe('Charged now (the deposit, or the whole stay), minor units. A partner’s checkout is paid in full.'),
-  "balanceCents": zod.number().describe('Charged later on the saved card, minor units. 0 when paid in full.'),
+  "totalCents": zod.int().describe('The whole stay, minor units'),
+  "dueNowCents": zod.int().describe('Charged now (the deposit, or the whole stay), minor units. A partner’s checkout is paid in full.'),
+  "balanceCents": zod.int().describe('Charged later on the saved card, minor units. 0 when paid in full.'),
   "expiresAt": zod.string().describe('The dates are held, and the payment can be made, until then'),
   "payment": zod.object({
   "method": zod.enum(['LINK']),
@@ -57,14 +76,14 @@ export const CreateCheckoutResponse = zod.object({
 
 /**
  * Where your checkout is. Poll it after the guest paid, until it is completed or failed.
- * @summary Where a checkout is
+ * @summary Get a checkout
  */
 export const GetCheckoutStatusParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid().describe('The checkout’s ID')
 })
 
 export const GetCheckoutStatusResponse = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "code": zod.string(),
   "paymentMethod": zod.enum(['LINK']).describe('Deprecated: use payment.method.'),
   "reference": zod.string().nullable().describe('The reference the checkout was started with'),
@@ -72,7 +91,7 @@ export const GetCheckoutStatusResponse = zod.object({
   "payment": zod.object({
   "method": zod.enum(['LINK']),
   "url": zod.string().optional().describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.')
-}).describe('How the guest pays. Its fields depend on method. A card form’s clientSecret is only in the answer to POST /checkout.'),
+}).describe('How the guest pays. Its fields depend on method.'),
   "canCancel": zod.boolean().describe('Whether abandon can be called now'),
   "paymentURL": zod.string().optional().describe('Deprecated: use payment.url.'),
   "expiresAt": zod.string(),
@@ -81,9 +100,9 @@ export const GetCheckoutStatusResponse = zod.object({
   "booked": zod.int().describe('Rooms booked so far')
 }).optional(),
   "reservations": zod.array(zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "code": zod.string(),
-  "unitID": zod.string().nullable(),
+  "unitID": zod.uuid().nullable(),
   "status": zod.string()
 })),
   "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')
@@ -91,18 +110,22 @@ export const GetCheckoutStatusResponse = zod.object({
 
 /**
  * The guest left before paying: gives the dates back and closes the payment page.
- * @summary The guest left before paying
+ * @summary Abandon a checkout
  */
 export const AbandonCheckoutParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid().describe('The checkout’s ID')
 })
 
+export const abandonCheckoutBodyReasonMax = 500;
+
+
+
 export const AbandonCheckoutBody = zod.object({
-  "reason": zod.string().optional()
+  "reason": zod.string().max(abandonCheckoutBodyReasonMax).optional().describe('Why the checkout was given up, for your records. Kept as its failureReason. Left out: "Cancelled by the Distribution Partner".')
 })
 
 export const AbandonCheckoutResponse = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "code": zod.string(),
   "paymentMethod": zod.enum(['LINK']).describe('Deprecated: use payment.method.'),
   "reference": zod.string().nullable().describe('The reference the checkout was started with'),
@@ -110,7 +133,7 @@ export const AbandonCheckoutResponse = zod.object({
   "payment": zod.object({
   "method": zod.enum(['LINK']),
   "url": zod.string().optional().describe('The payment link to give the guest. It needs no key and forwards to the payment page, where the card is held and not yet charged. Present while the checkout can be paid.')
-}).describe('How the guest pays. Its fields depend on method. A card form’s clientSecret is only in the answer to POST /checkout.'),
+}).describe('How the guest pays. Its fields depend on method.'),
   "canCancel": zod.boolean().describe('Whether abandon can be called now'),
   "paymentURL": zod.string().optional().describe('Deprecated: use payment.url.'),
   "expiresAt": zod.string(),
@@ -119,9 +142,9 @@ export const AbandonCheckoutResponse = zod.object({
   "booked": zod.int().describe('Rooms booked so far')
 }).optional(),
   "reservations": zod.array(zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "code": zod.string(),
-  "unitID": zod.string().nullable(),
+  "unitID": zod.uuid().nullable(),
   "status": zod.string()
 })),
   "failureReason": zod.string().nullable().describe('Why it failed, expired or was cancelled. The guest was not charged.')

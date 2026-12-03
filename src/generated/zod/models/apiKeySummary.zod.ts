@@ -8,14 +8,14 @@
 import * as zod from 'zod';
 
 export const ApiKeySummary = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "description": zod.string().nullable(),
   "permission": zod.enum(['ADMIN', 'WRITE', 'READ']),
   "expiresAt": zod.iso.datetime({"offset":true}).describe('When the key stops working'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "createdBy": zod.enum(['SYSTEM', 'JWT', 'API_KEY']).describe('How the key was made'),
-  "channelID": zod.string().nullable().describe('Your partner ID')
+  "channelID": zod.uuid().nullable().describe('Your partner ID')
 })
 
 export type ApiKeySummary = zod.input<typeof ApiKeySummary>;

@@ -9,12 +9,12 @@ import * as zod from 'zod';
 
 export const PaginatedReservationResponse = zod.object({
   "data": zod.array(zod.object({
-  "id": zod.string().describe('Unique identifier for the reservation'),
+  "id": zod.uuid().describe('Unique identifier for the reservation'),
   "code": zod.string().nullable().describe('OnSeason’s booking code, for the guest and for support. Null for a booking made before codes, or one OnSeason did not make.'),
-  "listingID": zod.string().describe('ID of the listing being reserved'),
-  "unitID": zod.string().nullable().describe('ID of the unit that was booked, if applicable'),
-  "checkInDate": zod.string().describe('Check-in date (YYYY-MM-DD)'),
-  "checkOutDate": zod.string().describe('Check-out date (YYYY-MM-DD)'),
+  "listingID": zod.uuid().describe('ID of the listing being reserved'),
+  "unitID": zod.uuid().nullable().describe('ID of the unit that was booked, if applicable'),
+  "checkInDate": zod.iso.date().describe('Check-in date (YYYY-MM-DD)'),
+  "checkOutDate": zod.iso.date().describe('Check-out date (YYYY-MM-DD)'),
   "guests": zod.number().describe('Total number of guests'),
   "guest": zod.object({
   "id": zod.string().nullish(),
@@ -28,7 +28,7 @@ export const PaginatedReservationResponse = zod.object({
   "children": zod.int().nullable().describe('Number of children'),
   "infants": zod.int().nullable().describe('Number of infants'),
   "pets": zod.int().nullable().describe('Number of pets'),
-  "status": zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED']).describe('Status of the reservation'),
+  "status": zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'CANCELLATION_PENDING', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED']).describe('Status of the reservation. CANCELLATION_PENDING: cancelled with OnSeason, but the PMS has no cancellation API, so someone cancels it there; it moves to CANCELLED once the PMS confirms. Other statuses can come from the PMS: handle the ones you need, and treat any other as one to look at.'),
   "source": zod.string().nullable().describe('Source of the reservation'),
   "notes": zod.string().nullable().describe('Additional notes for the reservation'),
   "originalCurrency": zod.string().describe('Original currency of the reservation (ISO 4217)'),
@@ -38,42 +38,42 @@ export const PaginatedReservationResponse = zod.object({
   "basePrice": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }),
   "fees": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }).optional(),
   "taxes": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }).optional(),
   "discounts": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }).optional(),
   "commission": zod.object({
   "amount": zod.number(),
@@ -106,11 +106,11 @@ export const PaginatedReservationResponse = zod.object({
 }),zod.null()]).describe('The cancellation terms fixed when the stay was quoted, with amounts for the booked total'),
   "cancelledBy": zod.union([zod.literal('GUEST'),zod.literal('CHANNEL'),zod.literal('HOST'),zod.literal('SYSTEM'),zod.literal(null)]).nullable().describe('Who cancelled: CHANNEL (you), GUEST, HOST or SYSTEM; null unless cancelled, or when it was cancelled at the PMS without saying who asked.'),
   "cancellationCharge": zod.union([zod.object({
-  "penaltyPercentage": zod.number(),
-  "penaltyAmount": zod.number(),
-  "refundPercentage": zod.number(),
-  "refundAmount": zod.number(),
-  "currency": zod.string()
+  "penaltyPercentage": zod.number().describe('The share of the booked total the cancellation terms keep, in percent'),
+  "penaltyAmount": zod.number().describe('What the terms keep, in currency'),
+  "refundPercentage": zod.number().describe('The share that goes back to the guest: 100 less penaltyPercentage'),
+  "refundAmount": zod.number().describe('What goes back to the guest, in currency'),
+  "currency": zod.string().describe('The reservation’s currency')
 }),zod.null()]).describe('What the booked terms charged for the cancellation. Null unless the guest or a partner cancelled a reservation that has terms.')
 })),
   "meta": zod.object({

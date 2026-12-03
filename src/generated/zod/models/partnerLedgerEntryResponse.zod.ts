@@ -8,13 +8,13 @@
 import * as zod from 'zod';
 
 export const PartnerLedgerEntryResponse = zod.object({
-  "id": zod.string(),
-  "type": zod.enum(['COMMISSION', 'COMMISSION_REVERSAL']),
+  "id": zod.uuid(),
+  "type": zod.enum(['COMMISSION', 'COMMISSION_REVERSAL']).describe('COMMISSION: your commission on a booking. COMMISSION_REVERSAL: the share a refund took back. Entries are never changed or deleted; a commission of 0 adds none.'),
   "currency": zod.string(),
-  "amountCents": zod.number().describe('Signed minor units: + the partner is owed more'),
-  "balanceAfterCents": zod.number(),
-  "description": zod.string(),
-  "reservationID": zod.string().optional(),
+  "amountCents": zod.int().describe('Signed minor units: + the partner is owed more'),
+  "balanceAfterCents": zod.int().describe('Your balance in this currency after this entry, in minor units'),
+  "description": zod.string().describe('What the entry is for, with the booking code'),
+  "reservationID": zod.uuid().optional(),
   "createdAt": zod.iso.datetime({"offset":true})
 })
 

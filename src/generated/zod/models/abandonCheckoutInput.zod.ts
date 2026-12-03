@@ -7,8 +7,11 @@
  */
 import * as zod from 'zod';
 
+export const abandonCheckoutInputReasonMax = 500;
+
+
 export const AbandonCheckoutInput = zod.object({
-  "reason": zod.string().optional()
+  "reason": zod.string().max(abandonCheckoutInputReasonMax).optional().describe('Why the checkout was given up, for your records. Kept as its failureReason. Left out: "Cancelled by the Distribution Partner".')
 })
 
 export type AbandonCheckoutInput = zod.input<typeof AbandonCheckoutInput>;

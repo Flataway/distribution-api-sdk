@@ -7,7 +7,7 @@
  */
 
 /**
- * Unit information for this availability
+ * The unit this date is for. Absent with aggregate, where a date stands for all the units.
  */
 export type AvailabilityResponseUnit = {
   id?: string;

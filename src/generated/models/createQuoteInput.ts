@@ -21,7 +21,7 @@ export interface CreateQuoteInput {
   guests: number;
   /** Guest count information */
   guestCountInfo?: CreateQuoteInputGuestCountInfo;
-  /** ID of the unit to create a quote for. Required for multi-unit properties. */
+  /** The unit to quote, for a listing with several units (MULTI_UNIT or COMPLEX). Left out, OnSeason picks a unit free for the stay: of roomType, when you send one. */
   unitID?: string;
   /** Room type to auto-assign. For COMPLEX listings: system finds any available unit of this type. Ignored if unitID is provided. */
   roomType?: string;

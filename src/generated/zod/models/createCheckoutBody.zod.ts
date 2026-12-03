@@ -7,28 +7,47 @@
  */
 import * as zod from 'zod';
 
+export const createCheckoutBodyGuestFirstNameMin = 1;
+export const createCheckoutBodyGuestFirstNameMax = 100;
+
+export const createCheckoutBodyGuestLastNameMin = 1;
+export const createCheckoutBodyGuestLastNameMax = 100;
+
+export const createCheckoutBodyGuestEmailMax = 255;
+
+export const createCheckoutBodyGuestPhoneMax = 40;
+
+export const createCheckoutBodyAdultsMin = 1;
+
 export const createCheckoutBodyChildrenDefault = 0;
 export const createCheckoutBodyInfantsDefault = 0;
 export const createCheckoutBodyPetsDefault = 0;
+export const createCheckoutBodyNotesMax = 2000;
+
+export const createCheckoutBodyReferenceMax = 255;
+
+export const createCheckoutBodyReturnURLMax = 2000;
+
+
 export const CreateCheckoutBody = zod.object({
   "quoteToken": zod.string().describe('The quote token from POST /quote. It fixes the stay, the price and the cancellation terms.'),
   "guest": zod.object({
-  "firstName": zod.string(),
-  "lastName": zod.string(),
-  "email": zod.string(),
-  "phone": zod.string().optional(),
+  "firstName": zod.string().min(createCheckoutBodyGuestFirstNameMin).max(createCheckoutBodyGuestFirstNameMax),
+  "lastName": zod.string().min(createCheckoutBodyGuestLastNameMin).max(createCheckoutBodyGuestLastNameMax),
+  "email": zod.string().max(createCheckoutBodyGuestEmailMax),
+  "phone": zod.string().max(createCheckoutBodyGuestPhoneMax).optional(),
   "address": zod.record(zod.string(), zod.string()).optional().describe('The guest address as the site collects it (line1, city, postalCode, country)')
 }),
-  "adults": zod.number().optional().describe('A single stay: adults (default: all the quoted guests)'),
+  "adults": zod.number().min(createCheckoutBodyAdultsMin).optional().describe('A single stay: adults (default: all the quoted guests)'),
   "children": zod.number().default(createCheckoutBodyChildrenDefault),
   "infants": zod.number().default(createCheckoutBodyInfantsDefault),
   "pets": zod.number().default(createCheckoutBodyPetsDefault),
-  "notes": zod.string().optional().describe('The guest’s comments, passed to the PMS'),
+  "notes": zod.string().max(createCheckoutBodyNotesMax).optional().describe('The guest’s comments, passed to the PMS'),
   "payment": zod.object({
   "method": zod.enum(['LINK']).optional().describe('The payment method. Left out: the one you were set up with, which is the only one you can use for now.')
 }).optional().describe('How the guest pays. Not needed today: left out, you get the payment method you were set up with.'),
-  "reference": zod.string().optional().describe('Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked.'),
-  "returnURL": zod.string().describe('Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.')
+  "reference": zod.string().max(createCheckoutBodyReferenceMax).optional().describe('Your own reference for the order. A partner that sends the same reference again gets the checkout it already has, while that one is open or booked.'),
+  "returnURL": zod.string().max(createCheckoutBodyReturnURLMax).describe('Your page the guest comes back to after the payment page, with ?checkout=ID (and &paid=1 once the card is held). https; http only on localhost.')
 })
 
 export type CreateCheckoutBody = zod.input<typeof CreateCheckoutBody>;

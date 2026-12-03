@@ -65,7 +65,7 @@ export const getListListingReviewsUrl = (listingId: string,
 
 /**
  * Retrieves reviews for a listing, sorted by provider creation date newest first.
- * @summary Get reviews for a specific listing
+ * @summary List a listing’s reviews
  */
 export const listListingReviews = async (listingId: string,
     params?: ListListingReviewsParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<listListingReviewsResponse> => {

@@ -49,6 +49,11 @@ export type createQuoteResponse401 = {
   status: 401
 }
 
+export type createQuoteResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
 export type createQuoteResponse404 = {
   data: ErrorResponse
   status: 404
@@ -62,7 +67,7 @@ export type createQuoteResponse409 = {
 export type createQuoteResponseSuccess = (createQuoteResponse201) & {
   headers: Headers;
 };
-export type createQuoteResponseError = (createQuoteResponse400 | createQuoteResponse401 | createQuoteResponse404 | createQuoteResponse409) & {
+export type createQuoteResponseError = (createQuoteResponse400 | createQuoteResponse401 | createQuoteResponse403 | createQuoteResponse404 | createQuoteResponse409) & {
   headers: Headers;
 };
 

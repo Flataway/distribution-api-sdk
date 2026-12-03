@@ -7,6 +7,6 @@
  */
 
 /**
- * Status of the reservation
+ * Status of the reservation. CANCELLATION_PENDING: cancelled with OnSeason, but the PMS has no cancellation API, so someone cancels it there; it moves to CANCELLED once the PMS confirms. Other statuses can come from the PMS: handle the ones you need, and treat any other as one to look at.
  */
-export type CreateReservationResponseStatus = 'INQUIRY' | 'PENDING' | 'CONFIRMED' | 'MODIFIED' | 'MOVED' | 'CANCELLED' | 'EXPIRED' | 'NO_SHOW' | 'STAYING' | 'POST_STAY' | 'UNKNOWN' | 'BLOCKED';
+export type CreateReservationResponseStatus = 'INQUIRY' | 'PENDING' | 'CONFIRMED' | 'MODIFIED' | 'MOVED' | 'CANCELLED' | 'CANCELLATION_PENDING' | 'EXPIRED' | 'NO_SHOW' | 'STAYING' | 'POST_STAY' | 'UNKNOWN' | 'BLOCKED';

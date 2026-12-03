@@ -6,4 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 
+/**
+ * COMMISSION: your commission on a booking. COMMISSION_REVERSAL: the share a refund took back. Entries are never changed or deleted; a commission of 0 adds none.
+ */
 export type PartnerLedgerEntryResponseType = 'COMMISSION' | 'COMMISSION_REVERSAL';

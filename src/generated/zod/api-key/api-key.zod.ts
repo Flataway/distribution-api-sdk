@@ -10,7 +10,7 @@ import * as zod from 'zod';
 
 /**
  * Creates a new API key for you. A key never creates a key with more permission than its own.
- * @summary Create API Key
+ * @summary Create an API key
  */
 export const CreateApiKeyBody = zod.object({
   "name": zod.string().describe('A name for the key, unique among your keys'),
@@ -26,26 +26,26 @@ export const CreateApiKeyResponse = zod.object({
 
 /**
  * Lists your API keys, without their secret values.
- * @summary List API Keys
+ * @summary List your API keys
  */
 export const ListApiKeysResponseItem = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "description": zod.string().nullable(),
   "permission": zod.enum(['ADMIN', 'WRITE', 'READ']),
   "expiresAt": zod.iso.datetime({"offset":true}).describe('When the key stops working'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "createdBy": zod.enum(['SYSTEM', 'JWT', 'API_KEY']).describe('How the key was made'),
-  "channelID": zod.string().nullable().describe('Your partner ID')
+  "channelID": zod.uuid().nullable().describe('Your partner ID')
 })
 export const ListApiKeysResponse = zod.array(ListApiKeysResponseItem)
 
 /**
  * Deletes one of your API keys. The key used for the request cannot delete itself.
- * @summary Delete API Key
+ * @summary Delete an API key
  */
 export const DeleteApiKeyParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid().describe('The API key’s ID')
 })
 
 export const DeleteApiKeyResponse = zod.unknown()

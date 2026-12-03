@@ -8,9 +8,9 @@
 import * as zod from 'zod';
 
 export const EventReservation = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "code": zod.string().nullable(),
-  "unitID": zod.string().nullable(),
+  "unitID": zod.uuid().nullable(),
   "status": zod.string()
 })
 

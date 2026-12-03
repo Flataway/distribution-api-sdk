@@ -10,7 +10,7 @@ import * as zod from 'zod';
 
 /**
  * Creates your webhook app: one https URL and the events it receives. The answer shows its signing secret once: store it. You have one app.
- * @summary Create outgoing webhook app
+ * @summary Create your webhook
  */
 export const CreateOutgoingWebhookAppBody = zod.object({
   "events": zod.array(zod.enum(['CHANNEL_EVENT_CHECKOUT_COMPLETED', 'CHANNEL_EVENT_CHECKOUT_FAILED', 'CHANNEL_EVENT_CHECKOUT_EXPIRED', 'CHANNEL_EVENT_CHECKOUT_CANCELLED', 'CHANNEL_EVENT_BOOKING_CANCELLED', 'CHANNEL_EVENT_PAYMENT_REFUNDED'])).optional().describe('The events your app receives: the CHANNEL_EVENT_ ones, sent as channel.checkout.completed and so on. With no list, or an empty one, your app takes every partner event, ones added later included.'),
@@ -18,8 +18,8 @@ export const CreateOutgoingWebhookAppBody = zod.object({
 })
 
 export const CreateOutgoingWebhookAppResponse = zod.object({
-  "id": zod.string().describe('Unique identifier of the webhook app'),
-  "channelID": zod.string().optional().describe('Your partner ID'),
+  "id": zod.uuid().describe('Unique identifier of the webhook app'),
+  "channelID": zod.uuid().optional().describe('Your partner ID'),
   "events": zod.array(zod.enum(['CHANNEL_EVENT_CHECKOUT_COMPLETED', 'CHANNEL_EVENT_CHECKOUT_FAILED', 'CHANNEL_EVENT_CHECKOUT_EXPIRED', 'CHANNEL_EVENT_CHECKOUT_CANCELLED', 'CHANNEL_EVENT_BOOKING_CANCELLED', 'CHANNEL_EVENT_PAYMENT_REFUNDED'])).describe('The events your app receives: the CHANNEL_EVENT_ ones, sent as channel.checkout.completed and so on.'),
   "urls": zod.array(zod.string()).describe('List of URLs that will receive webhook notifications'),
   "signature": zod.object({
@@ -37,11 +37,11 @@ export const CreateOutgoingWebhookAppResponse = zod.object({
 
 /**
  * Retrieves your webhook app.
- * @summary Get outgoing webhook app
+ * @summary Get your webhook
  */
 export const GetOutgoingWebhookAppResponse = zod.object({
-  "id": zod.string().describe('Unique identifier of the webhook app'),
-  "channelID": zod.string().optional().describe('Your partner ID'),
+  "id": zod.uuid().describe('Unique identifier of the webhook app'),
+  "channelID": zod.uuid().optional().describe('Your partner ID'),
   "events": zod.array(zod.enum(['CHANNEL_EVENT_CHECKOUT_COMPLETED', 'CHANNEL_EVENT_CHECKOUT_FAILED', 'CHANNEL_EVENT_CHECKOUT_EXPIRED', 'CHANNEL_EVENT_CHECKOUT_CANCELLED', 'CHANNEL_EVENT_BOOKING_CANCELLED', 'CHANNEL_EVENT_PAYMENT_REFUNDED'])).describe('The events your app receives: the CHANNEL_EVENT_ ones, sent as channel.checkout.completed and so on.'),
   "urls": zod.array(zod.string()).describe('List of URLs that will receive webhook notifications'),
   "signature": zod.object({
@@ -59,7 +59,7 @@ export const GetOutgoingWebhookAppResponse = zod.object({
 
 /**
  * Updates your webhook app: its URL and events. Its signing secret stays the same.
- * @summary Update outgoing webhook app
+ * @summary Update your webhook
  */
 export const UpdateOutgoingWebhookAppBody = zod.object({
   "events": zod.array(zod.enum(['CHANNEL_EVENT_CHECKOUT_COMPLETED', 'CHANNEL_EVENT_CHECKOUT_FAILED', 'CHANNEL_EVENT_CHECKOUT_EXPIRED', 'CHANNEL_EVENT_CHECKOUT_CANCELLED', 'CHANNEL_EVENT_BOOKING_CANCELLED', 'CHANNEL_EVENT_PAYMENT_REFUNDED'])).optional().describe('The events your app receives: the CHANNEL_EVENT_ ones, sent as channel.checkout.completed and so on. With no list, or an empty one, your app takes every partner event, ones added later included.'),
@@ -67,8 +67,8 @@ export const UpdateOutgoingWebhookAppBody = zod.object({
 })
 
 export const UpdateOutgoingWebhookAppResponse = zod.object({
-  "id": zod.string().describe('Unique identifier of the webhook app'),
-  "channelID": zod.string().optional().describe('Your partner ID'),
+  "id": zod.uuid().describe('Unique identifier of the webhook app'),
+  "channelID": zod.uuid().optional().describe('Your partner ID'),
   "events": zod.array(zod.enum(['CHANNEL_EVENT_CHECKOUT_COMPLETED', 'CHANNEL_EVENT_CHECKOUT_FAILED', 'CHANNEL_EVENT_CHECKOUT_EXPIRED', 'CHANNEL_EVENT_CHECKOUT_CANCELLED', 'CHANNEL_EVENT_BOOKING_CANCELLED', 'CHANNEL_EVENT_PAYMENT_REFUNDED'])).describe('The events your app receives: the CHANNEL_EVENT_ ones, sent as channel.checkout.completed and so on.'),
   "urls": zod.array(zod.string()).describe('List of URLs that will receive webhook notifications'),
   "signature": zod.object({
@@ -86,13 +86,13 @@ export const UpdateOutgoingWebhookAppResponse = zod.object({
 
 /**
  * Deletes your webhook app and stops its deliveries. Events not delivered yet are dropped.
- * @summary Delete outgoing webhook app
+ * @summary Delete your webhook
  */
 export const DeleteOutgoingWebhookAppResponse = zod.unknown()
 
 /**
  * For a secret that leaked or was lost. The old one stops working at once.
- * @summary Replace a partner app’s signing secret
+ * @summary Replace your webhook secret
  */
 export const RotateOutgoingWebhookSecretResponse = zod.object({
   "signature": zod.object({
@@ -108,7 +108,7 @@ export const RotateOutgoingWebhookSecretResponse = zod.object({
 
 /**
  * Sends a channel.test event to your webhook URL, the way every event goes and signed the same way, whatever events your app lists. Use it to check your signature code before going live. The answer comes at once; the delivery follows, retried like any other.
- * @summary Send a test event to your webhook
+ * @summary Send a test delivery
  */
 export const SendOutgoingWebhookTestResponse = zod.object({
   "id": zod.string().describe('The test event’s ID, also in its x-zepl-event-id header'),

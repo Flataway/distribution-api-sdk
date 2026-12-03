@@ -21,6 +21,9 @@ export interface PaymentRefundedEventData {
   refundedCents: number;
   /** What the guest paid for this booking */
   paidCents: number;
-  /** @nullable */
-  reason?: string | null;
+  /**
+     * Why the refund was made, when OnSeason knows
+     * @nullable
+     */
+  reason: string | null;
 }

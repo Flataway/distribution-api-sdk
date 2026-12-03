@@ -24,7 +24,8 @@ export const GetListingAvailabilityParams = zod.object({
   "page": zod.number().min(getListingAvailabilityParamsPageMin).default(getListingAvailabilityParamsPageDefault),
   "limit": zod.number().min(getListingAvailabilityParamsLimitMin).max(getListingAvailabilityParamsLimitMax).default(getListingAvailabilityParamsLimitDefault),
   "includePrice": zod.boolean().default(getListingAvailabilityParamsIncludePriceDefault),
-  "aggregate": zod.boolean().default(getListingAvailabilityParamsAggregateDefault)
+  "aggregate": zod.boolean().default(getListingAvailabilityParamsAggregateDefault),
+  "unitIds": zod.array(zod.string()).optional()
 })
 
 export type GetListingAvailabilityParams = zod.input<typeof GetListingAvailabilityParams>;

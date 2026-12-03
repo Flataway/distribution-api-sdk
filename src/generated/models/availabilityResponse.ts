@@ -30,6 +30,6 @@ export interface AvailabilityResponse {
   originalPrice: number;
   /** Price modifications applied to the original price */
   priceModifications: PriceModifications;
-  /** Unit information for this availability */
-  unit: AvailabilityResponseUnit;
+  /** The unit this date is for. Absent with aggregate, where a date stands for all the units. */
+  unit?: AvailabilityResponseUnit;
 }

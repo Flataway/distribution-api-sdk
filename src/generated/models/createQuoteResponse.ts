@@ -49,9 +49,9 @@ export interface CreateQuoteResponse {
   /** Name of the applied promotion, if any */
   promotionName?: string;
   /** The token that books this quote: with POST /checkout, or POST /reservation when you collect the money yourself. It fixes the price and terms, books once, and expires at quoteTokenExpiresAt (30 minutes). */
-  quoteToken?: string;
+  quoteToken: string;
   /** ISO-8601 expiry of the quoteToken. */
-  quoteTokenExpiresAt?: string;
+  quoteTokenExpiresAt: string;
   /** The cancellation terms this price is sold under, dated for this stay. Booking with the quoteToken fixes them on the reservation. */
   cancellationPolicy?: QuotedCancellationPolicyResponse;
   /** The discount code applied and what it took off totalPrice, in currency. Also a line in components.discounts. */

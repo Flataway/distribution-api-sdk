@@ -10,10 +10,10 @@ import * as zod from 'zod';
 
 /**
  * Retrieves day-level availability for a listing, with optional date range, status, and price filters. For availability searches across listings, use the search endpoints.
- * @summary Get availability for a listing
+ * @summary Get a listing’s availability
  */
 export const GetListingAvailabilityParams = zod.object({
-  "listingID": zod.string().describe('Unique identifier of the listing')
+  "listingID": zod.uuid().describe('Unique identifier of the listing')
 })
 
 export const getListingAvailabilityQueryPageDefault = 1;
@@ -27,20 +27,21 @@ export const getListingAvailabilityQueryIncludePriceDefault = false;
 export const getListingAvailabilityQueryAggregateDefault = false;
 
 export const GetListingAvailabilityQueryParams = zod.object({
-  "startDate": zod.iso.date().optional().describe('Start date for availability period (ISO format)'),
-  "endDate": zod.iso.date().optional().describe('End date for availability period (ISO format)'),
+  "startDate": zod.iso.date().optional().describe('The first date to include, YYYY-MM-DD. Send it with endDate.'),
+  "endDate": zod.iso.date().optional().describe('The last date to include, YYYY-MM-DD: a stay of 10–13 August is startDate 2025-08-10 and endDate 2025-08-12, its last night. Send it with startDate: one without the other is refused with 400.'),
   "status": zod.enum(['AVAILABLE', 'NOT_AVAILABLE']).optional().describe('Filter by availability status'),
   "displayCurrency": zod.string().optional().describe('Currency to display pricing in (ISO 4217)'),
   "page": zod.number().min(getListingAvailabilityQueryPageMin).default(getListingAvailabilityQueryPageDefault).describe('Page number for pagination'),
   "limit": zod.number().min(getListingAvailabilityQueryLimitMin).max(getListingAvailabilityQueryLimitMax).default(getListingAvailabilityQueryLimitDefault).describe('Number of days per page'),
   "includePrice": zod.boolean().default(getListingAvailabilityQueryIncludePriceDefault).describe('Whether to include the average nightly price in the response'),
-  "aggregate": zod.boolean().default(getListingAvailabilityQueryAggregateDefault).describe('Return one record per date (AVAILABLE if any unit is free) instead of one per unit per date. Ideal for calendar display on multi-unit listings.')
+  "aggregate": zod.boolean().default(getListingAvailabilityQueryAggregateDefault).describe('Return one record per date (AVAILABLE if any unit is free) instead of one per unit per date. Ideal for calendar display on multi-unit listings.'),
+  "unitIds": zod.array(zod.string()).optional().describe('With aggregate: count only these units, for a calendar of one room type. Repeat the parameter for several: unitIds=…&unitIds=….')
 })
 
 export const GetListingAvailabilityResponse = zod.object({
   "data": zod.array(zod.object({
-  "id": zod.string().describe('Unique identifier of the availability record'),
-  "date": zod.string().describe('Date of availability (YYYY-MM-DD format)'),
+  "id": zod.uuid().describe('Unique identifier of the availability record'),
+  "date": zod.iso.date().describe('Date of availability (YYYY-MM-DD format)'),
   "status": zod.enum(['AVAILABLE', 'NOT_AVAILABLE']).describe('Status of availability for this date'),
   "price": zod.number().describe('Price for this date after any modifications'),
   "minimumNights": zod.number().describe('Minimum number of nights required for a stay starting on this date'),
@@ -66,7 +67,7 @@ export const GetListingAvailabilityResponse = zod.object({
   "id": zod.string().optional(),
   "providerUnitID": zod.string().optional(),
   "name": zod.string().optional()
-}).describe('Unit information for this availability')
+}).optional().describe('The unit this date is for. Absent with aggregate, where a date stands for all the units.')
 })).describe('Availability Records'),
   "meta": zod.object({
   "total": zod.number().describe('Total number of items available'),
@@ -81,10 +82,10 @@ export const GetListingAvailabilityResponse = zod.object({
 
 /**
  * Returns, per room type, the units available on EVERY night of the requested stay. Use this for multi-room booking quantities — the day-level availability endpoint (including aggregate mode) cannot answer this, because a unit free on only some of the nights would still be counted.
- * @summary Get units free for a whole date range, grouped by room type
+ * @summary List units free for a stay
  */
 export const GetAvailableUnitsParams = zod.object({
-  "listingID": zod.string().describe('Unique identifier of the listing')
+  "listingID": zod.uuid().describe('Unique identifier of the listing')
 })
 
 export const GetAvailableUnitsQueryParams = zod.object({

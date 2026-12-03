@@ -4,14 +4,14 @@ import { ConnectionError, ServerError } from '../src';
 
 import { apiError, client, fakeFetch, json, page } from './helpers';
 
-const quote = { listingID: 'listing-1', checkInDate: '2027-04-01', checkOutDate: '2027-04-04', guests: 2 };
+const quote = { listingID: '6f1c2a9e-4b7d-4e2a-9c31-0d8e5f7a2b41', checkInDate: '2027-04-01', checkOutDate: '2027-04-04', guests: 2 };
 
 describe('retries', () => {
     it('retries a read after a 503, as Retry-After asks', async () => {
         // Retry-After: 0, so the test doesn't wait.
         const { fetch, calls } = fakeFetch(
             apiError(503, 'Service Unavailable', {}, { 'retry-after': '0' }),
-            json(200, page([{ id: 'listing-1' }], 1, 1)),
+            json(200, page([{ id: '6f1c2a9e-4b7d-4e2a-9c31-0d8e5f7a2b41' }], 1, 1)),
         );
 
         const listings = await client(fetch).listings.list();
@@ -53,10 +53,10 @@ describe('retries', () => {
     it('retries cancelling a reservation, which answers the same when repeated', async () => {
         const { fetch, calls } = fakeFetch(
             new Response('busy', { status: 502, headers: { 'retry-after': '0' } }),
-            json(200, { id: 'res-1', status: 'CANCELLED' }),
+            json(200, { id: 'c84d2e6f-1a3b-4c95-b7e8-2f6a0d9c4e17', status: 'CANCELLED' }),
         );
 
-        await expect(client(fetch).reservations.cancel('res-1')).resolves.toMatchObject({ status: 'CANCELLED' });
+        await expect(client(fetch).reservations.cancel('c84d2e6f-1a3b-4c95-b7e8-2f6a0d9c4e17')).resolves.toMatchObject({ status: 'CANCELLED' });
         expect(calls).toHaveLength(2);
         expect(calls[1]?.init.method).toBe('DELETE');
     });
@@ -124,7 +124,7 @@ describe('timeouts and cancelling', () => {
     });
 
     it('retries a read whose answer was cut off', async () => {
-        const { fetch, calls } = fakeFetch(stalledBody, json(200, page([{ id: 'listing-1' }], 1, 1)));
+        const { fetch, calls } = fakeFetch(stalledBody, json(200, page([{ id: '6f1c2a9e-4b7d-4e2a-9c31-0d8e5f7a2b41' }], 1, 1)));
 
         const listings = await client(fetch, { timeoutMs: 20 }).listings.list();
 

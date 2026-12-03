@@ -22,7 +22,7 @@ export const searchByIdsBodyLimitMax = 100;
 
 
 export const SearchByIdsBody = zod.object({
-  "listingIDs": zod.array(zod.string()).describe('Array of listing IDs to search'),
+  "listingIDs": zod.array(zod.uuid()).describe('Array of listing IDs to search'),
   "checkInDate": zod.iso.date().optional().describe('Check-in date for the stay'),
   "checkOutDate": zod.iso.date().optional().describe('Check-out date for the stay'),
   "guests": zod.union([zod.int().min(searchByIdsBodyGuestsOneMin),zod.object({

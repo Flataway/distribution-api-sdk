@@ -13,15 +13,15 @@ export const PaymentRefundedEvent = zod.object({
   "channelID": zod.string().describe('Your partner ID'),
   "type": zod.enum(['channel.payment.refunded']).describe('Also in the x-zepl-event-type header'),
   "data": zod.object({
-  "checkoutID": zod.string(),
+  "checkoutID": zod.uuid(),
   "reference": zod.string().nullable(),
-  "reservationID": zod.string().nullable(),
+  "reservationID": zod.uuid().nullable(),
   "code": zod.string().nullable(),
   "currency": zod.string(),
-  "amountCents": zod.number().describe('This refund, minor units'),
-  "refundedCents": zod.number().describe('Everything refunded so far for this booking'),
-  "paidCents": zod.number().describe('What the guest paid for this booking'),
-  "reason": zod.string().nullish()
+  "amountCents": zod.int().describe('This refund, minor units'),
+  "refundedCents": zod.int().describe('Everything refunded so far for this booking'),
+  "paidCents": zod.int().describe('What the guest paid for this booking'),
+  "reason": zod.string().nullable().describe('Why the refund was made, when OnSeason knows')
 })
 }).describe('A refund reached the guest.')
 

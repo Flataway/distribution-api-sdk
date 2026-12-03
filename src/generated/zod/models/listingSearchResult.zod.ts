@@ -8,7 +8,7 @@
 import * as zod from 'zod';
 
 export const ListingSearchResult = zod.object({
-  "id": zod.string().describe('Unique identifier for the listing'),
+  "id": zod.uuid().describe('Unique identifier for the listing'),
   "name": zod.string().describe('Name of the listing'),
   "description": zod.string().optional().describe('Description of the listing'),
   "address": zod.object({

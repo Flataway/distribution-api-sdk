@@ -11,42 +11,42 @@ export const QuotePriceComponents = zod.object({
   "basePrice": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }),
   "fees": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }).optional(),
   "taxes": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }).optional(),
   "discounts": zod.object({
   "amount": zod.number().describe('Total amount for this price component'),
   "breakdown": zod.array(zod.object({
-  "name": zod.string().optional(),
-  "description": zod.string().optional(),
-  "price": zod.number().optional(),
-  "id": zod.string().optional(),
-  "type": zod.string().optional()
-})).describe('Breakdown of individual prices that make up this component')
+  "name": zod.string().optional().describe('What the line is'),
+  "description": zod.string().optional().describe('More about the line, such as the night it covers'),
+  "price": zod.number().optional().describe('The line’s amount, in the quote’s currency. Negative on a discount line.'),
+  "id": zod.string().optional().describe('The PMS’s ID for the line'),
+  "type": zod.string().optional().describe('The kind of line, as the PMS names it, such as a nightly rate, a fee, or a tax')
+})).describe('The lines that make up this component. Can be empty. Treat a name or type you don’t know as a valid line.')
 }).optional()
 })
 

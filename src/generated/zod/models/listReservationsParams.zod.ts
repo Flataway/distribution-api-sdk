@@ -17,7 +17,7 @@ export const listReservationsParamsLimitMax = 100;
 
 export const ListReservationsParams = zod.object({
   "displayCurrency": zod.string().optional(),
-  "listingID": zod.string().optional(),
+  "listingID": zod.uuid().optional(),
   "status": zod.enum(['INQUIRY', 'PENDING', 'CONFIRMED', 'MODIFIED', 'MOVED', 'CANCELLED', 'CANCELLATION_PENDING', 'EXPIRED', 'NO_SHOW', 'STAYING', 'POST_STAY', 'UNKNOWN', 'BLOCKED']).optional(),
   "checkInStartDate": zod.iso.date().optional(),
   "checkInEndDate": zod.iso.date().optional(),

@@ -9,12 +9,12 @@ const t = 1_796_000_000;
 const now = new Date(t * 1000);
 
 const event = {
-    id: 'evt-1',
+    id: '1e7a5c3d-9b2f-4d68-a4c1-7f3e0b8d6a92',
     type: 'channel.checkout.completed',
     createdAt: '2026-12-02T12:00:00.000Z',
-    channelID: 'partner-1',
+    channelID: '9d2b4f61-7e3c-4a8b-8f15-6c0e2a7d9b33',
     data: {
-        checkoutID: 'co-1',
+        checkoutID: '3a9e7c12-58b4-4f0d-a6e2-91c4b7d03f58',
         code: 'OS-CH-7XM42P',
         reference: 'order-1',
         status: 'completed',
@@ -23,10 +23,10 @@ const event = {
         currency: 'EUR',
         totalCents: 41_43,
         commissionCents: 300,
-        listingID: 'listing-1',
+        listingID: '6f1c2a9e-4b7d-4e2a-9c31-0d8e5f7a2b41',
         checkInDate: '2027-04-01',
         checkOutDate: '2027-04-04',
-        reservations: [{ id: 'res-1', code: 'OS-CH-7XM42P', unitID: null, status: 'CONFIRMED' }],
+        reservations: [{ id: 'c84d2e6f-1a3b-4c95-b7e8-2f6a0d9c4e17', code: 'OS-CH-7XM42P', unitID: null, status: 'CONFIRMED' }],
         failureReason: null,
     },
 };

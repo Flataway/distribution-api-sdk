@@ -9,11 +9,14 @@ import type { PartnerLedgerEntryResponseType } from './partnerLedgerEntryRespons
 
 export interface PartnerLedgerEntryResponse {
   id: string;
+  /** COMMISSION: your commission on a booking. COMMISSION_REVERSAL: the share a refund took back. Entries are never changed or deleted; a commission of 0 adds none. */
   type: PartnerLedgerEntryResponseType;
   currency: string;
   /** Signed minor units: + the partner is owed more */
   amountCents: number;
+  /** Your balance in this currency after this entry, in minor units */
   balanceAfterCents: number;
+  /** What the entry is for, with the booking code */
   description: string;
   reservationID?: string;
   createdAt: string;

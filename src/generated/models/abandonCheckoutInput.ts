@@ -7,5 +7,9 @@
  */
 
 export interface AbandonCheckoutInput {
+  /**
+     * Why the checkout was given up, for your records. Kept as its failureReason. Left out: "Cancelled by the Distribution Partner".
+     * @maxLength 500
+     */
   reason?: string;
 }

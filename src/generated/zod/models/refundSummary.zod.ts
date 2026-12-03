@@ -8,7 +8,7 @@
 import * as zod from 'zod';
 
 export const RefundSummary = zod.object({
-  "amountCents": zod.number().describe('Given back, minor units'),
+  "amountCents": zod.int().describe('Given back, minor units'),
   "amount": zod.number().describe('Given back, major units'),
   "currency": zod.string(),
   "status": zod.enum(['succeeded', 'pending', 'none']).describe('succeeded: the refund is on its way to the guest. pending: the payment provider refused it for now, and OnSeason retries. none: nothing to give back.')

@@ -8,9 +8,19 @@
 import type { CheckoutGuestInputAddress } from './checkoutGuestInputAddress';
 
 export interface CheckoutGuestInput {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
   firstName: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
   lastName: string;
+  /** @maxLength 255 */
   email: string;
+  /** @maxLength 40 */
   phone?: string;
   /** The guest address as the site collects it (line1, city, postalCode, country) */
   address?: CheckoutGuestInputAddress;

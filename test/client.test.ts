@@ -20,7 +20,7 @@ import {
 
 import { apiError, client, fakeFetch, json, page } from './helpers';
 
-const quote = { listingID: 'listing-1', checkInDate: '2027-04-01', checkOutDate: '2027-04-04', guests: 2 };
+const quote = { listingID: '6f1c2a9e-4b7d-4e2a-9c31-0d8e5f7a2b41', checkInDate: '2027-04-01', checkOutDate: '2027-04-04', guests: 2 };
 
 describe('every request', () => {
     it('goes to baseUrl with the key, JSON and the SDK version', async () => {
@@ -41,11 +41,11 @@ describe('every request', () => {
         'https://api.example.com/api/v1',
         'https://api.example.com/api/v1/',
     ])('takes baseUrl %s with or without /api/v1', async (baseUrl) => {
-        const { fetch, calls } = fakeFetch(json(200, { id: 'listing-1' }));
+        const { fetch, calls } = fakeFetch(json(200, { id: '6f1c2a9e-4b7d-4e2a-9c31-0d8e5f7a2b41' }));
 
-        await client(fetch, { baseUrl }).listings.get('listing-1');
+        await client(fetch, { baseUrl }).listings.get('6f1c2a9e-4b7d-4e2a-9c31-0d8e5f7a2b41');
 
-        expect(calls[0]?.url).toBe('https://api.example.com/api/v1/listing/listing-1');
+        expect(calls[0]?.url).toBe('https://api.example.com/api/v1/listing/6f1c2a9e-4b7d-4e2a-9c31-0d8e5f7a2b41');
     });
 
     it('sends a body as JSON', async () => {

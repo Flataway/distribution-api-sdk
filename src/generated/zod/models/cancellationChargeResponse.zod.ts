@@ -8,11 +8,11 @@
 import * as zod from 'zod';
 
 export const CancellationChargeResponse = zod.object({
-  "penaltyPercentage": zod.number(),
-  "penaltyAmount": zod.number(),
-  "refundPercentage": zod.number(),
-  "refundAmount": zod.number(),
-  "currency": zod.string()
+  "penaltyPercentage": zod.number().describe('The share of the booked total the cancellation terms keep, in percent'),
+  "penaltyAmount": zod.number().describe('What the terms keep, in currency'),
+  "refundPercentage": zod.number().describe('The share that goes back to the guest: 100 less penaltyPercentage'),
+  "refundAmount": zod.number().describe('What goes back to the guest, in currency'),
+  "currency": zod.string().describe('The reservation’s currency')
 })
 
 export type CancellationChargeResponse = zod.input<typeof CancellationChargeResponse>;

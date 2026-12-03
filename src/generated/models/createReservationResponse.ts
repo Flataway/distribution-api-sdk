@@ -55,7 +55,7 @@ export interface CreateReservationResponse {
      * @nullable
      */
   pets: number | null;
-  /** Status of the reservation */
+  /** Status of the reservation. CANCELLATION_PENDING: cancelled with OnSeason, but the PMS has no cancellation API, so someone cancels it there; it moves to CANCELLED once the PMS confirms. Other statuses can come from the PMS: handle the ones you need, and treat any other as one to look at. */
   status: CreateReservationResponseStatus;
   /**
      * Source of the reservation

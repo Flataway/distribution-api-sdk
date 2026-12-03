@@ -8,15 +8,15 @@
 import * as zod from 'zod';
 
 export const PaymentRefundedEventData = zod.object({
-  "checkoutID": zod.string(),
+  "checkoutID": zod.uuid(),
   "reference": zod.string().nullable(),
-  "reservationID": zod.string().nullable(),
+  "reservationID": zod.uuid().nullable(),
   "code": zod.string().nullable(),
   "currency": zod.string(),
-  "amountCents": zod.number().describe('This refund, minor units'),
-  "refundedCents": zod.number().describe('Everything refunded so far for this booking'),
-  "paidCents": zod.number().describe('What the guest paid for this booking'),
-  "reason": zod.string().nullish()
+  "amountCents": zod.int().describe('This refund, minor units'),
+  "refundedCents": zod.int().describe('Everything refunded so far for this booking'),
+  "paidCents": zod.int().describe('What the guest paid for this booking'),
+  "reason": zod.string().nullable().describe('Why the refund was made, when OnSeason knows')
 })
 
 export type PaymentRefundedEventData = zod.input<typeof PaymentRefundedEventData>;

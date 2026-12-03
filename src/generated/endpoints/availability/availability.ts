@@ -30,6 +30,11 @@ export type getListingAvailabilityResponse401 = {
   status: 401
 }
 
+export type getListingAvailabilityResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
 export type getListingAvailabilityResponse404 = {
   data: ErrorResponse
   status: 404
@@ -38,7 +43,7 @@ export type getListingAvailabilityResponse404 = {
 export type getListingAvailabilityResponseSuccess = (getListingAvailabilityResponse200) & {
   headers: Headers;
 };
-export type getListingAvailabilityResponseError = (getListingAvailabilityResponse400 | getListingAvailabilityResponse401 | getListingAvailabilityResponse404) & {
+export type getListingAvailabilityResponseError = (getListingAvailabilityResponse400 | getListingAvailabilityResponse401 | getListingAvailabilityResponse403 | getListingAvailabilityResponse404) & {
   headers: Headers;
 };
 
@@ -49,6 +54,14 @@ export const getGetListingAvailabilityUrl = (listingID: string,
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["unitIds"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
 
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
@@ -62,7 +75,7 @@ export const getGetListingAvailabilityUrl = (listingID: string,
 
 /**
  * Retrieves day-level availability for a listing, with optional date range, status, and price filters. For availability searches across listings, use the search endpoints.
- * @summary Get availability for a listing
+ * @summary Get a listing’s availability
  */
 export const getListingAvailability = async (listingID: string,
     params?: GetListingAvailabilityParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<getListingAvailabilityResponse> => {
@@ -92,6 +105,11 @@ export type getAvailableUnitsResponse401 = {
   status: 401
 }
 
+export type getAvailableUnitsResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
 export type getAvailableUnitsResponse404 = {
   data: ErrorResponse
   status: 404
@@ -100,7 +118,7 @@ export type getAvailableUnitsResponse404 = {
 export type getAvailableUnitsResponseSuccess = (getAvailableUnitsResponse200) & {
   headers: Headers;
 };
-export type getAvailableUnitsResponseError = (getAvailableUnitsResponse400 | getAvailableUnitsResponse401 | getAvailableUnitsResponse404) & {
+export type getAvailableUnitsResponseError = (getAvailableUnitsResponse400 | getAvailableUnitsResponse401 | getAvailableUnitsResponse403 | getAvailableUnitsResponse404) & {
   headers: Headers;
 };
 
@@ -124,7 +142,7 @@ export const getGetAvailableUnitsUrl = (listingID: string,
 
 /**
  * Returns, per room type, the units available on EVERY night of the requested stay. Use this for multi-room booking quantities — the day-level availability endpoint (including aggregate mode) cannot answer this, because a unit free on only some of the nights would still be counted.
- * @summary Get units free for a whole date range, grouped by room type
+ * @summary List units free for a stay
  */
 export const getAvailableUnits = async (listingID: string,
     params: GetAvailableUnitsParams, options?: Parameters<typeof onseasonFetch>[1]): Promise<getAvailableUnitsResponse> => {

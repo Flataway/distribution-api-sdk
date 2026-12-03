@@ -11,7 +11,7 @@ export const createQuoteBodyGuestsMin = 1;
 
 
 export const CreateQuoteBody = zod.object({
-  "listingID": zod.string().describe('ID of the listing to create a quote for'),
+  "listingID": zod.uuid().describe('ID of the listing to create a quote for'),
   "checkInDate": zod.iso.date().describe('Check-in date (must not be before today)'),
   "checkOutDate": zod.iso.date().describe('Check-out date (must be after check-in date)'),
   "guests": zod.number().min(createQuoteBodyGuestsMin).describe('Number of guests'),
@@ -21,7 +21,7 @@ export const CreateQuoteBody = zod.object({
   "infants": zod.number().optional(),
   "pets": zod.number().optional()
 }).optional().describe('Guest count information'),
-  "unitID": zod.string().optional().describe('ID of the unit to create a quote for. Required for multi-unit properties.'),
+  "unitID": zod.uuid().optional().describe('The unit to quote, for a listing with several units (MULTI_UNIT or COMPLEX). Left out, OnSeason picks a unit free for the stay: of roomType, when you send one.'),
   "roomType": zod.string().optional().describe('Room type to auto-assign. For COMPLEX listings: system finds any available unit of this type. Ignored if unitID is provided.')
 })
 

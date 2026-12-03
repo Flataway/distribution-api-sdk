@@ -9,9 +9,13 @@ import * as zod from 'zod';
 
 export const getPartnerLedgerParamsPageDefault = 1;
 export const getPartnerLedgerParamsLimitDefault = 100;
+export const getPartnerLedgerParamsLimitMin = 1;
+export const getPartnerLedgerParamsLimitMax = 500;
+
+
 export const GetPartnerLedgerParams = zod.object({
   "page": zod.number().default(getPartnerLedgerParamsPageDefault),
-  "limit": zod.number().default(getPartnerLedgerParamsLimitDefault)
+  "limit": zod.number().min(getPartnerLedgerParamsLimitMin).max(getPartnerLedgerParamsLimitMax).default(getPartnerLedgerParamsLimitDefault)
 })
 
 export type GetPartnerLedgerParams = zod.input<typeof GetPartnerLedgerParams>;

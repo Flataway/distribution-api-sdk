@@ -8,8 +8,8 @@
 import * as zod from 'zod';
 
 export const OutgoingWebhookAppResponse = zod.object({
-  "id": zod.string().describe('Unique identifier of the webhook app'),
-  "channelID": zod.string().optional().describe('Your partner ID'),
+  "id": zod.uuid().describe('Unique identifier of the webhook app'),
+  "channelID": zod.uuid().optional().describe('Your partner ID'),
   "events": zod.array(zod.enum(['CHANNEL_EVENT_CHECKOUT_COMPLETED', 'CHANNEL_EVENT_CHECKOUT_FAILED', 'CHANNEL_EVENT_CHECKOUT_EXPIRED', 'CHANNEL_EVENT_CHECKOUT_CANCELLED', 'CHANNEL_EVENT_BOOKING_CANCELLED', 'CHANNEL_EVENT_PAYMENT_REFUNDED'])).describe('The events your app receives: the CHANNEL_EVENT_ ones, sent as channel.checkout.completed and so on.'),
   "urls": zod.array(zod.string()).describe('List of URLs that will receive webhook notifications'),
   "signature": zod.object({
