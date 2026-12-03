@@ -173,6 +173,18 @@ They are [Zod](https://zod.dev) 4 schemas, with zod's English messages: use `.pa
 
 Each runs on its own key: copy its `.env.example` to `.env` (the site: `.env.local`). Run both with `pnpm examples` (the backend on :8787, the site on :3000).
 
+## Coding agents
+
+The SDK comes with an [agent skill](skills/onseason-distribution-api/SKILL.md): the booking flow and the rules agents most often get wrong, such as where the key may live, when a stay is really booked, money in cents and webhook signatures. Add it to your agent:
+
+```sh
+npx skills add Flataway/distribution-api-sdk
+```
+
+It's also inside the package, at `node_modules/@onseason/distribution-api-sdk/skills/onseason-distribution-api`: copy that folder into your agent's skills folder, such as `.claude/skills/` for Claude Code.
+
+Agents also read the SDK's types: every method, type and field in `dist/index.d.ts` has a comment.
+
 ## Development
 
 The types and route functions in `src/generated` are made from `spec/openapi.json` by [orval](https://orval.dev). Don't edit them by hand.
