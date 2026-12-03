@@ -2,7 +2,7 @@
 
 Every SDK method calls exactly one route. Arguments are typed: hover a method, or read its comment in `dist/index.d.ts`, for the fields.
 
-"Retried" means the SDK repeats the call after a network failure, a 429 or a 5xx (`maxRetries`, 2 by default). Every method also takes `{ signal, timeoutMs }` as its last argument.
+"Retried" means the SDK repeats the call after a network failure, a timeout, or a 408, 429, 500, 502, 503 or 504 (`maxRetries`, 2 by default). Every method also takes `{ signal, timeoutMs }` as its last argument.
 
 ## Stays
 

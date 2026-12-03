@@ -102,6 +102,36 @@ describe('timeouts and cancelling', () => {
         expect(error).toBeInstanceOf(ConnectionError);
     });
 
+    // Headers arrive, then the body stalls until the request's signal aborts it.
+    const stalledBody = ({ init }: { init: RequestInit }) =>
+        new Response(
+            new ReadableStream({
+                start(controller) {
+                    init.signal?.addEventListener('abort', () => controller.error(init.signal?.reason));
+                },
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+
+    it('times out while reading the answer with a ConnectionError', async () => {
+        const { fetch } = fakeFetch(stalledBody);
+        const error = await client(fetch, { timeoutMs: 20, maxRetries: 0 })
+            .listings.list()
+            .catch((e: unknown) => e);
+
+        expect(error).toBeInstanceOf(ConnectionError);
+        expect((error as Error).message).toMatch(/within 20 ms/);
+    });
+
+    it('retries a read whose answer was cut off', async () => {
+        const { fetch, calls } = fakeFetch(stalledBody, json(200, page([{ id: 'listing-1' }], 1, 1)));
+
+        const listings = await client(fetch, { timeoutMs: 20 }).listings.list();
+
+        expect(listings.data).toHaveLength(1);
+        expect(calls).toHaveLength(2);
+    });
+
     it("doesn't retry a call the caller cancelled", async () => {
         const { fetch, calls } = fakeFetch(
             ({ init }) =>

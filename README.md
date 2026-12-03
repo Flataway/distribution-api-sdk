@@ -74,7 +74,7 @@ Start a checkout and send the guest to its payment page. The stay is booked a fe
 
 ```ts
 const checkout = await onseason.checkouts.create({
-    quoteToken: quote.quoteToken,
+    quoteToken: quote.quoteToken!, // every quote has one: a quote that can't be booked fails instead
     guest: { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com' },
     reference: 'your-order-123', // sending it again returns the same checkout
     returnURL: 'https://your-site.example/booking',
@@ -140,7 +140,7 @@ Every error extends `OnSeasonError`, with the HTTP `status`, the API's `errorCod
 | `ConnectionError` | no answer, or the timeout passed |
 | `RequestValidationError` | the SDK refused a request that doesn't match the spec; nothing was sent |
 
-Calls that are safe to repeat (reads, cancelling a reservation, creating a checkout) are retried after a network failure, a 429 or a 5xx, twice by default (`maxRetries`).
+Calls that are safe to repeat (reads, cancelling a reservation, creating a checkout) are retried after a network failure, a timeout, or a 408, 429, 500, 502, 503 or 504, twice by default (`maxRetries`). The timeout (`timeoutMs`) covers reading the answer too.
 
 ## Options
 

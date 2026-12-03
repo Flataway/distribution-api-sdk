@@ -3,9 +3,10 @@
  * (src/generated/endpoints) call onseasonFetch with their path and request;
  * the client (src/client.ts) passes its settings along as `context`.
  *
- * It adds the base URL and the key, enforces the timeout, and retries a call
- * that is safe to repeat (`idempotent`) after a network failure, a 429 or a
- * 5xx. It never throws for an answer: it returns { data, status, headers },
+ * It adds the base URL and the key, enforces the timeout (reading the answer
+ * included), and retries a call that is safe to repeat (`idempotent`) after a
+ * network failure, a timeout, or a 408, 429, 500, 502, 503 or 504. It never
+ * throws for an answer: it returns { data, status, headers },
  * the shape the generated types describe, and the client turns an error
  * status into an error.
  */
@@ -42,9 +43,23 @@ export async function onseasonFetch<T>(path: string, options: RequestOptions = {
     for (let attempt = 0; ; attempt++) {
         const timeout = AbortSignal.timeout(context.timeoutMs);
         const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
-        let response: Response;
+        let response: Response | undefined;
+        let data: unknown;
         try {
             response = await context.fetch(url, { ...init, headers, signal });
+            if (
+                context.idempotent &&
+                RETRY_STATUSES.has(response.status) &&
+                attempt < context.maxRetries
+            ) {
+                // Drop the body without waiting: a cancel can wait on other readers of the stream.
+                response.body?.cancel().catch(() => undefined);
+                await sleep(retryAfter(response) ?? backoff(attempt));
+                continue;
+            }
+            // Inside the try: the timeout covers reading the answer, and an
+            // answer cut off midway fails like a dropped connection.
+            data = await readBody(response);
         } catch (error) {
             // The caller's own abort is not ours to retry.
             if (init.signal?.aborted) throw error;
@@ -52,25 +67,14 @@ export async function onseasonFetch<T>(path: string, options: RequestOptions = {
                 await sleep(backoff(attempt));
                 continue;
             }
-            const timedOut = timeout.aborted;
-            throw new ConnectionError(
-                timedOut
-                    ? `No answer from ${url} within ${context.timeoutMs} ms`
-                    : `Could not reach ${url}`,
-                { cause: error },
-            );
+            const message = timeout.aborted
+                ? `No answer from ${url} within ${context.timeoutMs} ms`
+                : response
+                  ? `The answer from ${url} was cut off`
+                  : `Could not reach ${url}`;
+            throw new ConnectionError(message, { cause: error });
         }
-        if (
-            context.idempotent &&
-            RETRY_STATUSES.has(response.status) &&
-            attempt < context.maxRetries
-        ) {
-            // Drop the body without waiting: a cancel can wait on other readers of the stream.
-            response.body?.cancel().catch(() => undefined);
-            await sleep(retryAfter(response) ?? backoff(attempt));
-            continue;
-        }
-        return { data: await readBody(response), status: response.status, headers: response.headers } as T;
+        return { data, status: response.status, headers: response.headers } as T;
     }
 }
 

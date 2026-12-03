@@ -20,7 +20,7 @@ export interface Io {
 
 export type WebhookEventName = CreateOutgoingWebhookAppDtoEventsItem;
 
-/** What to change without asking: the flags. */
+/** What to change without asking: the flags. A flag given skips its question; one left out is asked about in a terminal. */
 export interface SetupFlags {
     webhookUrl?: string;
     /** The events the webhook receives; empty: every one, ones added later included. */
@@ -33,7 +33,7 @@ export interface SetupFlags {
 }
 
 export interface SetupOptions {
-    /** Ask about each step, what is set now as the default. Otherwise: apply the flags only. */
+    /** Ask about each step its flag doesn't answer, what is set now as the default. Otherwise: apply the flags only. */
     interactive: boolean;
     flags: SetupFlags;
     /** Where to save your key and secret; without one, the setup saves nothing. */
@@ -154,8 +154,8 @@ export async function runSetup(onseason: OnSeason, io: Io, options: SetupOptions
         if (error instanceof NotFoundError) return undefined;
         throw error;
     });
-    let url = flags.webhookUrl;
-    if (interactive) {
+    let url = flags.webhookUrl === app?.urls[0] ? undefined : flags.webhookUrl;
+    if (interactive && flags.webhookUrl === undefined) {
         io.print(app
             ? `Your webhook: ${app.urls[0]}, receiving ${describeEvents(app.events)}`
             : 'You have no webhook yet. OnSeason sends it each checkout paid, failed or expired, and each cancellation and refund.');
@@ -166,7 +166,7 @@ export async function runSetup(onseason: OnSeason, io: Io, options: SetupOptions
         url = answer && answer !== app?.urls[0] ? answer : undefined;
     }
     let events = flags.events;
-    if (interactive && (app || url)) {
+    if (interactive && flags.events === undefined && (app || url)) {
         const chosen = await askEvents(io, app?.events ?? []);
         events = sameEvents(chosen, app?.events ?? []) ? undefined : chosen;
     }
@@ -185,7 +185,7 @@ export async function runSetup(onseason: OnSeason, io: Io, options: SetupOptions
 
     // 3. Its secret, for one that leaked or was lost.
     let rotate = Boolean(flags.rotateSecret);
-    if (interactive && app && !newSecret) {
+    if (interactive && flags.rotateSecret === undefined && app && !newSecret) {
         rotate = await io.confirm('Replace your webhook secret? The old one stops working at once', false);
     }
     if (rotate) {
@@ -222,7 +222,7 @@ export async function runSetup(onseason: OnSeason, io: Io, options: SetupOptions
 
     // 5. Your commission.
     let commission = flags.commission;
-    if (interactive) {
+    if (interactive && flags.commission === undefined) {
         io.print();
         const answer = await io.ask(
             `Your commission, in percent of what the guest pays less taxes, at most ${partner.maxChannelCommissionPercentage}`,
@@ -238,7 +238,7 @@ export async function runSetup(onseason: OnSeason, io: Io, options: SetupOptions
 
     // 6. A signed test delivery.
     let test = Boolean(flags.test);
-    if (interactive && app) {
+    if (interactive && flags.test === undefined && app) {
         test = await io.confirm('Send a signed test delivery to your webhook?', true);
     }
     if (test) {

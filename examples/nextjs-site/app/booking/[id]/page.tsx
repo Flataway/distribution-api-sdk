@@ -11,7 +11,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Confirming } from '@/components/Confirming';
 import { StayStub } from '@/components/StayStub';
 import { orderOnReturn, releaseCheckout } from '@/lib/bookings';
-import { money, shortDate } from '@/lib/format';
+import { fromCents, money, shortDate } from '@/lib/format';
 
 import { CancelControl, WhenConfirmed } from './Controls';
 import styles from './page.module.css';
@@ -108,7 +108,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
                     <p>
                         This stay is cancelled.{' '}
                         {order.refundedCents > 0
-                            ? `${money(order.refundedCents / 100, order.currency, true)} has gone back to your card.`
+                            ? `${money(fromCents(order.refundedCents, order.currency), order.currency, true)} has gone back to your card.`
                             : 'Any refund goes back to the card you paid with.'}
                     </p>
                 )}

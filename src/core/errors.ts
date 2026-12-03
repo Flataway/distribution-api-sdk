@@ -54,7 +54,7 @@ export class RateLimitError extends OnSeasonError {
     override readonly name = 'RateLimitError';
 }
 
-/** 5xx: the API failed. Retried for you on calls that are safe to repeat. */
+/** 5xx: the API failed. A 500, 502, 503 or 504 is retried for you on calls that are safe to repeat. */
 export class ServerError extends OnSeasonError {
     override readonly name = 'ServerError';
 }

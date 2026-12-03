@@ -1,7 +1,7 @@
 {
   "name": "@onseason-examples/headless",
   "private": true,
-  "description": "A partner's booking backend on the Distribution API, in Hono: search, quote, book by payment link or directly, webhooks",
+  "description": "A partner's booking backend on the Distribution API, in Hono: search, quote, book with the payment page, cancel, webhooks",
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",

@@ -101,6 +101,30 @@ describe('guided setup', () => {
         ]);
         expect(printed.filter((line) => line.includes('whsec_shown_once'))).toHaveLength(1);
     });
+
+    it('uses the flags it was given without asking, and asks the rest', async () => {
+        const sent: unknown[] = [];
+        const { fetch, calls } = api({
+            'GET /channels': () => json(200, [partner]),
+            'GET /outgoing-webhooks': () => json(200, app),
+            'PATCH /outgoing-webhooks': (body) => (sent.push(body), json(200, { ...app, urls: ['https://new.example/hooks'] })),
+            'PUT /channels': (body) => (sent.push(body), json(200, { ...partner, channelCommissionPercentage: 10 })),
+            'POST /outgoing-webhooks/test': () => json(202, { id: 'evt-1', type: 'channel.test' }),
+            'GET /channels/setup': () => json(200, ready),
+        });
+        // Asked only: the events (Enter keeps them) and replacing the secret (no).
+        const answers = ['', 'n'];
+        const { io } = scripted(answers);
+
+        await runSetup(client(fetch), io, {
+            interactive: true,
+            flags: { webhookUrl: 'https://new.example/hooks', commission: 10, test: true },
+        });
+
+        expect(answers).toEqual([]);
+        expect(sent).toEqual([{ urls: ['https://new.example/hooks'] }, { channelCommissionPercentage: 10 }]);
+        expect(calls).toContain('POST /outgoing-webhooks/test');
+    });
 });
 
 /** An env file in memory. */

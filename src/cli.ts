@@ -111,6 +111,10 @@ function readHidden(question: string): Promise<string> {
     });
 }
 
+function isEnvironment(value: string): value is Environment {
+    return value === 'STAGING' || value === 'PRODUCTION';
+}
+
 const plainIo: Io = {
     print: (line = '') => console.log(line),
     ask: async (_question, fallback) => fallback ?? '',
@@ -163,8 +167,13 @@ async function main(): Promise<number> {
             return 1;
         }
         const baseUrl = values['base-url'] ?? process.env.ONSEASON_BASE_URL ?? saved.ONSEASON_BASE_URL;
-        const environment = (values.environment ?? process.env.ONSEASON_ENVIRONMENT ?? saved.ONSEASON_ENVIRONMENT ?? 'STAGING') as Environment;
-        const onseason = new OnSeason({ apiKey, ...(baseUrl ? { baseUrl } : { environment }) });
+        const environment = values.environment ?? process.env.ONSEASON_ENVIRONMENT ?? saved.ONSEASON_ENVIRONMENT ?? 'STAGING';
+        const where = baseUrl ? { baseUrl } : isEnvironment(environment) ? { environment } : undefined;
+        if (!where) {
+            console.error(`The environment is STAGING or PRODUCTION, exactly, not "${environment}".`);
+            return 1;
+        }
+        const onseason = new OnSeason({ apiKey, ...where });
         console.log(`OnSeason Distribution API: ${baseUrl ?? environment}\n`);
 
         const ready = command === 'check'
@@ -175,8 +184,8 @@ async function main(): Promise<number> {
                       ...(values['webhook-url'] && { webhookUrl: values['webhook-url'] }),
                       ...(events && { events }),
                       ...(values.commission !== undefined && { commission: Number(values.commission) }),
-                      rotateSecret: values['rotate-secret'] ?? false,
-                      test: values.test ?? false,
+                      rotateSecret: values['rotate-secret'],
+                      test: values.test,
                       saveEnv: values.dotenv !== undefined,
                   },
                   // Without a terminal, only an env file you name is written to.

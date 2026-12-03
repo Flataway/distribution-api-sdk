@@ -152,7 +152,7 @@ These values are the type `CheckoutStatus`; the whole answer of `checkouts.get()
   - `ServerError` (5xx)
   - `ConnectionError` (no answer)
 - **The SDK checks every request body before sending it.** A `RequestValidationError` means your code built a request the API would refuse, and nothing was sent. To check what a person typed, parse it first with the SDK's zod schemas from `@onseason/distribution-api-sdk/schemas` (`QuoteRequestSchema`, `CheckoutRequestSchema`, `WebhookEventSchema` and others), and show their messages.
-- **Don't add your own retry loops.** The SDK already retries what is safe to repeat (reads, `checkouts.create` and `reservations.cancel`) after a network failure, a 429 or a 5xx.
+- **Don't add your own retry loops.** The SDK already retries what is safe to repeat (reads, `checkouts.create` and `reservations.cancel`) after a network failure, a timeout, or a 408, 429, 500, 502, 503 or 504.
 - **Guests see your own messages,** not OnSeason's raw error text.
 
 ### Names you will see
