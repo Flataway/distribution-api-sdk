@@ -34,7 +34,7 @@ Every SDK method calls exactly one route. Arguments are typed: hover a method, o
 | `reservations.iterate(params?)` | | yes | |
 | `reservations.get(id, params?)` | `GET /reservation/{id}` | yes | |
 | `reservations.cancel(id, params?)` | `DELETE /reservation/{id}` | yes | A repeat answers the same cancellation |
-| `reservations.create(body)` | `POST /reservation` | no | Not for you: book with `checkouts.create`. Answers 403 |
+| `reservations.create(body)` | `POST /reservation` | no | For payment method `EXTERNAL`. With `LINK` it answers 403: book with `checkouts.create` |
 
 ## Your account
 

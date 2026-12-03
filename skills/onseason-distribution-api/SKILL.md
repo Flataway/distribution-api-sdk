@@ -15,6 +15,8 @@ For exact fields, read the SDK's types. Every method, type and field has a comme
 - `node_modules/@onseason/distribution-api-sdk/dist/index.d.ts`: the client, the types and the errors;
 - `dist/schemas.d.ts`: the zod schemas.
 
+The partner docs are at https://developers.onseason.ai. Every page in one file, for agents: https://developers.onseason.ai/llms-full.txt.
+
 ## Set up
 
 ```sh
@@ -66,9 +68,14 @@ The key can book stays and manage keys. Never put it in:
 
 The SDK throws in a browser; don't pass `dangerouslyAllowBrowser` to get around it. The browser calls your own backend instead.
 
-### Book through checkout only
+### Book the way your payment method says
 
-Your guests always pay on OnSeason's payment page: quote, then checkout, then payment. Ignore `reservations.create` and the `EXTERNAL` payment method in the types. That setup isn't yours, and OnSeason answers it with 403.
+Read `paymentMethod` from `onseason.partner.get()` before you build booking. It decides how you book, and the other way answers 403:
+
+- **`LINK`**, most partners: the guest pays OnSeason on its payment page. Book with `checkouts.create`, as in "How a booking goes" above.
+- **`EXTERNAL`**: you take the guest's payment yourself, then book with `onseason.reservations.create()`, sending the quote's `quoteToken` with the stay and the guest. No checkout and no payment page. See https://developers.onseason.ai/docs/guides/book-with-a-reservation.
+
+The rest of this skill is about `LINK`. Search, quotes and cancelling work the same for both.
 
 ### The quote token
 
@@ -142,7 +149,7 @@ These values are the type `CheckoutStatus`; the whole answer of `checkouts.get()
 
 ### Errors and retries
 
-- **Catch by class.** Every error extends `OnSeasonError`, with `status`, `errorCode` and `details`. The classes are:
+- **Catch by class.** Every error from a call extends `OnSeasonError`, with `status` and `details`, and `errorCode` when the API sends one (most refusals have none). The classes are:
   - `BadRequestError` (400)
   - `AuthenticationError` (401)
   - `PermissionError` (403)
