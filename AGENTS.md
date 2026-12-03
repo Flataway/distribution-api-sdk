@@ -34,7 +34,7 @@ CI runs `check:generated` (the generated code matches the spec), `type-check`, `
 
 ## When the spec changes
 
-The Update spec workflow pulls production's spec every day and opens a pull request. For a new or changed route:
+The Update spec workflow pulls the published spec (developers.onseason.ai/openapi.json, which follows Zepl's main branch) every day and opens a pull request. Release a change once production has it. For a new or changed route:
 
 1. Run `pnpm generate`. Never patch `src/generated`.
 2. Add or change the method in `src/resources.ts`:

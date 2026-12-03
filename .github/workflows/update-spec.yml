@@ -1,7 +1,7 @@
 name: Update spec
 
-# Fetches the Distribution API's published spec (production's, so the SDK
-# never offers what production doesn't have yet), regenerates the code, and
+# Fetches the Distribution API's published spec (developers.onseason.ai,
+# which follows Zepl's main branch), regenerates the code, and
 # opens a pull request when anything changed. CI then checks it.
 on:
   schedule:
