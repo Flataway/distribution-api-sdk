@@ -86,7 +86,7 @@ With `LINK`, start a checkout and send the guest to its payment page. The stay i
 const checkout = await onseason.checkouts.create({
     quoteToken: quote.quoteToken,
     guest: { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com' },
-    reference: 'your-order-123', // sent again after an answer, returns the same checkout
+    reference: 'your-order-123', // sent again, even while the first is running, returns the same checkout
     returnURL: 'https://your-site.example/booking',
 });
 

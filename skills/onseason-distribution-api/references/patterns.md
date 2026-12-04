@@ -138,9 +138,8 @@ export async function book(
     if (new Date(order.quoteTokenExpiresAt) <= new Date()) {
         throw new Error('The price has expired: price the stay again');
     }
-    // Sent again once the first answer is in (a retry, a resubmit), this answers
-    // the same checkout. Two at the same moment can race: disable the button
-    // until the answer is back.
+    // Sent again (a retry, a resubmit, a second click while the first is still
+    // running), this answers the same checkout.
     const checkout = await onseason.checkouts.create({
         quoteToken: order.quoteToken,
         guest,

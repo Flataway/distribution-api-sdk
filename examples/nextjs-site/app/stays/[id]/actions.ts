@@ -155,9 +155,9 @@ export async function bookStay(_state: { error?: string }, form: FormData): Prom
                 },
             }),
         });
-        // The order ID is the reference. Sent again once the first answer is in,
-        // OnSeason answers this same checkout. Two sent at the same moment can
-        // still race: BookingPanel disables "Book and pay" while one is on its way.
+        // The order ID is the reference. Sent again (a retry, a resubmit, a
+        // second click while the first is still running), OnSeason answers this
+        // same checkout.
         const checkout = await onseason().checkouts.create({
             quoteToken,
             guest,

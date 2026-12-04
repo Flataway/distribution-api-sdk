@@ -123,10 +123,9 @@ app.post('/bookings', async (c) => {
             currency: quote.currency,
         });
 
-    // The order ID is the reference. Sent again once the first answer is in,
-    // OnSeason answers this same checkout instead of a second one. Two sent at
-    // the same moment can still race: have your client wait for the answer
-    // before it lets the guest send again.
+    // The order ID is the reference. Sent again (a retry, a resubmit, a second
+    // click while the first is still running), OnSeason answers this same
+    // checkout instead of a second one.
     const checkout = await onseason.checkouts.create({
         quoteToken: quote.quoteToken,
         guest,

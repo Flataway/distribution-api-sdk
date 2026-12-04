@@ -39,7 +39,7 @@ npx @onseason/distribution-api-sdk setup
 ## How a booking goes
 
 1. Your client asks for stays, then a quote.
-2. `POST /api/bookings` creates your order, one per quote, and OnSeason's checkout, with your order ID as its `reference`. Sent again once the first answer is in, it gives the same checkout, never a second one. Two sent at the same moment can still race, so your client should wait for the answer before letting the guest send again. The guest pays on OnSeason's page and comes back to `SITE_URL/booking/<order id>`.
+2. `POST /api/bookings` creates your order, one per quote, and OnSeason's checkout, with your order ID as its `reference`. Sent again, even while the first request is still running, it gives the same checkout, never a second one. The guest pays on OnSeason's page and comes back to `SITE_URL/booking/<order id>`.
 3. The stay is booked a few seconds after the payment. OnSeason's webhook (`channel.checkout.completed`) marks the order `booked`. `GET /api/bookings/:id` also asks OnSeason until then, so it's right before the webhook arrives. That includes running locally, where the webhook can't reach you without a tunnel.
 
 ## Where to look

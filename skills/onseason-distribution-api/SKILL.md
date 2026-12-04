@@ -84,7 +84,7 @@ The rest of this skill is about `LINK`. Search, quotes and cancelling work the s
 
 ### One checkout per order
 
-- **Always pass `reference`**, your own order ID, created before you call `checkouts.create`. While that checkout is open or booked, sending the same reference again, once the first call has answered, answers it instead of making a second one. That covers a retry after a lost answer. Two calls at the same moment can still race, so disable the button until the answer is back.
+- **Always pass `reference`**, your own order ID, created before you call `checkouts.create`. While that checkout is open or booked, sending the same reference again answers it instead of making a second one. That covers a retry after a lost answer and a second click while the first call is still running: the repeat waits for the first and answers its checkout. If the first is still running after 30 seconds, the repeat throws `ConflictError`: send it again a few seconds later.
 - **A changed stay needs a new order.** The same reference answers the open checkout with its old dates and price. If the guest changes the stay, start a new order with a new reference, or `abandon` the open checkout first.
 - **After a checkout fails or expires,** the same reference starts a new one. Keep the latest checkout `id` on the order, and match events by `checkoutID`.
 - **`returnURL`** is your page, and every checkout needs one. It must be https; http works only on localhost. It may already have a query string.
