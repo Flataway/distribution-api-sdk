@@ -61,7 +61,7 @@ export async function onseasonFetch<T>(path: string, options: RequestOptions = {
             ) {
                 // Drop the body without waiting: a cancel can wait on other readers of the stream.
                 response.body?.cancel().catch(() => undefined);
-                await sleep(retryAfter(response) ?? backoff(attempt));
+                await sleep(retryAfter(response) ?? backoff(attempt), init.signal);
                 continue;
             }
             // Inside the try: the timeout covers reading the answer, and an
@@ -71,7 +71,7 @@ export async function onseasonFetch<T>(path: string, options: RequestOptions = {
             // The caller's own abort is not ours to retry.
             if (init.signal?.aborted) throw error;
             if (context.idempotent && attempt < context.maxRetries) {
-                await sleep(backoff(attempt));
+                await sleep(backoff(attempt), init.signal);
                 continue;
             }
             const message = timeout.aborted
@@ -115,6 +115,18 @@ function retryAfter(response: Response): number | undefined {
     return Number.isFinite(ms) && ms >= 0 ? Math.min(ms, MAX_RETRY_DELAY_MS) : undefined;
 }
 
-function sleep(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+/** Waits, or stops at once with the abort's reason when the caller cancels. */
+function sleep(ms: number, signal?: AbortSignal | null): Promise<void> {
+    return new Promise((resolve, reject) => {
+        if (signal?.aborted) return reject(signal.reason);
+        const onAbort = () => {
+            clearTimeout(timer);
+            reject(signal?.reason);
+        };
+        const timer = setTimeout(() => {
+            signal?.removeEventListener('abort', onAbort);
+            resolve();
+        }, ms);
+        signal?.addEventListener('abort', onAbort, { once: true });
+    });
 }
