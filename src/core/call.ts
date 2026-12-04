@@ -59,6 +59,24 @@ export class Core {
 }
 
 /**
+ * An ID as one part of a URL path. A URL reads `/` as a new part and `..` as
+ * the part above, so an ID such as `../reservation` would reach another route
+ * with your key. Encoding keeps a `/` inside the ID; `.` and `..` (also when
+ * encoded) are refused, since a URL moves up a level for them either way.
+ */
+export function segment(id: string, what: string): string {
+    if (typeof id !== 'string' || id === '' || DOT_SEGMENT.test(id)) {
+        throw new RequestValidationError(`Invalid ${what}: ${JSON.stringify(id)}`, [
+            { path: [], message: `Not a ${what}` },
+        ]);
+    }
+    return encodeURIComponent(id);
+}
+
+/** `.` or `..`, as is or percent-encoded: what a URL reads as this level or the one above. */
+export const DOT_SEGMENT = /^(?:\.|%2e){1,2}$/i;
+
+/**
  * Every item of a paged list, page after page, until there is no next page.
  * `fetchPage` gets the page number to ask for.
  */

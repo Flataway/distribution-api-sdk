@@ -59,7 +59,7 @@ import { UpdatePartnerBody } from './generated/zod/partner/partner.zod';
 import { CreateQuoteBody } from './generated/zod/quote/quote.zod';
 import { CreateReservationBody } from './generated/zod/reservation/reservation.zod';
 import { SearchListingsByIdsBody } from './generated/zod/search/search.zod';
-import { type CallOptions, type Core, paginate } from './core/call';
+import { type CallOptions, type Core, paginate, segment } from './core/call';
 import { NotFoundError } from './core/errors';
 
 /** The listings you can sell. */
@@ -91,7 +91,7 @@ export class Listings {
         params?: Api.GetListingParams,
         options?: CallOptions,
     ): Promise<Api.ListingResponse> {
-        return this.core.unwrap(await getListing(id, params, this.core.options(options, true)));
+        return this.core.unwrap(await getListing(segment(id, 'listing ID'), params, this.core.options(options, true)));
     }
 
     /** A multi-unit listing's units. GET /api/v1/listing/{id}/units */
@@ -101,7 +101,7 @@ export class Listings {
         options?: CallOptions,
     ): Promise<Api.UnitResponse[]> {
         return this.core.unwrap(
-            await listListingUnits(id, params, this.core.options(options, true)),
+            await listListingUnits(segment(id, 'listing ID'), params, this.core.options(options, true)),
         );
     }
 
@@ -127,7 +127,7 @@ export class Availability {
         options?: CallOptions,
     ): Promise<Api.PaginatedAvailabilityResponse> {
         return this.core.unwrap(
-            await getListingAvailability(listingID, params, this.core.options(options, true)),
+            await getListingAvailability(segment(listingID, 'listing ID'), params, this.core.options(options, true)),
         );
     }
 
@@ -150,7 +150,7 @@ export class Availability {
         options?: CallOptions,
     ): Promise<Api.AvailableUnitsResponse> {
         return this.core.unwrap(
-            await getAvailableUnits(listingID, params, this.core.options(options, true)),
+            await getAvailableUnits(segment(listingID, 'listing ID'), params, this.core.options(options, true)),
         );
     }
 }
@@ -222,7 +222,7 @@ export class Checkouts {
 
     /** Where a checkout stands. GET /api/v1/checkout/{id} */
     async get(id: string, options?: CallOptions): Promise<Api.CheckoutStatusResponse> {
-        return this.core.unwrap(await getCheckoutStatus(id, this.core.options(options, true)));
+        return this.core.unwrap(await getCheckoutStatus(segment(id, 'checkout ID'), this.core.options(options, true)));
     }
 
     /** Gives up a checkout the guest hasn't paid. POST /api/v1/checkout/{id}/abandon */
@@ -232,7 +232,7 @@ export class Checkouts {
         options?: CallOptions,
     ): Promise<Api.CheckoutStatusResponse> {
         this.core.check(AbandonCheckoutBody, body, 'abandon request');
-        return this.core.unwrap(await abandonCheckout(id, body, this.core.options(options, false)));
+        return this.core.unwrap(await abandonCheckout(segment(id, 'checkout ID'), body, this.core.options(options, false)));
     }
 }
 
@@ -282,7 +282,7 @@ export class Reservations {
         params?: Api.GetReservationParams,
         options?: CallOptions,
     ): Promise<Api.CreateReservationResponse> {
-        return this.core.unwrap(await getReservation(id, params, this.core.options(options, true)));
+        return this.core.unwrap(await getReservation(segment(id, 'reservation ID'), params, this.core.options(options, true)));
     }
 
     /**
@@ -295,7 +295,7 @@ export class Reservations {
         options?: CallOptions,
     ): Promise<Api.CancelReservationResponse> {
         return this.core.unwrap(
-            await cancelReservation(id, params, this.core.options(options, true)),
+            await cancelReservation(segment(id, 'reservation ID'), params, this.core.options(options, true)),
         );
     }
 }
@@ -311,7 +311,7 @@ export class Reviews {
         options?: CallOptions,
     ): Promise<Api.GetReviewsByListingResponse> {
         return this.core.unwrap(
-            await listListingReviews(listingId, params, this.core.options(options, true)),
+            await listListingReviews(segment(listingId, 'listing ID'), params, this.core.options(options, true)),
         );
     }
 
@@ -430,6 +430,6 @@ export class ApiKeys {
 
     /** Deletes a key. A key can't delete itself. DELETE /api/v1/api-key/{id} */
     async delete(id: string, options?: CallOptions): Promise<void> {
-        this.core.unwrap(await deleteApiKey(id, this.core.options(options, false)));
+        this.core.unwrap(await deleteApiKey(segment(id, 'API key ID'), this.core.options(options, false)));
     }
 }

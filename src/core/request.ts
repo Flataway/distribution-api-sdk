@@ -10,7 +10,8 @@
  * the shape the generated types describe, and the client turns an error
  * status into an error.
  */
-import { ConnectionError } from './errors';
+import { DOT_SEGMENT } from './call';
+import { ConnectionError, RequestValidationError } from './errors';
 import { VERSION } from './version';
 
 export interface RequestContext {
@@ -33,6 +34,12 @@ export async function onseasonFetch<T>(path: string, options: RequestOptions = {
     const { context, ...init } = options;
     if (!context) {
         throw new TypeError('onseasonFetch needs a context: call the API through new OnSeason()');
+    }
+    // Each method encodes its IDs; this also stops any path that would leave its route.
+    if (path.split('?')[0]!.split('/').some((part) => DOT_SEGMENT.test(part))) {
+        throw new RequestValidationError(`Refused a path that leaves its route: ${path}`, [
+            { path: [], message: 'A path part is . or ..' },
+        ]);
     }
     const url = `${context.baseUrl}${path}`;
     const headers = new Headers(init.headers);

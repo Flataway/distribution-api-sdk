@@ -192,3 +192,48 @@ describe('VERSION', () => {
         expect(VERSION).toBe(version);
     });
 });
+
+describe('IDs in the path', () => {
+    const ok = () => json(200, {});
+    // Every method that puts an ID in the path, called with the ID given.
+    const methods: Array<[string, (onseason: OnSeason, id: string) => Promise<unknown>]> = [
+        ['listings.get', (o, id) => o.listings.get(id)],
+        ['listings.units', (o, id) => o.listings.units(id)],
+        ['availability.get', (o, id) => o.availability.get(id)],
+        ['availability.units', (o, id) => o.availability.units(id, { checkIn: '2027-04-01', checkOut: '2027-04-04' })],
+        ['checkouts.get', (o, id) => o.checkouts.get(id)],
+        ['checkouts.abandon', (o, id) => o.checkouts.abandon(id)],
+        ['reservations.get', (o, id) => o.reservations.get(id)],
+        ['reservations.cancel', (o, id) => o.reservations.cancel(id)],
+        ['reviews.list', (o, id) => o.reviews.list(id)],
+        ['apiKeys.delete', (o, id) => o.apiKeys.delete(id)],
+    ];
+
+    it.each(methods)('%s keeps a / in the ID inside the ID', async (_name, call) => {
+        const { fetch, calls } = fakeFetch(ok());
+
+        await call(client(fetch), '../reservation').catch(() => undefined);
+
+        const [sent] = calls;
+        expect(sent?.url).toContain('/..%2Freservation');
+        // What fetch really requests: the ID stays one part of the path.
+        expect(new URL(sent!.url).pathname).toMatch(/\/\.\.%2Freservation(\/|$)/);
+    });
+
+    it.each(methods)('%s refuses ., .., their encoded forms and an empty ID, sending nothing', async (_name, call) => {
+        for (const id of ['.', '..', '%2e%2e', '.%2E', '']) {
+            const { fetch, calls } = fakeFetch(ok());
+
+            await expect(call(client(fetch), id)).rejects.toBeInstanceOf(RequestValidationError);
+            expect(calls).toHaveLength(0);
+        }
+    });
+
+    it('encodes other characters too', async () => {
+        const { fetch, calls } = fakeFetch(ok());
+
+        await client(fetch).reservations.get('a b?c#d');
+
+        expect(calls[0]?.url).toBe('https://api.example.com/api/v1/reservation/a%20b%3Fc%23d');
+    });
+});
