@@ -99,14 +99,25 @@ The guest comes back to `returnURL` with `?checkout=<id>`, and `&paid=1` if they
 Verify every delivery against the **raw** request body before you trust it:
 
 ```ts
-import { verifyWebhook, WEBHOOK_SIGNATURE_HEADER } from '@onseason/distribution-api-sdk';
+import {
+    verifyWebhook,
+    WEBHOOK_SIGNATURE_HEADER,
+    type WebhookEvent,
+    WebhookVerificationError,
+} from '@onseason/distribution-api-sdk';
 
 export async function POST(request: Request) {
-    const event = await verifyWebhook({
-        body: await request.text(),
-        signature: request.headers.get(WEBHOOK_SIGNATURE_HEADER),
-        secret: process.env.ONSEASON_WEBHOOK_SECRET!,
-    });
+    let event: WebhookEvent;
+    try {
+        event = await verifyWebhook({
+            body: await request.text(),
+            signature: request.headers.get(WEBHOOK_SIGNATURE_HEADER),
+            secret: process.env.ONSEASON_WEBHOOK_SECRET!,
+        });
+    } catch (error) {
+        if (error instanceof WebhookVerificationError) return new Response(null, { status: 400 });
+        throw error;
+    }
 
     switch (event.type) {
         case 'channel.checkout.completed':
@@ -122,6 +133,10 @@ export async function POST(request: Request) {
 ```
 
 `verifyWebhook` throws `WebhookVerificationError` for a missing, wrong or old signature: answer such a request with 400. A delivery can arrive more than once, so handle each event `id` once.
+
+The body can be a string, an `ArrayBuffer` or a `Uint8Array` (a Node `Buffer` is one), as long as it is the raw body.
+
+**After you rotate the secret**, pass both for a day: `secret: [newSecret, oldSecret]`. New deliveries are signed with the new secret at once, but OnSeason retries a delivery for up to about 17 hours with its first signature, so a retry of an earlier one still carries the old one.
 
 ## Paging
 

@@ -124,6 +124,7 @@ These values are the type `CheckoutStatus`; the whole answer of `checkouts.get()
 ### Webhooks
 
 - **Check the signature against the raw body** with `verifyWebhook()`. In Next.js route handlers and Hono, `await request.text()` is the raw body. In Express, use `express.raw({ type: 'application/json' })` on this route. Answer 400 to a `WebhookVerificationError`.
+- **After rotating the secret, accept both for a day:** `secret: [newSecret, oldSecret]`. New deliveries are signed with the new secret at once, but retries of earlier ones keep the old signature for up to about 17 hours.
 - **Leave `verifyWebhook`'s `validate` option off.** Its default is off, and with it on, an event type newer than your SDK version is refused.
 - **Handle each event `id` once.** A delivery can arrive more than once.
 - **Never move an order backwards.** Deliveries can arrive late or out of order. Ignore an event for a checkout that isn't the order's latest, and an event that would undo a later state.

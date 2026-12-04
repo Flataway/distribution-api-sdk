@@ -399,7 +399,12 @@ export class Webhooks {
         this.core.unwrap(await deleteOutgoingWebhookApp(this.core.options(options, false)));
     }
 
-    /** A new signing secret; the old one stops working at once. POST /api/v1/outgoing-webhooks/secret */
+    /**
+     * A new signing secret. New deliveries are signed with it at once; retries
+     * of deliveries sent before, for up to about a day, keep the old signature,
+     * so pass both secrets to `verifyWebhook` until then.
+     * POST /api/v1/outgoing-webhooks/secret
+     */
     async rotateSecret(options?: CallOptions): Promise<Api.OutgoingWebhookSecretResponse> {
         return this.core.unwrap(await rotateOutgoingWebhookSecret(this.core.options(options, false)));
     }

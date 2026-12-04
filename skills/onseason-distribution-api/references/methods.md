@@ -48,7 +48,7 @@ Every SDK method calls exactly one route. Arguments are typed: hover a method, o
 | `webhooks.create(body)` | `POST /outgoing-webhooks` | no | Shows the signing secret once |
 | `webhooks.update(body)` | `PATCH /outgoing-webhooks` | yes | URL or events |
 | `webhooks.delete()` | `DELETE /outgoing-webhooks` | no | Events not delivered yet are dropped |
-| `webhooks.rotateSecret()` | `POST /outgoing-webhooks/secret` | no | The old secret stops working at once |
+| `webhooks.rotateSecret()` | `POST /outgoing-webhooks/secret` | no | New deliveries are signed with the new secret at once. Retries of earlier ones keep the old signature for up to a day: verify with both secrets until then |
 | `webhooks.sendTest()` | `POST /outgoing-webhooks/test` | no | A signed `channel.test` event |
 | `apiKeys.list()` | `GET /api-key` | yes | Without secrets |
 | `apiKeys.create(body)` | `POST /api-key` | no | Shows the secret once |

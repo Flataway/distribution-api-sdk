@@ -23,12 +23,19 @@ export const WEBHOOK_SIGNATURE_HEADER = 'x-zepl-signature-webhook';
 export const WEBHOOK_TOLERANCE_SECONDS = 24 * 60 * 60;
 
 export interface VerifyWebhookInput {
-    /** The request body exactly as received: a string or bytes, not parsed JSON. */
-    body: string | Uint8Array;
+    /**
+     * The request body exactly as received, not parsed JSON: a string, or the
+     * bytes as an ArrayBuffer or Uint8Array (a Node Buffer is one).
+     */
+    body: string | ArrayBuffer | Uint8Array;
     /** The x-zepl-signature-webhook header. */
     signature: string | null | undefined;
-    /** Your webhook secret, from creating the webhook app or rotating its secret. */
-    secret: string;
+    /**
+     * Your webhook secret, from creating the webhook app or rotating its
+     * secret. After rotating, pass `[newSecret, oldSecret]` for a day: retries
+     * of deliveries sent before the rotation still carry the old signature.
+     */
+    secret: string | readonly string[];
     /** Defaults to a day; see WEBHOOK_TOLERANCE_SECONDS. */
     toleranceSeconds?: number;
     /** Also check the event's shape against the spec. Off by default. */
@@ -44,14 +51,16 @@ export interface VerifyWebhookInput {
  * A delivery can arrive more than once: handle each event `id` once.
  */
 export async function verifyWebhook(input: VerifyWebhookInput): Promise<WebhookEvent> {
-    const { body, signature, secret } = input;
-    if (typeof body !== 'string' && !(body instanceof Uint8Array)) {
+    const { signature } = input;
+    const bytes = rawBytes(input.body);
+    if (!bytes) {
         throw new TypeError(
             'verifyWebhook needs the raw request body (a string or bytes), not parsed JSON: the signature covers the exact bytes sent',
         );
     }
-    if (!secret) {
-        throw new TypeError('verifyWebhook needs your webhook secret');
+    const secrets = typeof input.secret === 'string' ? [input.secret] : input.secret;
+    if (!Array.isArray(secrets) || secrets.length === 0 || !secrets.every((secret) => typeof secret === 'string' && secret)) {
+        throw new TypeError('verifyWebhook needs your webhook secret, or a list of them');
     }
     if (!signature) {
         throw new WebhookVerificationError(`No ${WEBHOOK_SIGNATURE_HEADER} header`);
@@ -75,11 +84,24 @@ export async function verifyWebhook(input: VerifyWebhookInput): Promise<WebhookE
         );
     }
 
-    const text = typeof body === 'string' ? body : new TextDecoder().decode(body);
-    const expected = await hmacHex(secret, `${t}.${text}`);
-    if (!signatures.some((candidate) => equalInConstantTime(candidate, expected))) {
+    // The signature covers `<t>.` and then the body's exact bytes.
+    const prefix = new TextEncoder().encode(`${t}.`);
+    const content = new Uint8Array(prefix.length + bytes.length);
+    content.set(prefix);
+    content.set(bytes, prefix.length);
+    let matched = false;
+    for (const secret of secrets) {
+        const expected = await hmacHex(secret, content);
+        if (signatures.some((candidate) => equalInConstantTime(candidate, expected))) {
+            matched = true;
+            break;
+        }
+    }
+    if (!matched) {
         throw new WebhookVerificationError('The signature does not match: check the secret and that the body is the raw body');
     }
+
+    const text = new TextDecoder().decode(bytes);
 
     let event: unknown;
     try {
@@ -99,16 +121,28 @@ export async function verifyWebhook(input: VerifyWebhookInput): Promise<WebhookE
     return event as WebhookEvent;
 }
 
-async function hmacHex(secret: string, content: string): Promise<string> {
-    const encoder = new TextEncoder();
+/** The body's bytes, or undefined for anything that isn't a raw body. */
+function rawBytes(body: unknown): Uint8Array | undefined {
+    if (typeof body === 'string') return new TextEncoder().encode(body);
+    // By tag rather than instanceof, so bytes from another realm (a test DOM, a worker) count too.
+    if (Object.prototype.toString.call(body) === '[object ArrayBuffer]') {
+        return new Uint8Array(body as ArrayBuffer);
+    }
+    if (ArrayBuffer.isView(body)) {
+        return new Uint8Array(body.buffer, body.byteOffset, body.byteLength);
+    }
+    return undefined;
+}
+
+async function hmacHex(secret: string, content: Uint8Array<ArrayBuffer>): Promise<string> {
     const key = await globalThis.crypto.subtle.importKey(
         'raw',
-        encoder.encode(secret),
+        new TextEncoder().encode(secret),
         { name: 'HMAC', hash: 'SHA-256' },
         false,
         ['sign'],
     );
-    const signed = await globalThis.crypto.subtle.sign('HMAC', key, encoder.encode(content));
+    const signed = await globalThis.crypto.subtle.sign('HMAC', key, content);
     return Array.from(new Uint8Array(signed), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 

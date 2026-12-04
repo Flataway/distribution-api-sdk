@@ -50,6 +50,38 @@ describe('verifyWebhook', () => {
         await expect(verifyWebhook({ body: bytes, signature: sign(body), secret, now })).resolves.toEqual(event);
     });
 
+    it('takes the body as an ArrayBuffer, and as a Buffer that is part of a larger one', async () => {
+        const bytes = new TextEncoder().encode(body);
+        const inLarger = Buffer.from(`xx${body}yy`).subarray(2, 2 + bytes.length);
+
+        await expect(verifyWebhook({ body: bytes.buffer, signature: sign(body), secret, now })).resolves.toEqual(event);
+        await expect(verifyWebhook({ body: inLarger, signature: sign(body), secret, now })).resolves.toEqual(event);
+    });
+
+    it('accepts a delivery signed with any of several secrets, as after a rotation', async () => {
+        const old = 'whsec_old_secret';
+
+        await expect(
+            verifyWebhook({ body, signature: sign(body, t, old), secret: [secret, old], now }),
+        ).resolves.toEqual(event);
+        await expect(
+            verifyWebhook({ body, signature: sign(body), secret: [secret, old], now }),
+        ).resolves.toEqual(event);
+        await expect(
+            verifyWebhook({ body, signature: sign(body, t, 'whsec_other'), secret: [secret, old], now }),
+        ).rejects.toBeInstanceOf(WebhookVerificationError);
+    });
+
+    it.each([
+        ['no secret', ''],
+        ['an empty list', []],
+        ['an empty secret in the list', [secret, '']],
+    ])('refuses %s as a mistake in the call', async (_, value) => {
+        await expect(verifyWebhook({ body, signature: sign(body), secret: value, now })).rejects.toBeInstanceOf(
+            TypeError,
+        );
+    });
+
     it('accepts a delivery when any of several v1 signatures matches', async () => {
         const signature = `t=${t},v1=${'0'.repeat(64)},${sign(body).split(',')[1]}`;
 
