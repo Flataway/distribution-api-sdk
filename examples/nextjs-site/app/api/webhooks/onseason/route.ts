@@ -5,7 +5,7 @@
 import { verifyWebhook, WEBHOOK_SIGNATURE_HEADER, WebhookVerificationError } from '@onseason/distribution-api-sdk';
 
 import { applyEvent } from '@/lib/bookings';
-import { firstTimeSeen } from '@/lib/store';
+import { markSeen, seen } from '@/lib/store';
 
 export async function POST(request: Request) {
     const secret = process.env.ONSEASON_WEBHOOK_SECRET;
@@ -24,8 +24,10 @@ export async function POST(request: Request) {
         throw error;
     }
 
-    if (firstTimeSeen(event.id)) {
+    if (!seen(event.id)) {
+        // Applied, then marked: in your database, both in one transaction.
         const order = applyEvent(event);
+        markSeen(event.id);
         console.log(`${event.type}${order ? `: order ${order.id} is ${order.status}` : ''}`);
     }
     return new Response(null, { status: 204 });

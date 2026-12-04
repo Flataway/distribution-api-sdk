@@ -14,7 +14,16 @@ import { type Environment, OnSeason } from './client';
 import { OnSeasonError } from './core/errors';
 import { VERSION } from './core/version';
 import { envFile } from './cli/env_file';
-import { type Io, parseEvents, runCheck, runSetup, WEBHOOK_EVENTS } from './cli/setup';
+import {
+    Cancelled,
+    describeChanged,
+    type Io,
+    parseCommission,
+    parseEvents,
+    runCheck,
+    runSetup,
+    WEBHOOK_EVENTS,
+} from './cli/setup';
 
 const HELP = `OnSeason Distribution API, ${VERSION}
 
@@ -24,6 +33,8 @@ Usage
   npx @onseason/distribution-api-sdk check [options]   The go-live check: key, webhook, listings
 
 Run setup again any time: each step shows what is set now, and Enter keeps it.
+On PRODUCTION, setup in a terminal asks once before it changes anything.
+Both exit 0 when you're ready, 2 when the go-live check fails, and 1 when they stop.
 
 Options
   --environment STAGING|PRODUCTION   Which API (default: ONSEASON_ENVIRONMENT, or STAGING)
@@ -40,9 +51,6 @@ Options
   -h, --help                         This help
 
 Your API key comes from ONSEASON_API_KEY, then the env file, or the setup asks for it.`;
-
-/** Ctrl-C or Ctrl-D in a question: stop, having changed only what was already confirmed. */
-class Cancelled extends Error {}
 
 function terminalIo(): Io & { close(): void } {
     const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
@@ -121,8 +129,8 @@ const plainIo: Io = {
     confirm: async (_question, fallback) => fallback,
 };
 
-async function main(): Promise<number> {
-    const { values, positionals } = parseArgs({
+function parseCommandLine() {
+    return parseArgs({
         allowPositionals: true,
         options: {
             environment: { type: 'string' },
@@ -137,6 +145,18 @@ async function main(): Promise<number> {
             help: { type: 'boolean', short: 'h' },
         },
     });
+}
+
+async function main(): Promise<number> {
+    let parsed: ReturnType<typeof parseCommandLine>;
+    try {
+        parsed = parseCommandLine();
+    } catch (error) {
+        // Node's own message, first sentence only: "Unknown option '--x'".
+        console.error(`${(error as Error).message.split('. ')[0]}. See --help.`);
+        return 1;
+    }
+    const { values, positionals } = parsed;
     const command = positionals[0];
     if (values.help || (command !== 'setup' && command !== 'check')) {
         console.log(HELP);
@@ -150,9 +170,16 @@ async function main(): Promise<number> {
         console.error((error as Error).message);
         return 1;
     }
+    const commission = values.commission === undefined ? undefined : parseCommission(values.commission);
+    if (values.commission !== undefined && commission === undefined) {
+        console.error(`--commission is a percentage, such as 10, not "${values.commission}".`);
+        return 1;
+    }
 
     const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY && !values['no-input']);
     let terminal: ReturnType<typeof terminalIo> | undefined;
+    /** What setup already changed, to say so if it stops midway. */
+    const changed: string[] = [];
     try {
         // Read for your key on a second run; saved to only when asked (or --dotenv).
         // Not --env-file: Node takes that one as its own, even after the script name.
@@ -184,7 +211,7 @@ async function main(): Promise<number> {
                   flags: {
                       ...(values['webhook-url'] && { webhookUrl: values['webhook-url'] }),
                       ...(events && { events }),
-                      ...(values.commission !== undefined && { commission: Number(values.commission) }),
+                      ...(commission !== undefined && { commission }),
                       rotateSecret: values['rotate-secret'],
                       test: values.test,
                       saveEnv: values.dotenv !== undefined,
@@ -193,14 +220,22 @@ async function main(): Promise<number> {
                   ...((interactive || values.dotenv !== undefined) && { env }),
                   connection: { ONSEASON_API_KEY: apiKey, ...(baseUrl ? { ONSEASON_BASE_URL: baseUrl } : { ONSEASON_ENVIRONMENT: environment }) },
                   production,
+                  changed,
               });
-        return command === 'check' && !ready ? 2 : 0;
+        return ready ? 0 : 2;
     } catch (error) {
-        if (error instanceof Cancelled) {
-            console.log('\nStopped. Nothing else was changed.');
-            return 1;
+        if (!(error instanceof Cancelled)) {
+            console.error(error instanceof OnSeasonError ? `${error.name}: ${error.message}` : error);
         }
-        console.error(error instanceof OnSeasonError ? `${error.name}: ${error.message}` : error);
+        // check changes nothing, so only setup says what it had done.
+        if (command === 'setup' || error instanceof Cancelled) {
+            const stopped = error instanceof Cancelled ? '\nStopped.' : 'Stopped.';
+            console.log(
+                changed.length > 0
+                    ? `${stopped} Already done: ${describeChanged(changed)}. Nothing else was changed.`
+                    : `${stopped} Nothing was changed.`,
+            );
+        }
         return 1;
     } finally {
         terminal?.close();

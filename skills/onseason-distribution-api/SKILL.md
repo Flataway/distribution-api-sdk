@@ -66,7 +66,7 @@ The key can book stays and manage keys. Never put it in:
 - a mobile app;
 - a log.
 
-The SDK throws in a browser; don't pass `dangerouslyAllowBrowser` to get around it. The browser calls your own backend instead.
+The SDK throws in a browser, a web worker and React Native; don't pass `dangerouslyAllowBrowser` to get around it. The browser calls your own backend instead.
 
 ### Book the way your payment method says
 
@@ -84,7 +84,7 @@ The rest of this skill is about `LINK`. Search, quotes and cancelling work the s
 
 ### One checkout per order
 
-- **Always pass `reference`**, your own order ID, created before you call `checkouts.create`. While that checkout is open or booked, sending the same reference again answers it instead of making a second one. That covers a retry or a double click.
+- **Always pass `reference`**, your own order ID, created before you call `checkouts.create`. While that checkout is open or booked, sending the same reference again, once the first call has answered, answers it instead of making a second one. That covers a retry after a lost answer. Two calls at the same moment can still race, so disable the button until the answer is back.
 - **A changed stay needs a new order.** The same reference answers the open checkout with its old dates and price. If the guest changes the stay, start a new order with a new reference, or `abandon` the open checkout first.
 - **After a checkout fails or expires,** the same reference starts a new one. Keep the latest checkout `id` on the order, and match events by `checkoutID`.
 - **`returnURL`** is your page, and every checkout needs one. It must be https; http works only on localhost. It may already have a query string.
@@ -124,6 +124,7 @@ These values are the type `CheckoutStatus`; the whole answer of `checkouts.get()
 ### Webhooks
 
 - **Check the signature against the raw body** with `verifyWebhook()`. In Next.js route handlers and Hono, `await request.text()` is the raw body. In Express, use `express.raw({ type: 'application/json' })` on this route. Answer 400 to a `WebhookVerificationError`.
+- **After rotating the secret, accept both for a day:** `secret: [newSecret, oldSecret]`. New deliveries are signed with the new secret at once, but retries of earlier ones keep the old signature for up to about 17 hours.
 - **Leave `verifyWebhook`'s `validate` option off.** Its default is off, and with it on, an event type newer than your SDK version is refused.
 - **Handle each event `id` once.** A delivery can arrive more than once.
 - **Never move an order backwards.** Deliveries can arrive late or out of order. Ignore an event for a checkout that isn't the order's latest, and an event that would undo a later state.
@@ -175,6 +176,6 @@ These values are the type `CheckoutStatus`; the whole answer of `checkouts.get()
 ## Going live
 
 1. Use a production key, and `environment: 'PRODUCTION'`.
-2. Run `npx @onseason/distribution-api-sdk setup --environment PRODUCTION` for the production webhook, events and secret. Staging's don't carry over.
+2. Run `npx @onseason/distribution-api-sdk setup --environment PRODUCTION` for the production webhook, events and secret. Staging's don't carry over. On PRODUCTION it asks once before changing anything.
 3. Put `returnURL` and the webhook URL on https.
-4. Run `npx @onseason/distribution-api-sdk check --environment PRODUCTION`. It exits 2 while something is missing.
+4. Run `npx @onseason/distribution-api-sdk check --environment PRODUCTION`. It exits 2 while something is missing, as `setup` does.

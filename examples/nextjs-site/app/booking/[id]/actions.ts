@@ -12,7 +12,13 @@ export async function bookingStatus(orderId: string): Promise<OrderStatus | unde
     return (await refreshOrder(orderId))?.status;
 }
 
-/** The guest cancels a booked stay. The terms it was booked under decide the refund. */
+/**
+ * The guest cancels a booked stay. The terms it was booked under decide the refund.
+ *
+ * CHECK THE GUEST IS SIGNED IN AND THE ORDER IS THEIRS before you ship this.
+ * A server action is a public endpoint: as it stands, anyone who has an order
+ * ID can cancel that booking.
+ */
 export async function cancelBooking(orderId: string): Promise<{ error?: string }> {
     const order = getOrder(orderId);
     if (order?.status !== 'booked') return { error: 'This booking can’t be cancelled.' };

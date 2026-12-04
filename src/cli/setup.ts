@@ -33,7 +33,11 @@ export interface SetupFlags {
 }
 
 export interface SetupOptions {
-    /** Ask about each step its flag doesn't answer, what is set now as the default. Otherwise: apply the flags only. */
+    /**
+     * Ask about each step its flag doesn't answer, what is set now as the
+     * default. Otherwise: apply the flags only. On PRODUCTION, asking also
+     * means confirming once, before anything changes.
+     */
     interactive: boolean;
     flags: SetupFlags;
     /** Where to save your key and secret; without one, the setup saves nothing. */
@@ -42,7 +46,12 @@ export interface SetupOptions {
     connection?: Record<string, string>;
     /** Whether this is PRODUCTION: only there does a passing check mean ready to go live. */
     production?: boolean;
+    /** Filled in as the setup goes: what it already changed, to say so if it stops midway. */
+    changed?: string[];
 }
+
+/** The person stopped the setup: Ctrl-C, Ctrl-D, or no to going on. */
+export class Cancelled extends Error {}
 
 /** Where a partner reads what going live takes beyond the check. */
 export const GO_LIVE_URL = 'https://developers.onseason.ai/docs/guides/go-live';
@@ -67,6 +76,18 @@ export const WEBHOOK_EVENTS = {
 } as const satisfies Record<WebhookEventName, { type: string; when: string }>;
 
 const EVENT_NAMES = Object.keys(WEBHOOK_EVENTS) as WebhookEventName[];
+
+/** A commission in percent, from what a person typed; undefined for anything that isn't a number. */
+export function parseCommission(text: string): number | undefined {
+    const trimmed = text.trim();
+    const value = Number(trimmed);
+    return trimmed !== '' && Number.isFinite(value) ? value : undefined;
+}
+
+/** What setup already changed, in words: "created your webhook and set your commission". */
+export function describeChanged(changed: readonly string[]): string {
+    return changed.length > 1 ? `${changed.slice(0, -1).join(', ')} and ${changed.at(-1)}` : (changed[0] ?? '');
+}
 
 /**
  * Events from what a person types: `all` (or nothing) for every event, or a
@@ -121,7 +142,7 @@ function inWords(keys: string[]): string {
 
 function showSecret(io: Io, secret: string): void {
     io.print();
-    io.print('  Your webhook secret. It is shown this once: store it where your server reads it,');
+    io.print('  Your new webhook secret. It is shown this once: store it where your server reads it,');
     io.print('  for example as ONSEASON_WEBHOOK_SECRET, and check every delivery with verifyWebhook().');
     io.print(`  ${secret}`);
     io.print();
@@ -148,11 +169,50 @@ async function askEvents(io: Io, current: readonly string[]): Promise<WebhookEve
 /** Sets up what can be, then runs the go-live check. True when ready. */
 export async function runSetup(onseason: OnSeason, io: Io, options: SetupOptions): Promise<boolean> {
     const { interactive, flags, env, connection = {} } = options;
+    const changed = options.changed ?? [];
+
+    let warnedAboutGit = false;
+    /** Writes to the env file, says so, and warns once if git would commit it. */
+    const save = async (values: Record<string, string>) => {
+        if (!env) return;
+        await env.write(values);
+        const keys = Object.keys(values);
+        changed.push(`saved ${inWords(keys)} to ${env.path}`);
+        io.print(mark.ok(`Saved ${inWords(keys)} to ${env.path}`));
+        if (!warnedAboutGit && (await env.ignoredByGit()) === false) {
+            warnedAboutGit = true;
+            io.print(mark.bad(`git doesn't ignore ${env.path}: add it to .gitignore, or your key could be committed`));
+        }
+    };
+
+    let secretSaved = false;
+    /**
+     * A new secret is kept before anything else can fail: saved at once to an
+     * env file you named (--dotenv), else shown now. Never both, never twice.
+     */
+    const keepSecret = async (secret: string) => {
+        if (env && flags.saveEnv) {
+            try {
+                await save({ ONSEASON_WEBHOOK_SECRET: secret });
+            } catch (error) {
+                showSecret(io, secret);
+                throw error;
+            }
+            secretSaved = true;
+        } else {
+            showSecret(io, secret);
+        }
+    };
 
     // 1. Who you are to OnSeason.
     let partner = await onseason.partner.get();
-    io.print(`Setting up ${partner.name}.`);
+    io.print(`Setting up ${partner.name}${options.production ? ' on PRODUCTION' : ''}.`);
     io.print();
+    if (interactive && options.production) {
+        const go = await io.confirm('These are the settings your live bookings use. Change them?', false);
+        if (!go) throw new Cancelled();
+        io.print();
+    }
 
     // 2. Your webhook: where it goes, and what it receives.
     let app = await onseason.webhooks.get().catch((error: unknown) => {
@@ -178,12 +238,20 @@ export async function runSetup(onseason: OnSeason, io: Io, options: SetupOptions
     let newSecret: string | undefined;
     if (app && (url || events)) {
         app = await onseason.webhooks.update({ ...(url && { urls: [url] }), ...(events && { events }) });
-        if (url) io.print(mark.ok(`Your webhook now goes to ${url}`));
-        if (events) io.print(mark.ok(`Your webhook now receives ${describeEvents(app.events)}`));
+        if (url) {
+            changed.push('changed your webhook URL');
+            io.print(mark.ok(`Your webhook now goes to ${url}`));
+        }
+        if (events) {
+            changed.push('changed your webhook events');
+            io.print(mark.ok(`Your webhook now receives ${describeEvents(app.events)}`));
+        }
     } else if (url) {
         app = await onseason.webhooks.create({ urls: [url], ...(events && { events }) });
+        changed.push('created your webhook');
         io.print(mark.ok(`Webhook created: ${url}, receiving ${describeEvents(app.events)}`));
         newSecret = app.signature?.secret;
+        if (newSecret) await keepSecret(newSecret);
     } else if (events) {
         io.print(mark.bad('No webhook yet, so no events to choose: set its URL too'));
     }
@@ -191,53 +259,59 @@ export async function runSetup(onseason: OnSeason, io: Io, options: SetupOptions
     // 3. Its secret, for one that leaked or was lost.
     let rotate = Boolean(flags.rotateSecret);
     if (interactive && flags.rotateSecret === undefined && app && !newSecret) {
-        rotate = await io.confirm('Replace your webhook secret? The old one stops working at once', false);
+        rotate = await io.confirm(
+            'Replace your webhook secret? New deliveries are signed with the new one at once',
+            false,
+        );
     }
     if (rotate) {
         if (!app) {
             io.print(mark.bad('No webhook yet, so no secret to replace'));
         } else {
             const { signature } = await onseason.webhooks.rotateSecret();
-            io.print(mark.ok('New webhook secret: the old one no longer works'));
+            changed.push('replaced your webhook secret');
+            io.print(mark.ok('New webhook secret: new deliveries are signed with it.'));
+            io.print('  Retries of earlier deliveries keep the old signature for up to a day:');
+            io.print('  verify with both secrets until then, as verifyWebhook({ secret: [newSecret, oldSecret] }).');
             newSecret = signature.secret;
+            if (newSecret) await keepSecret(newSecret);
         }
     }
 
-    // 4. Your key and secret, saved where your server reads them; a secret not saved is shown, once.
-    let saved = false;
+    // 4. Your key, environment and any new secret not saved yet, where your server reads them.
     if (env) {
-        const values = { ...connection, ...(newSecret && { ONSEASON_WEBHOOK_SECRET: newSecret }) };
+        const values = { ...connection, ...(newSecret && !secretSaved && { ONSEASON_WEBHOOK_SECRET: newSecret }) };
         const current = await env.read();
-        const changed = Object.fromEntries(Object.entries(values).filter(([key, value]) => current[key] !== value));
-        const keys = Object.keys(changed);
+        const unsaved = Object.fromEntries(Object.entries(values).filter(([key, value]) => current[key] !== value));
+        const keys = Object.keys(unsaved);
         if (keys.length > 0) {
             io.print();
-            const save = flags.saveEnv || (interactive && (await io.confirm(`Save ${inWords(keys)} to ${env.path}?`, true)));
-            if (save) {
-                await env.write(changed);
-                saved = true;
-                io.print(mark.ok(`Saved ${inWords(keys)} to ${env.path}`));
-                if ((await env.ignoredByGit()) === false) {
-                    io.print(mark.bad(`git doesn't ignore ${env.path}: add it to .gitignore, or your key could be committed`));
-                }
-            }
+            const yes = flags.saveEnv || (interactive && (await io.confirm(`Save ${inWords(keys)} to ${env.path}?`, true)));
+            if (yes) await save(unsaved);
         }
     }
-    if (newSecret && !saved) showSecret(io, newSecret);
 
     // 5. Your commission.
     let commission = flags.commission;
     if (interactive && flags.commission === undefined) {
         io.print();
-        const answer = await io.ask(
-            `Your commission, in percent of what the guest pays less taxes, at most ${partner.maxChannelCommissionPercentage}`,
-            String(partner.channelCommissionPercentage),
-        );
-        const value = Number(answer);
-        commission = Number.isFinite(value) && value !== partner.channelCommissionPercentage ? value : undefined;
+        for (;;) {
+            const answer = await io.ask(
+                `Your commission, in percent of what the guest pays less taxes, at most ${partner.maxChannelCommissionPercentage}`,
+                String(partner.channelCommissionPercentage),
+            );
+            const value = parseCommission(answer);
+            if (value === undefined) {
+                io.print(mark.bad(`Not a percentage: ${answer}`));
+                continue;
+            }
+            commission = value !== partner.channelCommissionPercentage ? value : undefined;
+            break;
+        }
     }
     if (commission !== undefined) {
         partner = await onseason.partner.update({ channelCommissionPercentage: commission });
+        changed.push('set your commission');
         io.print(mark.ok(`Commission set to ${partner.channelCommissionPercentage}%: quotes from now on use it`));
     }
 
@@ -251,6 +325,7 @@ export async function runSetup(onseason: OnSeason, io: Io, options: SetupOptions
             io.print(mark.bad('No webhook yet, so nowhere to send a test'));
         } else {
             const { id } = await onseason.webhooks.sendTest();
+            changed.push('sent a test delivery');
             io.print(mark.ok(`Test delivery ${id} is on its way (event type channel.test)`));
         }
     }

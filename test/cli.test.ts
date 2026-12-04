@@ -1,11 +1,14 @@
+import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
 import { type EnvFile, envFile, withValues } from '../src/cli/env_file';
-import { type Io, parseEvents, runCheck, runSetup } from '../src/cli/setup';
+import { Cancelled, type Io, parseCommission, parseEvents, runCheck, runSetup } from '../src/cli/setup';
 
 import { apiError, client, json } from './helpers';
 
@@ -127,6 +130,160 @@ describe('guided setup', () => {
     });
 });
 
+describe('setup on PRODUCTION', () => {
+    const routes = (sent: unknown[]) =>
+        api({
+            'GET /channels': () => json(200, [partner]),
+            'GET /outgoing-webhooks': () => json(200, app),
+            'PUT /channels': (body) => (sent.push(body), json(200, { ...partner, channelCommissionPercentage: 10 })),
+            'GET /channels/setup': () => json(200, ready),
+        });
+
+    it('asks once before changing anything, and stops on no (the default)', async () => {
+        const sent: unknown[] = [];
+        const { fetch, calls } = routes(sent);
+        const asked: string[] = [];
+        const { io } = scripted();
+        const confirm = io.confirm;
+        io.confirm = (question, fallback) => (asked.push(question), confirm(question, fallback));
+
+        await expect(
+            runSetup(client(fetch), io, { interactive: true, flags: { commission: 10 }, production: true }),
+        ).rejects.toBeInstanceOf(Cancelled);
+        expect(asked).toEqual(['These are the settings your live bookings use. Change them?']);
+        expect(calls).toEqual(['GET /channels']);
+        expect(sent).toEqual([]);
+    });
+
+    it('goes on after yes', async () => {
+        const sent: unknown[] = [];
+        // Yes; Enter for the URL and events; no new secret; no test. The commission comes from its flag.
+        const { io } = scripted(['y', '', '', 'n', 'n']);
+
+        await runSetup(client(routes(sent).fetch), io, { interactive: true, flags: { commission: 10 }, production: true });
+
+        expect(sent).toEqual([{ channelCommissionPercentage: 10 }]);
+    });
+
+    it('asks nothing without input, the way CI runs it', async () => {
+        const sent: unknown[] = [];
+        const { io } = scripted();
+        io.confirm = async () => {
+            throw new Error('asked');
+        };
+
+        await runSetup(client(routes(sent).fetch), io, { interactive: false, flags: { commission: 10 }, production: true });
+
+        expect(sent).toEqual([{ channelCommissionPercentage: 10 }]);
+    });
+});
+
+describe('what setup already changed', () => {
+    it('is recorded step by step, so a stop midway can say so', async () => {
+        const changed: string[] = [];
+        const { fetch } = api({
+            'GET /channels': () => json(200, [partner]),
+            'GET /outgoing-webhooks': () => json(200, app),
+            'PATCH /outgoing-webhooks': (body) => json(200, { ...app, ...(body as object) }),
+            'PUT /channels': () => apiError(403, 'This key may not change the commission'),
+        });
+
+        await expect(
+            runSetup(client(fetch), scripted().io, {
+                interactive: false,
+                flags: { webhookUrl: 'https://new.example/hooks', commission: 12 },
+                changed,
+            }),
+        ).rejects.toThrow(/may not change the commission/);
+        expect(changed).toEqual(['changed your webhook URL']);
+    });
+});
+
+describe('the commission', () => {
+    it('is a number, and an empty or other answer is not one', () => {
+        expect(parseCommission('10')).toBe(10);
+        expect(parseCommission(' 7.5 ')).toBe(7.5);
+        expect(parseCommission('')).toBeUndefined();
+        expect(parseCommission('ten')).toBeUndefined();
+    });
+
+    it('is asked again in a terminal until the answer is a number', async () => {
+        const sent: unknown[] = [];
+        const { fetch } = api({
+            'GET /channels': () => json(200, [partner]),
+            'GET /outgoing-webhooks': () => json(200, app),
+            'PUT /channels': (body) => (sent.push(body), json(200, { ...partner, channelCommissionPercentage: 8 })),
+            'GET /channels/setup': () => json(200, ready),
+        });
+        // Enter for the URL and events; no new secret; "lots", then 8; no test.
+        const { io, printed } = scripted(['', '', 'n', 'lots', '8', 'n']);
+
+        await runSetup(client(fetch), io, { interactive: true, flags: {} });
+
+        expect(printed).toContain('✗ Not a percentage: lots');
+        expect(sent).toEqual([{ channelCommissionPercentage: 8 }]);
+    });
+});
+
+/** Runs the command line itself, in an empty folder, against a fake API on this machine. */
+async function runCli(args: string[], setupAnswer?: { ready: boolean }) {
+    const server = createServer((request, response) => {
+        const path = request.url?.replace('/api/v1', '') ?? '';
+        response.setHeader('content-type', 'application/json');
+        if (request.method === 'GET' && path === '/channels') return response.end(JSON.stringify([partner]));
+        if (request.method === 'GET' && path === '/outgoing-webhooks') return response.end(JSON.stringify(app));
+        if (request.method === 'GET' && path === '/channels/setup') {
+            return response.end(JSON.stringify(setupAnswer ?? ready));
+        }
+        response.statusCode = 404;
+        response.end(JSON.stringify({ message: `no route for ${request.method} ${path}` }));
+    });
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    const { port } = server.address() as AddressInfo;
+    const cwd = await mkdtemp(join(tmpdir(), 'onseason-cli-'));
+    try {
+        return await new Promise<{ code: number; stdout: string; stderr: string }>((done) => {
+            execFile(
+                process.execPath,
+                ['--import', import.meta.resolve('tsx'), resolve('src/cli.ts'), ...args, '--base-url', `http://127.0.0.1:${port}`],
+                { cwd, env: { PATH: process.env.PATH, ONSEASON_API_KEY: 'os_test_key' } },
+                (error, stdout, stderr) => done({ code: error ? Number(error.code) : 0, stdout, stderr }),
+            );
+        });
+    } finally {
+        server.close();
+    }
+}
+
+describe('the command line', () => {
+    it('exits 0 when ready, and 2 from setup as from check when the go-live check fails', async () => {
+        const notReady = { ready: false, checks: [{ name: 'webhook', ok: false, detail: 'No webhook app yet' }] };
+
+        expect((await runCli(['check'])).code).toBe(0);
+        expect((await runCli(['setup', '--no-input'])).code).toBe(0);
+        expect((await runCli(['check'], notReady)).code).toBe(2);
+        expect((await runCli(['setup', '--no-input'], notReady)).code).toBe(2);
+    });
+
+    it('refuses an unknown flag and an empty commission in one line, with exit 1', async () => {
+        const unknown = await runCli(['check', '--bogus']);
+        expect(unknown.code).toBe(1);
+        expect(unknown.stderr.trim()).toBe("Unknown option '--bogus'. See --help.");
+
+        const empty = await runCli(['setup', '--commission', '', '--no-input']);
+        expect(empty.code).toBe(1);
+        expect(empty.stderr.trim()).toBe('--commission is a percentage, such as 10, not "".');
+    });
+
+    it('says what setup had already done when it stops on an error', async () => {
+        // The fake API has no PATCH route: setup fails there, having changed nothing.
+        const failed = await runCli(['setup', '--webhook-url', 'https://new.example/hooks', '--no-input']);
+
+        expect(failed.code).toBe(1);
+        expect(failed.stdout).toContain('Stopped. Nothing was changed.');
+    });
+}, 30_000);
+
 /** An env file in memory. */
 function memoryEnv(initial: Record<string, string> = {}, ignored: boolean | undefined = true) {
     const values = { ...initial };
@@ -224,9 +381,41 @@ describe('saving to the env file', () => {
             connection,
         });
 
-        expect(writes).toEqual([{ ...connection, ONSEASON_WEBHOOK_SECRET: 'whsec_new' }]);
-        expect(printed).toContain('✓ Saved your API key, the environment and your webhook secret to .env');
+        // The secret first, as soon as it exists; then the key and the environment.
+        expect(writes).toEqual([{ ONSEASON_WEBHOOK_SECRET: 'whsec_new' }, connection]);
+        expect(printed).toContain('✓ Saved your webhook secret to .env');
+        expect(printed).toContain('✓ Saved your API key and the environment to .env');
         expect(printed.join('\n')).not.toContain('whsec_new');
+    });
+
+    it('shows a new secret when saving it fails, so it is never lost', async () => {
+        const { env } = memoryEnv();
+        env.write = async () => {
+            throw new Error('EACCES: permission denied');
+        };
+        const { io, printed } = scripted();
+
+        await expect(
+            runSetup(client(rotating().fetch), io, { interactive: false, flags: { rotateSecret: true, saveEnv: true }, env, connection }),
+        ).rejects.toThrow(/EACCES/);
+        expect(printed.filter((line) => line.includes('whsec_new'))).toHaveLength(1);
+    });
+
+    it('shows a new secret in a terminal before asking to save it, and only once', async () => {
+        const { env, writes } = memoryEnv();
+        const order: string[] = [];
+        // Enter for the URL and events; yes to a new secret; yes to saving; Enter for the commission; no test.
+        const { io, printed } = scripted(['', '', 'y', 'y', '', 'n']);
+        const confirm = io.confirm;
+        io.confirm = (question, fallback) => (order.push(question), confirm(question, fallback));
+        const print = io.print;
+        io.print = (line) => (line?.includes('whsec_new') && order.push('secret shown'), print(line));
+
+        await runSetup(client(rotating().fetch), io, { interactive: true, flags: {}, env, connection });
+
+        expect(order.indexOf('secret shown')).toBeLessThan(order.findIndex((question) => question.startsWith('Save')));
+        expect(writes).toEqual([{ ...connection, ONSEASON_WEBHOOK_SECRET: 'whsec_new' }]);
+        expect(printed.filter((line) => line.includes('whsec_new'))).toHaveLength(1);
     });
 
     it('shows the secret when told not to save it, and warns when git would commit the file', async () => {

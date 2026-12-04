@@ -76,6 +76,41 @@ describe('retries', () => {
     });
 });
 
+describe('which writes are retried', () => {
+    const id = 'c84d2e6f-1a3b-4c95-b7e8-2f6a0d9c4e17';
+    type Sdk = ReturnType<typeof client>;
+    const body = {} as never;
+
+    // Every call that sends something. Retried only when repeating it answers the same.
+    it.each<[string, boolean, (sdk: Sdk) => Promise<unknown>]>([
+        ['search.byIds', true, (sdk) => sdk.search.byIds(body)],
+        ['quotes.create', false, (sdk) => sdk.quotes.create(body)],
+        ['checkouts.create', true, (sdk) => sdk.checkouts.create(body)],
+        ['checkouts.abandon', false, (sdk) => sdk.checkouts.abandon(id)],
+        ['reservations.create', false, (sdk) => sdk.reservations.create(body)],
+        ['reservations.cancel', true, (sdk) => sdk.reservations.cancel(id)],
+        ['partner.update', true, (sdk) => sdk.partner.update(body)],
+        ['webhooks.create', false, (sdk) => sdk.webhooks.create(body)],
+        ['webhooks.update', true, (sdk) => sdk.webhooks.update(body)],
+        ['webhooks.delete', false, (sdk) => sdk.webhooks.delete()],
+        ['webhooks.rotateSecret', false, (sdk) => sdk.webhooks.rotateSecret()],
+        ['webhooks.sendTest', false, (sdk) => sdk.webhooks.sendTest()],
+        ['apiKeys.create', false, (sdk) => sdk.apiKeys.create(body)],
+        ['apiKeys.delete', false, (sdk) => sdk.apiKeys.delete(id)],
+    ])('%s: retried %s', async (_, retried, call) => {
+        const { fetch, calls } = fakeFetch(
+            new Response('busy', { status: 503, headers: { 'retry-after': '0' } }),
+            json(200, {}),
+        );
+
+        const outcome = call(client(fetch, { validateRequests: false }));
+
+        if (retried) await outcome;
+        else await expect(outcome).rejects.toBeInstanceOf(ServerError);
+        expect(calls).toHaveLength(retried ? 2 : 1);
+    });
+});
+
 describe('timeouts and cancelling', () => {
     /** A fetch that never answers, until its signal aborts. */
     const hanging = fakeFetch(
@@ -130,6 +165,28 @@ describe('timeouts and cancelling', () => {
 
         expect(listings.data).toHaveLength(1);
         expect(calls).toHaveLength(2);
+    });
+
+    it('stops waiting to retry as soon as the caller cancels', async () => {
+        const { fetch, calls } = fakeFetch(apiError(503, 'Service Unavailable', {}, { 'retry-after': '20' }));
+        const controller = new AbortController();
+        const started = Date.now();
+        const pending = client(fetch).listings.list(undefined, { signal: controller.signal });
+        setTimeout(() => controller.abort(), 20);
+
+        await expect(pending).rejects.toThrow();
+        expect(Date.now() - started).toBeLessThan(1_000);
+        expect(calls).toHaveLength(1);
+    });
+
+    it('stops waiting after a network failure as soon as the caller cancels', async () => {
+        const { fetch, calls } = fakeFetch(new TypeError('fetch failed'));
+        const controller = new AbortController();
+        const pending = client(fetch, { maxRetries: 5 }).listings.list(undefined, { signal: controller.signal });
+        setTimeout(() => controller.abort(), 5);
+
+        await expect(pending).rejects.toThrow();
+        expect(calls.length).toBeLessThan(3);
     });
 
     it("doesn't retry a call the caller cancelled", async () => {

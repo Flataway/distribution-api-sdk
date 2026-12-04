@@ -16,7 +16,8 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { onseason } from '@/lib/onseason';
-import { createOrder, findQuote, saveQuote, updateOrder } from '@/lib/store';
+import { statusOf } from '@/lib/bookings';
+import { createOrder, findOrderByQuote, findQuote, saveQuote, updateOrder } from '@/lib/store';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -114,7 +115,9 @@ const Guest = z.object({
 
 /**
  * Books the priced stay: the guest goes straight to OnSeason's payment page
- * and comes back to their booking, /booking/<order id>.
+ * and comes back to their booking, /booking/<order id>. One order per quote:
+ * booking the same quote again, after a lost answer or a second click, books
+ * the same order.
  */
 export async function bookStay(_state: { error?: string }, form: FormData): Promise<{ error?: string }> {
     const parsed = Guest.safeParse(Object.fromEntries(form));
@@ -126,9 +129,15 @@ export async function bookStay(_state: { error?: string }, form: FormData): Prom
     const { quote } = saved;
     const guest = { firstName, lastName, email, ...(phone && { phone }) };
 
+    const existing = findOrderByQuote(quoteId);
+    if (existing && existing.status !== 'paying' && existing.status !== 'not_booked') {
+        redirect(`/booking/${existing.id}`);
+    }
+
     let next: string;
     try {
-        const order = createOrder({
+        const order = existing ?? createOrder({
+            quoteId,
             listingID: quote.listingID,
             listingName: saved.listingName,
             ...(saved.roomType && { roomType: saved.roomType }),
@@ -146,7 +155,9 @@ export async function bookStay(_state: { error?: string }, form: FormData): Prom
                 },
             }),
         });
-        // The order ID is the reference: a retry or a double click gets this same checkout.
+        // The order ID is the reference. Sent again once the first answer is in,
+        // OnSeason answers this same checkout. Two sent at the same moment can
+        // still race: BookingPanel disables "Book and pay" while one is on its way.
         const checkout = await onseason().checkouts.create({
             quoteToken,
             guest,
@@ -154,7 +165,8 @@ export async function bookStay(_state: { error?: string }, form: FormData): Prom
             returnURL: `${process.env.SITE_URL ?? 'http://localhost:3000'}/booking/${order.id}`,
         });
         if (!checkout.payment.url) return { error: 'Booking is not available right now. Try again in a moment.' };
-        updateOrder(order.id, { checkoutID: checkout.id });
+        // A new checkout after one that failed or expired starts the order again.
+        updateOrder(order.id, { checkoutID: checkout.id, status: statusOf(checkout.status) });
         console.log(`order ${order.id}: checkout ${checkout.id}, the guest goes to the payment page`);
         next = checkout.payment.url;
     } catch (error) {

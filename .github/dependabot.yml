@@ -1,0 +1,7 @@
+# Actions are pinned by commit SHA; this proposes the new SHA when one is released.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

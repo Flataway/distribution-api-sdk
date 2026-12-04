@@ -50,7 +50,7 @@ const quote = await onseason.quotes.create({
 console.log(quote.totalPrice, quote.currency);
 ```
 
-Keep the key on your server. It can book stays and manage your keys, so the SDK refuses to run in a browser.
+Keep the key on your server. It can book stays and manage your keys, so the SDK refuses to run in a browser, a web worker or a React Native app.
 
 ## Setting up
 
@@ -64,21 +64,29 @@ npx @onseason/distribution-api-sdk check              # the go-live check: key, 
 With pnpm or yarn: `pnpm dlx @onseason/distribution-api-sdk setup`, `yarn dlx @onseason/distribution-api-sdk setup`.
 
 - **Your key** comes from `ONSEASON_API_KEY`, then your env file, or the setup asks for it (hidden). It calls STAGING unless you pass `--environment PRODUCTION`.
-- **Your env file** (`.env.local` if you have one, else `.env`): the setup offers to save your key, the environment and a new webhook secret there, and warns if git doesn't ignore the file. A secret you don't save is shown once.
+- **Your env file** (`.env.local` if you have one, else `.env`): the setup offers to save your key, the environment and a new webhook secret there, and warns if git doesn't ignore the file. A new secret is shown once, as soon as it's made, so it can't be lost; with `--dotenv` it's saved at once instead, and not shown.
 - **Run it again any time.** Each step shows what is set now, and Enter keeps it: nothing changes unless you change it. Your webhook secret is replaced only if you say so.
-- **In CI**, pass what to change as flags: `setup --webhook-url https://… --events all --commission 10 --dotenv .env --test --no-input`. `check` exits with 2 when you're not ready yet.
+- **On PRODUCTION**, the setup asks once, before it changes anything. If it stops midway, it says what it had already done.
+- **In CI**, pass what to change as flags: `setup --webhook-url https://… --events all --commission 10 --dotenv .env --test --no-input`. It asks nothing then, on PRODUCTION too. Both `setup` and `check` exit with 2 when you're not ready yet, and 1 when they stop.
 
 The same calls are in the SDK: `onseason.webhooks.create()`, `onseason.webhooks.update()`, `onseason.partner.update()`, `onseason.webhooks.sendTest()`, `onseason.partner.setup()`.
 
 ## Booking a stay
 
-Start a checkout and send the guest to its payment page. The stay is booked a few seconds after the guest has paid:
+How you book depends on your payment method, which OnSeason sets: read `paymentMethod` from `onseason.partner.get()`.
+
+- **`LINK`**, which most partners use: the guest pays on OnSeason's payment page. Book with `onseason.checkouts.create()`, below.
+- **`EXTERNAL`**: you take the payment yourself, then book with `onseason.reservations.create()`, sending the quote's `quoteToken` with the stay and the guest. See [Book with a reservation](https://developers.onseason.ai/docs/guides/book-with-a-reservation).
+
+Each method answers 403 to the other's booking call.
+
+With `LINK`, start a checkout and send the guest to its payment page. The stay is booked a few seconds after the guest has paid:
 
 ```ts
 const checkout = await onseason.checkouts.create({
     quoteToken: quote.quoteToken,
     guest: { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com' },
-    reference: 'your-order-123', // sending it again returns the same checkout
+    reference: 'your-order-123', // sent again after an answer, returns the same checkout
     returnURL: 'https://your-site.example/booking',
 });
 
@@ -92,14 +100,25 @@ The guest comes back to `returnURL` with `?checkout=<id>`, and `&paid=1` if they
 Verify every delivery against the **raw** request body before you trust it:
 
 ```ts
-import { verifyWebhook, WEBHOOK_SIGNATURE_HEADER } from '@onseason/distribution-api-sdk';
+import {
+    verifyWebhook,
+    WEBHOOK_SIGNATURE_HEADER,
+    type WebhookEvent,
+    WebhookVerificationError,
+} from '@onseason/distribution-api-sdk';
 
 export async function POST(request: Request) {
-    const event = await verifyWebhook({
-        body: await request.text(),
-        signature: request.headers.get(WEBHOOK_SIGNATURE_HEADER),
-        secret: process.env.ONSEASON_WEBHOOK_SECRET!,
-    });
+    let event: WebhookEvent;
+    try {
+        event = await verifyWebhook({
+            body: await request.text(),
+            signature: request.headers.get(WEBHOOK_SIGNATURE_HEADER),
+            secret: process.env.ONSEASON_WEBHOOK_SECRET!,
+        });
+    } catch (error) {
+        if (error instanceof WebhookVerificationError) return new Response(null, { status: 400 });
+        throw error;
+    }
 
     switch (event.type) {
         case 'channel.checkout.completed':
@@ -116,6 +135,10 @@ export async function POST(request: Request) {
 
 `verifyWebhook` throws `WebhookVerificationError` for a missing, wrong or old signature: answer such a request with 400. A delivery can arrive more than once, so handle each event `id` once.
 
+The body can be a string, an `ArrayBuffer` or a `Uint8Array` (a Node `Buffer` is one), as long as it is the raw body.
+
+**After you rotate the secret**, pass both for a day: `secret: [newSecret, oldSecret]`. New deliveries are signed with the new secret at once, but OnSeason retries a delivery for up to about 17 hours with its first signature, so a retry of an earlier one still carries the old one.
+
 ## Paging
 
 `list()` returns one page. `iterate()` goes through every page for you:
@@ -125,6 +148,8 @@ for await (const reservation of onseason.reservations.iterate({ status: 'CONFIRM
     console.log(reservation.id);
 }
 ```
+
+`listings.iterate()` goes by name unless you pass `sort`, so a listing updated while you go through them isn't skipped or seen twice.
 
 ## Errors
 

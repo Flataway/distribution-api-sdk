@@ -74,13 +74,17 @@ export class Listings {
         return this.core.unwrap(await listListings(params, this.core.options(options, true)));
     }
 
-    /** Every listing, page after page: `for await (const listing of client.listings.iterate())`. */
+    /**
+     * Every listing, page after page: `for await (const listing of client.listings.iterate())`.
+     * Sorted by name unless you pass `sort`: the API's default order puts a
+     * listing updated during the walk first, which would skip or repeat one.
+     */
     iterate(
         params?: Api.ListListingsParams,
         options?: CallOptions,
     ): AsyncGenerator<Api.ListingResponse, void, undefined> {
         return paginate(async (page) => {
-            const { data, meta } = await this.list({ ...params, page }, options);
+            const { data, meta } = await this.list({ sort: 'name', ...params, page }, options);
             return { items: data, meta };
         }, params?.page);
     }
@@ -399,7 +403,12 @@ export class Webhooks {
         this.core.unwrap(await deleteOutgoingWebhookApp(this.core.options(options, false)));
     }
 
-    /** A new signing secret; the old one stops working at once. POST /api/v1/outgoing-webhooks/secret */
+    /**
+     * A new signing secret. New deliveries are signed with it at once; retries
+     * of deliveries sent before, for up to about a day, keep the old signature,
+     * so pass both secrets to `verifyWebhook` until then.
+     * POST /api/v1/outgoing-webhooks/secret
+     */
     async rotateSecret(options?: CallOptions): Promise<Api.OutgoingWebhookSecretResponse> {
         return this.core.unwrap(await rotateOutgoingWebhookSecret(this.core.options(options, false)));
     }
