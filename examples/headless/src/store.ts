@@ -2,9 +2,10 @@
  * What this backend remembers: the quotes it made and your orders. In memory,
  * so it's gone on restart: USE YOUR DATABASE HERE.
  *
- * An order is your own record of a booking. Its ID is the checkout's
- * `reference`, so asking OnSeason again for the same order returns the same
- * checkout, and webhooks find the order again by checkout or reservation ID.
+ * An order is your own record of a booking, one per quote. Its ID is the
+ * checkout's `reference`, so asking OnSeason again for the same order returns
+ * the same checkout, and webhooks find the order again by checkout or
+ * reservation ID.
  */
 import { randomUUID } from 'node:crypto';
 
@@ -18,6 +19,8 @@ export type OrderStatus = 'paying' | 'confirming' | 'booked' | 'not_booked' | 'c
 
 export interface Order {
     id: string;
+    /** The quote it books: booking the same quote again finds this order. */
+    quoteId: string;
     createdAt: string;
     status: OrderStatus;
     listingID: string;
@@ -86,6 +89,10 @@ export function updateOrder(id: string, change: Partial<Order>): Order | undefin
     return updated;
 }
 
+export function findOrderByQuote(quoteId: string): Order | undefined {
+    return [...orders.values()].find((order) => order.quoteId === quoteId);
+}
+
 export function findOrderByCheckout(checkoutID: string): Order | undefined {
     return [...orders.values()].find((order) => order.checkoutID === checkoutID);
 }
@@ -96,9 +103,16 @@ export function findOrderByReservation(reservationID: string): Order | undefined
     );
 }
 
-/** True the first time an event ID is seen. */
-export function firstTimeSeen(eventID: string): boolean {
-    if (events.has(eventID)) return false;
+/** Whether this webhook event was already handled. */
+export function seen(eventID: string): boolean {
+    return events.has(eventID);
+}
+
+/**
+ * Records an event as handled. Call it after applying the event, in the same
+ * database transaction: marked first, an event whose change failed would be
+ * skipped when OnSeason sends it again.
+ */
+export function markSeen(eventID: string): void {
     events.add(eventID);
-    return true;
 }

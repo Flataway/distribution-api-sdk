@@ -18,7 +18,7 @@ import { z } from 'zod';
 
 import { applyEvent, statusOf } from './bookings';
 import { onseason } from './onseason';
-import { createOrder, findQuote, firstTimeSeen, getOrder, saveQuote, updateOrder } from './store';
+import { createOrder, findOrderByQuote, findQuote, getOrder, markSeen, saveQuote, seen, updateOrder } from './store';
 
 export const app = new Hono().basePath('/api');
 
@@ -87,7 +87,8 @@ app.post('/quotes', async (c) => {
 /**
  * POST /api/bookings { quoteId, guest }
  * Books the quoted stay: answers the payment page to send the guest to. The
- * stay is booked once they pay.
+ * stay is booked once they pay. One order per quote: sending it again, after
+ * a lost answer or a second click, books the same order.
  */
 app.post('/bookings', async (c) => {
     const { quoteId, guest } = z
@@ -105,18 +106,27 @@ app.post('/bookings', async (c) => {
     if (!quote?.quoteToken) {
         return c.json({ error: 'The quote has expired: ask for a new one' }, 410);
     }
-    const order = createOrder({
-        listingID: quote.listingID,
-        checkInDate: quote.checkInDate,
-        checkOutDate: quote.checkOutDate,
-        guests: quote.guests,
-        guestEmail: guest.email,
-        totalPrice: quote.totalPrice,
-        currency: quote.currency,
-    });
+    const existing = findOrderByQuote(quoteId);
+    if (existing && existing.status !== 'paying' && existing.status !== 'not_booked') {
+        return c.json({ error: `The booking is already ${existing.status}`, orderId: existing.id }, 409);
+    }
+    const order =
+        existing ??
+        createOrder({
+            quoteId,
+            listingID: quote.listingID,
+            checkInDate: quote.checkInDate,
+            checkOutDate: quote.checkOutDate,
+            guests: quote.guests,
+            guestEmail: guest.email,
+            totalPrice: quote.totalPrice,
+            currency: quote.currency,
+        });
 
-    // The order ID is the reference: asked again (a retry, a double click),
-    // OnSeason answers this same checkout instead of a second one.
+    // The order ID is the reference. Sent again once the first answer is in,
+    // OnSeason answers this same checkout instead of a second one. Two sent at
+    // the same moment can still race: have your client wait for the answer
+    // before it lets the guest send again.
     const checkout = await onseason.checkouts.create({
         quoteToken: quote.quoteToken,
         guest,
@@ -126,6 +136,8 @@ app.post('/bookings', async (c) => {
     });
     updateOrder(order.id, {
         checkoutID: checkout.id,
+        // A new checkout after one that failed or expired starts the order again.
+        status: statusOf(checkout.status),
         ...(checkout.payment.url && { paymentURL: checkout.payment.url }),
     });
     return c.json({ orderId: order.id, status: 'paying', paymentURL: checkout.payment.url, expiresAt: checkout.expiresAt }, 201);
@@ -155,6 +167,9 @@ app.get('/bookings/:id', async (c) => {
  * DELETE /api/bookings/:id: the guest gives up, or cancels. Not paid yet:
  * abandons the checkout and frees the dates. Booked: cancels it; the booked
  * terms decide the refund.
+ *
+ * PUT YOUR OWN SIGN-IN IN FRONT, and check the order is the guest's: as it
+ * stands, anyone who has an order ID can cancel that booking.
  */
 app.delete('/bookings/:id', async (c) => {
     const order = getOrder(c.req.param('id'));
@@ -191,8 +206,10 @@ app.post('/webhooks/onseason', async (c) => {
         if (error instanceof WebhookVerificationError) return c.json({ error: error.message }, 400);
         throw error;
     }
-    if (firstTimeSeen(event.id)) {
+    if (!seen(event.id)) {
+        // Applied, then marked: in your database, both in one transaction.
         const order = applyEvent(event);
+        markSeen(event.id);
         console.log(`${event.type}${order ? `: order ${order.id} is ${order.status}` : ''}`);
     }
     return c.body(null, 204);
