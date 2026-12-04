@@ -50,7 +50,7 @@ The Update spec workflow pulls the partner spec from Zepl's main branch every da
 ## Rules
 
 - **Wording.** Partners are "distribution partners", or just "you", never "channels". The API's wire names stay as they are: `/channels` paths, `channel.*` event types, the `x-calry-api-key` and `x-zepl-signature-webhook` headers.
-- **Payment.** Every partner's guests pay on OnSeason's payment page: a booking is quote, then checkout, then payment. Never present the payment method as a choice in the README, examples, CLI or skill.
+- **Payment.** A partner has one payment method, set by OnSeason, and `partner.get()` answers it as `paymentMethod`. With `LINK`, the guest pays on OnSeason's payment page: quote, then `checkouts.create`, then payment. With `EXTERNAL`, the partner takes the payment and books with `reservations.create`. Each one answers 403 to the other's booking call. The examples book with `LINK`, the way most partners do. The skill and the README say to read `paymentMethod` first. Never present the method as a choice the partner makes.
 - **The SDK runs on the server.** Keep the browser guard. Never add anything that puts a key into a browser.
 - **Zod is a peer dependency** (`^4`), so the SDK uses the partner's copy and its schemas work with theirs. Use full zod, never `zod/mini`, and never move it to `dependencies`.
 - **No new runtime dependencies** without a good reason. The package has none today.

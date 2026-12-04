@@ -72,7 +72,14 @@ The same calls are in the SDK: `onseason.webhooks.create()`, `onseason.webhooks.
 
 ## Booking a stay
 
-Start a checkout and send the guest to its payment page. The stay is booked a few seconds after the guest has paid:
+How you book depends on your payment method, which OnSeason sets: read `paymentMethod` from `onseason.partner.get()`.
+
+- **`LINK`**, which most partners use: the guest pays on OnSeason's payment page. Book with `onseason.checkouts.create()`, below.
+- **`EXTERNAL`**: you take the payment yourself, then book with `onseason.reservations.create()`, sending the quote's `quoteToken` with the stay and the guest. See [Book with a reservation](https://developers.onseason.ai/docs/guides/book-with-a-reservation).
+
+Each method answers 403 to the other's booking call.
+
+With `LINK`, start a checkout and send the guest to its payment page. The stay is booked a few seconds after the guest has paid:
 
 ```ts
 const checkout = await onseason.checkouts.create({
