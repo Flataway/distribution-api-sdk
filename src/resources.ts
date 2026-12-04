@@ -74,13 +74,17 @@ export class Listings {
         return this.core.unwrap(await listListings(params, this.core.options(options, true)));
     }
 
-    /** Every listing, page after page: `for await (const listing of client.listings.iterate())`. */
+    /**
+     * Every listing, page after page: `for await (const listing of client.listings.iterate())`.
+     * Sorted by name unless you pass `sort`: the API's default order puts a
+     * listing updated during the walk first, which would skip or repeat one.
+     */
     iterate(
         params?: Api.ListListingsParams,
         options?: CallOptions,
     ): AsyncGenerator<Api.ListingResponse, void, undefined> {
         return paginate(async (page) => {
-            const { data, meta } = await this.list({ ...params, page }, options);
+            const { data, meta } = await this.list({ sort: 'name', ...params, page }, options);
             return { items: data, meta };
         }, params?.page);
     }

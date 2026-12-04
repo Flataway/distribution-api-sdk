@@ -149,6 +149,8 @@ for await (const reservation of onseason.reservations.iterate({ status: 'CONFIRM
 }
 ```
 
+`listings.iterate()` goes by name unless you pass `sort`, so a listing updated while you go through them isn't skipped or seen twice.
+
 ## Errors
 
 Every error from a call extends `OnSeasonError`, with the HTTP `status`, validation `details`, and the API's `errorCode` when it sends one (most refusals have none: branch on the class):

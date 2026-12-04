@@ -9,7 +9,7 @@ Every SDK method calls exactly one route. Arguments are typed: hover a method, o
 | Method | Route | Retried | Notes |
 | --- | --- | --- | --- |
 | `listings.list(params?)` | `GET /listing` | yes | One page of the listings you can sell |
-| `listings.iterate(params?)` | | yes | Every listing |
+| `listings.iterate(params?)` | | yes | Every listing, by name unless you pass `sort` |
 | `listings.get(id, params?)` | `GET /listing/{id}` | yes | Photos, rooms, house rules |
 | `listings.units(id, params?)` | `GET /listing/{id}/units` | yes | A multi-unit listing's units |
 | `listings.locations(params?)` | `GET /listing/locations` | yes | The places your listings are in |

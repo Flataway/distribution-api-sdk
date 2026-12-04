@@ -48,6 +48,20 @@ describe('iterate()', () => {
         expect(calls).toHaveLength(1);
     });
 
+    it('walks listings by name, which stays put while listings change, unless you pass a sort', async () => {
+        const byName = pagedFetch([['a'], ['b']]);
+        await collect(client(byName.fetch).listings.iterate());
+        expect(byName.calls.map(({ url }) => new URL(url).searchParams.get('sort'))).toEqual(['name', 'name']);
+
+        const byRank = pagedFetch([['a']]);
+        await collect(client(byRank.fetch).listings.iterate({ sort: 'rank' }));
+        expect(new URL(byRank.calls[0]!.url).searchParams.get('sort')).toBe('rank');
+
+        const onePage = pagedFetch([['a']]);
+        await client(onePage.fetch).listings.list();
+        expect(new URL(onePage.calls[0]!.url).searchParams.get('sort')).toBeNull();
+    });
+
     it('reads search results from `listings`', async () => {
         const { fetch } = fakeFetch(({ url }) => {
             const current = Number(new URL(url).searchParams.get('page'));
