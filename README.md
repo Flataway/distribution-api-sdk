@@ -64,9 +64,10 @@ npx @onseason/distribution-api-sdk check              # the go-live check: key, 
 With pnpm or yarn: `pnpm dlx @onseason/distribution-api-sdk setup`, `yarn dlx @onseason/distribution-api-sdk setup`.
 
 - **Your key** comes from `ONSEASON_API_KEY`, then your env file, or the setup asks for it (hidden). It calls STAGING unless you pass `--environment PRODUCTION`.
-- **Your env file** (`.env.local` if you have one, else `.env`): the setup offers to save your key, the environment and a new webhook secret there, and warns if git doesn't ignore the file. A secret you don't save is shown once.
+- **Your env file** (`.env.local` if you have one, else `.env`): the setup offers to save your key, the environment and a new webhook secret there, and warns if git doesn't ignore the file. A new secret is shown once, as soon as it's made, so it can't be lost; with `--dotenv` it's saved at once instead, and not shown.
 - **Run it again any time.** Each step shows what is set now, and Enter keeps it: nothing changes unless you change it. Your webhook secret is replaced only if you say so.
-- **In CI**, pass what to change as flags: `setup --webhook-url https://… --events all --commission 10 --dotenv .env --test --no-input`. `check` exits with 2 when you're not ready yet.
+- **On PRODUCTION**, the setup asks once, before it changes anything. If it stops midway, it says what it had already done.
+- **In CI**, pass what to change as flags: `setup --webhook-url https://… --events all --commission 10 --dotenv .env --test --no-input`. It asks nothing then, on PRODUCTION too. Both `setup` and `check` exit with 2 when you're not ready yet, and 1 when they stop.
 
 The same calls are in the SDK: `onseason.webhooks.create()`, `onseason.webhooks.update()`, `onseason.partner.update()`, `onseason.webhooks.sendTest()`, `onseason.partner.setup()`.
 

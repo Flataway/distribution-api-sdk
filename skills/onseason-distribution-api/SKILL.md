@@ -176,6 +176,6 @@ These values are the type `CheckoutStatus`; the whole answer of `checkouts.get()
 ## Going live
 
 1. Use a production key, and `environment: 'PRODUCTION'`.
-2. Run `npx @onseason/distribution-api-sdk setup --environment PRODUCTION` for the production webhook, events and secret. Staging's don't carry over.
+2. Run `npx @onseason/distribution-api-sdk setup --environment PRODUCTION` for the production webhook, events and secret. Staging's don't carry over. On PRODUCTION it asks once before changing anything.
 3. Put `returnURL` and the webhook URL on https.
-4. Run `npx @onseason/distribution-api-sdk check --environment PRODUCTION`. It exits 2 while something is missing.
+4. Run `npx @onseason/distribution-api-sdk check --environment PRODUCTION`. It exits 2 while something is missing, as `setup` does.
