@@ -66,7 +66,7 @@ The key can book stays and manage keys. Never put it in:
 - a mobile app;
 - a log.
 
-The SDK throws in a browser; don't pass `dangerouslyAllowBrowser` to get around it. The browser calls your own backend instead.
+The SDK throws in a browser, a web worker and React Native; don't pass `dangerouslyAllowBrowser` to get around it. The browser calls your own backend instead.
 
 ### Book the way your payment method says
 

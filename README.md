@@ -50,7 +50,7 @@ const quote = await onseason.quotes.create({
 console.log(quote.totalPrice, quote.currency);
 ```
 
-Keep the key on your server. It can book stays and manage your keys, so the SDK refuses to run in a browser.
+Keep the key on your server. It can book stays and manage your keys, so the SDK refuses to run in a browser, a web worker or a React Native app.
 
 ## Setting up
 

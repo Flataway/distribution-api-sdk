@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { isClientSide } from '../src/client';
 
 import {
     AuthenticationError,
@@ -103,11 +105,37 @@ describe('new OnSeason()', () => {
 
     it('refuses to run in a browser, where the key would show', () => {
         Object.assign(globalThis, { window: {}, document: {} });
+        vi.stubGlobal('process', undefined);
+        try {
+            expect(() => new OnSeason({ apiKey: 'k', baseUrl: 'https://api.example.com' })).toThrow(/browser/);
+            expect(
+                () => new OnSeason({ apiKey: 'k', baseUrl: 'https://api.example.com', dangerouslyAllowBrowser: true }),
+            ).not.toThrow();
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
 
-        expect(() => new OnSeason({ apiKey: 'k', baseUrl: 'https://api.example.com' })).toThrow(/browser/);
-        expect(
-            () => new OnSeason({ apiKey: 'k', baseUrl: 'https://api.example.com', dangerouslyAllowBrowser: true }),
-        ).not.toThrow();
+    it('runs under a test DOM such as jsdom, which is still Node', () => {
+        Object.assign(globalThis, { window: {}, document: {} });
+
+        expect(() => new OnSeason({ apiKey: 'k', baseUrl: 'https://api.example.com' })).not.toThrow();
+    });
+
+    const browser = { window: {}, document: {}, navigator: { userAgent: 'Mozilla/5.0' } };
+    it.each<[string, Parameters<typeof isClientSide>[0], boolean]>([
+        ['a browser page', browser, true],
+        ['a web worker', { WorkerGlobalScope: class {}, navigator: { userAgent: 'Mozilla/5.0' } }, true],
+        ['React Native', { navigator: { product: 'ReactNative' } }, true],
+        ['Node', { process: { versions: { node: '22.0.0' } } }, false],
+        ['Node with jsdom', { ...browser, process: { versions: { node: '22.0.0' } } }, false],
+        ['Deno', { Deno: {}, navigator: { userAgent: 'Deno/2.0' } }, false],
+        ['Bun', { Bun: {}, process: { versions: { node: '22.0.0' } } }, false],
+        ['Vercel Edge', { EdgeRuntime: 'edge-runtime', navigator: {} }, false],
+        ['Cloudflare Workers', { navigator: { userAgent: 'Cloudflare-Workers' } }, false],
+        ['a server runtime it does not know, without a DOM', {}, false],
+    ])('%s: client side %s', (_, scope, expected) => {
+        expect(isClientSide(scope)).toBe(expected);
     });
 });
 

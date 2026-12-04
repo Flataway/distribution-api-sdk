@@ -46,8 +46,9 @@ export interface OnSeasonOptions {
     /** A fetch to use instead of the global one. */
     fetch?: typeof globalThis.fetch;
     /**
-     * Allows running in a browser. Don't: the key would be visible to anyone
-     * who opens the page. Call the API from your server instead.
+     * Allows running in a browser, a web worker or a mobile app. Don't: the
+     * key would be visible to anyone who opens the page or the app. Call the
+     * API from your server instead.
      */
     dangerouslyAllowBrowser?: boolean;
 }
@@ -74,9 +75,9 @@ export class OnSeason {
         if (!options?.apiKey) {
             throw new TypeError('new OnSeason() needs an apiKey');
         }
-        if (isBrowser() && !options.dangerouslyAllowBrowser) {
+        if (isClientSide() && !options.dangerouslyAllowBrowser) {
             throw new TypeError(
-                'The OnSeason SDK runs on your server: in a browser your API key would be visible to anyone. Call the API from your backend, or pass dangerouslyAllowBrowser: true if you know what you are doing.',
+                'The OnSeason SDK runs on your server: in a browser or an app your API key would be visible to anyone. Call the API from your backend, or pass dangerouslyAllowBrowser: true if you know what you are doing.',
             );
         }
         const fetchImpl = options.fetch ?? globalThis.fetch;
@@ -140,9 +141,34 @@ function normalizeBaseUrl(baseUrl: string): string {
     return `${url.origin}${url.pathname}`.replace(/\/+$/, '').replace(/\/api\/v1$/, '');
 }
 
-function isBrowser(): boolean {
+interface Scope {
+    process?: { versions?: { node?: unknown } };
+    Deno?: unknown;
+    Bun?: unknown;
+    EdgeRuntime?: unknown;
+    navigator?: { userAgent?: unknown; product?: unknown };
+    window?: unknown;
+    document?: unknown;
+    WorkerGlobalScope?: unknown;
+}
+
+/**
+ * Whether this runs where its users can read the key: a browser page, a web
+ * worker, or a React Native app. A known server runtime never counts, even
+ * with a DOM (jsdom in tests); an unknown one without browser signs doesn't
+ * either. Exported for tests only.
+ */
+export function isClientSide(scope: Scope = globalThis as Scope): boolean {
+    const server =
+        typeof scope.process?.versions?.node === 'string' || // Node, and Bun and Deno with Node compatibility
+        scope.Deno !== undefined ||
+        scope.Bun !== undefined ||
+        typeof scope.EdgeRuntime === 'string' || // Vercel Edge, Next.js middleware
+        scope.navigator?.userAgent === 'Cloudflare-Workers';
+    if (server) return false;
     return (
-        typeof (globalThis as { window?: unknown }).window !== 'undefined' &&
-        typeof (globalThis as { document?: unknown }).document !== 'undefined'
+        (scope.window !== undefined && scope.document !== undefined) ||
+        scope.WorkerGlobalScope !== undefined ||
+        scope.navigator?.product === 'ReactNative'
     );
 }
