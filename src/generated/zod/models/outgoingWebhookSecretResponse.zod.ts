@@ -16,7 +16,7 @@ export const OutgoingWebhookSecretResponse = zod.object({
   "encoding": zod.string().describe('How the signature is written in the header'),
   "toleranceSeconds": zod.number().describe('Refuse a delivery whose t is older than this, in seconds. A failed delivery is retried for up to about 17 hours with its first signature, so it covers that. Also handle each event ID once.'),
   "secret": zod.string().optional().describe('The signing secret. Only in the answer that creates the app or replaces the secret: keep it, it is not shown again. A lost secret is replaced with POST /outgoing-webhooks/secret.')
-}).describe('The signature with its new secret. The old secret stops working at once.')
+}).describe('The signature with its new secret. New deliveries are signed with the new secret at once. Retries of earlier ones keep the old signature for up to about 17 hours: accept both secrets for a day.')
 })
 
 export type OutgoingWebhookSecretResponse = zod.input<typeof OutgoingWebhookSecretResponse>;

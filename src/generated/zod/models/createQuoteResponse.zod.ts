@@ -75,7 +75,7 @@ export const CreateQuoteResponse = zod.object({
   "promotionName": zod.string().describe('Name of the applied promotion')
 }).optional().describe('Promotion discount, if a promotion was applied')
 }).describe('Price modifications applied to the quote'),
-  "deposit": zod.number().optional().describe('Required deposit amount, if applicable'),
+  "deposit": zod.number().optional().describe('The deposit the property\'s system asks for this stay, in the display currency: usually a refundable security deposit that the property takes and returns itself. OnSeason doesn\'t charge it, and it isn\'t added to totalPrice.'),
   "payAtProperty": zod.array(zod.object({
   "id": zod.string().optional().describe('The PMS\'s code for the charge'),
   "name": zod.string().describe('Name to show the guest'),

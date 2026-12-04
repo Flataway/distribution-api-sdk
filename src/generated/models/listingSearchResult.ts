@@ -57,7 +57,7 @@ export interface ListingSearchResult {
   bathroomCount: number | null;
   /** Price per night in the display currency. With checkInDate and checkOutDate, when totalPrice is present this is totalPrice divided by the nights, rounded up, so it includes fees and taxes. Otherwise it is the average nightly rent, before fees and taxes. Without dates it is the listing's starting price. */
   avgNightlyPrice: number;
-  /** Full price of the searched stay in the display currency, rounded up to a whole unit. It includes fees and taxes, and equals the totalPrice a quote for the same listing and dates returns unless the PMS changed its price after the last sync. Present only when checkInDate and checkOutDate are given and OnSeason can work out the full price of the stay without asking the PMS: for some PMSs, and for listings whose fees and taxes OnSeason has learned from earlier quotes for this stay length and party size. Absent otherwise; then avgNightlyPrice excludes fees and taxes. */
+  /** Full price of the searched stay in the display currency. It includes fees and taxes, and equals the totalPrice a quote for the same listing and dates returns unless the PMS changed its price after the last sync. Present only when checkInDate and checkOutDate are given and OnSeason can work out the full price of the stay without asking the PMS: for some PMSs, and for listings whose fees and taxes OnSeason has learned from earlier quotes for this stay length and party size. Absent otherwise; then avgNightlyPrice excludes fees and taxes. */
   totalPrice?: number;
   /** Distance from the search location in kilometers */
   distance?: number;

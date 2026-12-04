@@ -55,6 +55,11 @@ export type createCheckoutResponse403 = {
   status: 403
 }
 
+export type createCheckoutResponse409 = {
+  data: ErrorResponse
+  status: 409
+}
+
 export type createCheckoutResponse429 = {
   data: ErrorResponse
   status: 429
@@ -63,7 +68,7 @@ export type createCheckoutResponse429 = {
 export type createCheckoutResponseSuccess = (createCheckoutResponse201) & {
   headers: Headers;
 };
-export type createCheckoutResponseError = (createCheckoutResponse400 | createCheckoutResponse401 | createCheckoutResponse403 | createCheckoutResponse429) & {
+export type createCheckoutResponseError = (createCheckoutResponse400 | createCheckoutResponse401 | createCheckoutResponse403 | createCheckoutResponse409 | createCheckoutResponse429) & {
   headers: Headers;
 };
 
@@ -78,7 +83,7 @@ export const getCreateCheckoutUrl = () => {
 }
 
 /**
- * Checks the dates live at the PMS and holds them for 30 minutes, then starts the payment with your payment method. LINK: send the guest to payment.url; the stay is booked once they pay. Calling it again with the same reference, or the same quote and guest, returns the same checkout.
+ * Checks the dates live at the PMS and holds them for 30 minutes, then starts the payment with your payment method. LINK: send the guest to payment.url; the stay is booked once they pay. Calling it again with the same reference, or the same quote and guest, returns the same checkout, even while the first call is still running: the repeat waits for it.
  * @summary Create a checkout
  */
 export const createCheckout = async (createCheckoutInput: CreateCheckoutInput, options?: Parameters<typeof onseasonFetch>[1]): Promise<createCheckoutResponse> => {

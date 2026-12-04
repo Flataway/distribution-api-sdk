@@ -663,7 +663,7 @@
     },
     "/api/v1/checkout": {
       "post": {
-        "description": "Checks the dates live at the PMS and holds them for 30 minutes, then starts the payment with your payment method. LINK: send the guest to payment.url; the stay is booked once they pay. Calling it again with the same reference, or the same quote and guest, returns the same checkout.",
+        "description": "Checks the dates live at the PMS and holds them for 30 minutes, then starts the payment with your payment method. LINK: send the guest to payment.url; the stay is booked once they pay. Calling it again with the same reference, or the same quote and guest, returns the same checkout, even while the first call is still running: the repeat waits for it.",
         "operationId": "createCheckout",
         "parameters": [],
         "requestBody": {
@@ -709,6 +709,16 @@
           },
           "403": {
             "description": "A partner that collects the money itself (EXTERNAL): it books with POST /api/v1/reservation. Or the listing stopped being active, or enabled for you, since the quote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A partner sent the same order again while its first call was still running, and that call is still running after 30 seconds. Send the request again in a few seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1512,7 +1522,7 @@
     },
     "/api/v1/outgoing-webhooks/secret": {
       "post": {
-        "description": "For a secret that leaked or was lost. The old one stops working at once.",
+        "description": "For a secret that leaked or was lost. New deliveries are signed with the new secret at once. Retries of earlier ones keep the old signature for up to about 17 hours: accept both secrets for a day.",
         "operationId": "rotateOutgoingWebhookSecret",
         "parameters": [],
         "responses": {
@@ -3140,7 +3150,7 @@
           "roomType": {
             "type": "string",
             "description": "PMS room-type tag. Null for providers that do not tag units.",
-            "example": "Deluxe Stay at Hayashi",
+            "example": "Deluxe Double Room",
             "nullable": true
           },
           "unitIds": {
@@ -5545,7 +5555,7 @@
         "type": "object",
         "properties": {
           "signature": {
-            "description": "The signature with its new secret. The old secret stops working at once.",
+            "description": "The signature with its new secret. New deliveries are signed with the new secret at once. Retries of earlier ones keep the old signature for up to about 17 hours: accept both secrets for a day.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/WebhookSignature"
@@ -6137,7 +6147,7 @@
           },
           "deposit": {
             "type": "number",
-            "description": "Required deposit amount, if applicable",
+            "description": "The deposit the property's system asks for this stay, in the display currency: usually a refundable security deposit that the property takes and returns itself. OnSeason doesn't charge it, and it isn't added to totalPrice.",
             "example": 200
           },
           "payAtProperty": {
@@ -7173,7 +7183,7 @@
           },
           "totalPrice": {
             "type": "number",
-            "description": "Full price of the searched stay in the display currency, rounded up to a whole unit. It includes fees and taxes, and equals the totalPrice a quote for the same listing and dates returns unless the PMS changed its price after the last sync. Present only when checkInDate and checkOutDate are given and OnSeason can work out the full price of the stay without asking the PMS: for some PMSs, and for listings whose fees and taxes OnSeason has learned from earlier quotes for this stay length and party size. Absent otherwise; then avgNightlyPrice excludes fees and taxes.",
+            "description": "Full price of the searched stay in the display currency. It includes fees and taxes, and equals the totalPrice a quote for the same listing and dates returns unless the PMS changed its price after the last sync. Present only when checkInDate and checkOutDate are given and OnSeason can work out the full price of the stay without asking the PMS: for some PMSs, and for listings whose fees and taxes OnSeason has learned from earlier quotes for this stay length and party size. Absent otherwise; then avgNightlyPrice excludes fees and taxes.",
             "example": 1050
           },
           "distance": {

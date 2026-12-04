@@ -36,7 +36,7 @@ export interface CreateQuoteResponse {
   components: QuotePriceComponents;
   /** Price modifications applied to the quote */
   priceModifications: PriceModificationsDto;
-  /** Required deposit amount, if applicable */
+  /** The deposit the property's system asks for this stay, in the display currency: usually a refundable security deposit that the property takes and returns itself. OnSeason doesn't charge it, and it isn't added to totalPrice. */
   deposit?: number;
   /** Mandatory costs the guest pays the property on site, such as local tax or a deposit taken at key handover. They are not part of `totalPrice` and are not charged at booking. Show them to the guest before booking. */
   payAtProperty?: PayAtPropertyChargeDto[];

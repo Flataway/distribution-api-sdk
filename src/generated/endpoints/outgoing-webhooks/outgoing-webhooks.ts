@@ -266,7 +266,7 @@ export const getRotateOutgoingWebhookSecretUrl = () => {
 }
 
 /**
- * For a secret that leaked or was lost. The old one stops working at once.
+ * For a secret that leaked or was lost. New deliveries are signed with the new secret at once. Retries of earlier ones keep the old signature for up to about 17 hours: accept both secrets for a day.
  * @summary Replace your webhook secret
  */
 export const rotateOutgoingWebhookSecret = async ( options?: Parameters<typeof onseasonFetch>[1]): Promise<rotateOutgoingWebhookSecretResponse> => {

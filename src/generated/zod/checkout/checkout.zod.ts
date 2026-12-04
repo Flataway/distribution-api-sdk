@@ -9,7 +9,7 @@ import * as zod from 'zod';
 
 
 /**
- * Checks the dates live at the PMS and holds them for 30 minutes, then starts the payment with your payment method. LINK: send the guest to payment.url; the stay is booked once they pay. Calling it again with the same reference, or the same quote and guest, returns the same checkout.
+ * Checks the dates live at the PMS and holds them for 30 minutes, then starts the payment with your payment method. LINK: send the guest to payment.url; the stay is booked once they pay. Calling it again with the same reference, or the same quote and guest, returns the same checkout, even while the first call is still running: the repeat waits for it.
  * @summary Create a checkout
  */
 export const createCheckoutBodyGuestFirstNameMin = 1;

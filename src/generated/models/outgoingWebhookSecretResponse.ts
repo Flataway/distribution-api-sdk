@@ -8,6 +8,6 @@
 import type { WebhookSignature } from './webhookSignature';
 
 export interface OutgoingWebhookSecretResponse {
-  /** The signature with its new secret. The old secret stops working at once. */
+  /** The signature with its new secret. New deliveries are signed with the new secret at once. Retries of earlier ones keep the old signature for up to about 17 hours: accept both secrets for a day. */
   signature: WebhookSignature;
 }
