@@ -1536,16 +1536,6 @@
               }
             }
           },
-          "400": {
-            "description": "The app has no signing secret of its own",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "401": {
             "description": "Unauthorized: the key is missing, wrong or expired",
             "content": {
