@@ -708,7 +708,7 @@
             }
           },
           "403": {
-            "description": "A partner that collects the money itself (EXTERNAL): it books with POST /api/v1/reservation. Or the listing stopped being active, or enabled for you, since the quote",
+            "description": "You collect the money yourself (EXTERNAL): book with POST /api/v1/reservation. Or the listing stopped being active, or enabled for you, since the quote",
             "content": {
               "application/json": {
                 "schema": {
@@ -1532,16 +1532,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OutgoingWebhookSecretResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The app has no signing secret of its own",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
