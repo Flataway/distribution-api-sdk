@@ -10,7 +10,7 @@ import type { ListListingsSort } from './listListingsSort';
 export type ListListingsParams = {
   /** Currency code for displaying pricing (ISO 4217) */
   displayCurrency?: string;
-  /** Ordering of the result. 'name' orders alphabetically by listing name. Omitted: the default recently-updated-first order. */
+  /** Ordering of the result. 'name' orders alphabetically by listing name. Omitted: ordered by listing ID, so a listing that changes while you page isn't skipped or repeated. */
   sort?: ListListingsSort;
   /**
    * Case-insensitive text search over the listing name and internal name. Whitespace-separated words must all match, in any order ("comfort double studio" matches "Studio Modern Comfort Double"). Applied before pagination, so `meta.total` counts matches.
