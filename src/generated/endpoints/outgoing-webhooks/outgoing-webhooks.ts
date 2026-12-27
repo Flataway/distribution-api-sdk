@@ -233,11 +233,6 @@ export type rotateOutgoingWebhookSecretResponse200 = {
   status: 200
 }
 
-export type rotateOutgoingWebhookSecretResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
 export type rotateOutgoingWebhookSecretResponse401 = {
   data: ErrorResponse
   status: 401
@@ -251,7 +246,7 @@ export type rotateOutgoingWebhookSecretResponse404 = {
 export type rotateOutgoingWebhookSecretResponseSuccess = (rotateOutgoingWebhookSecretResponse200) & {
   headers: Headers;
 };
-export type rotateOutgoingWebhookSecretResponseError = (rotateOutgoingWebhookSecretResponse400 | rotateOutgoingWebhookSecretResponse401 | rotateOutgoingWebhookSecretResponse404) & {
+export type rotateOutgoingWebhookSecretResponseError = (rotateOutgoingWebhookSecretResponse401 | rotateOutgoingWebhookSecretResponse404) & {
   headers: Headers;
 };
 
